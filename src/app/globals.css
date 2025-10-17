@@ -1,0 +1,83 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Dark theme variables */
+  --dark-bg: #1E1E2F;
+  --primary: #6C63FF;
+  --primary-hover: #8E83FF;
+  --secondary: #FFD166;
+  --light-text: #F5F5F5;
+  --gray-text: #B8B8C2;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--dark-bg);
+  color: var(--light-text);
+  font-family: 'Inter', 'Noto Sans', sans-serif;
+}
+
+body {
+  color: var(--light-text);
+  background: var(--dark-bg);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-hover);
+}
+
+/* Font utility classes */
+.font-inter {
+  font-family: 'Inter', sans-serif;
+}
+
+.font-noto {
+  font-family: 'Noto Sans', sans-serif;
+}
+
+/* Glow effect */
+.glow-effect {
+  box-shadow: 0 4px 20px rgba(108, 99, 255, 0.2);
+}
+
+.glow-effect:hover {
+  box-shadow: 0 6px 25px rgba(108, 99, 255, 0.3);
+}
+
+/* Transition animation */
+.transition-glow {
+  transition: box-shadow 0.3s ease;
+}
+
+/* Glass effect */
+.glass-effect {
+  background: rgba(30, 30, 47, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
