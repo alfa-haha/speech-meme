@@ -18,7 +18,13 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
   // Initialize canvas on mount
   useEffect(() => {
-    if (!canvasRef.current) return
+    console.log('Canvas initialization useEffect triggered')
+    if (!canvasRef.current) {
+      console.error('Canvas ref is null')
+      return
+    }
+
+    console.log('Initializing canvas with element:', canvasRef.current)
 
     const canvas = initCanvas(canvasRef.current, {
       width: 800,
@@ -27,11 +33,13 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
       preserveObjectStacking: true,
     })
 
+    console.log('Canvas initialized:', canvas)
     fabricCanvasRef.current = canvas
     setCanvasReady(true)
 
     // Cleanup on unmount
     return () => {
+      console.log('Cleaning up canvas')
       if (fabricCanvasRef.current) {
         disposeCanvas(fabricCanvasRef.current)
       }
@@ -40,53 +48,63 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
   // Handle image upload
   const handleImageUpload = async (file: File) => {
-    if (!fabricCanvasRef.current) return
+    console.log('handleImageUpload called with file:', file.name, file.type, file.size)
+
+    if (!fabricCanvasRef.current) {
+      console.error('Canvas not initialized')
+      return
+    }
 
     try {
       const imageUrl = URL.createObjectURL(file)
+      console.log('Created object URL:', imageUrl)
 
       // For now, just set as background image
       // Later we'll use the image.ts module for proper scaling
-      await new Promise<void>((resolve, reject) => {
-        fabric.Image.fromURL(imageUrl, { crossOrigin: 'anonymous' }, (img: fabric.Image) => {
-          if (!img) {
-            reject(new Error('Failed to load image'))
-            return
-          }
+      console.log('Starting fabric.Image.fromURL...')
+      const img = await fabric.Image.fromURL(imageUrl, { crossOrigin: 'anonymous' })
+      console.log('Fabric image loaded:', img)
 
-          // Calculate scale to fit canvas (80% of container)
-          const canvas = fabricCanvasRef.current!
-          const canvasWidth = canvas.width!
-          const canvasHeight = canvas.height!
+      // Calculate scale to fit canvas (80% of container)
+      const canvas = fabricCanvasRef.current!
+      const canvasWidth = canvas.width!
+      const canvasHeight = canvas.height!
 
-          const imgWidth = img.width!
-          const imgHeight = img.height!
+      const imgWidth = img.width!
+      const imgHeight = img.height!
 
-          const scaleX = (canvasWidth * 0.8) / imgWidth
-          const scaleY = (canvasHeight * 0.8) / imgHeight
-          const scale = Math.min(scaleX, scaleY)
+      console.log('Canvas dimensions:', canvasWidth, canvasHeight)
+      console.log('Image dimensions:', imgWidth, imgHeight)
 
-          // Center the image
-          const left = (canvasWidth - imgWidth * scale) / 2
-          const top = (canvasHeight - imgHeight * scale) / 2
+      const scaleX = (canvasWidth * 0.8) / imgWidth
+      const scaleY = (canvasHeight * 0.8) / imgHeight
+      const scale = Math.min(scaleX, scaleY)
 
-          img.set({
-            left,
-            top,
-            scaleX: scale,
-            scaleY: scale,
-            selectable: false,
-            evented: false,
-          })
+      console.log('Calculated scale:', scale)
 
-          canvas.backgroundImage = img
-          canvas.renderAll()
+      // Center the image
+      const left = (canvasWidth - imgWidth * scale) / 2
+      const top = (canvasHeight - imgHeight * scale) / 2
 
-          setImageLoaded(true)
-          URL.revokeObjectURL(imageUrl)
-          resolve()
-        })
+      console.log('Image position:', left, top)
+
+      img.set({
+        left,
+        top,
+        scaleX: scale,
+        scaleY: scale,
+        selectable: false,
+        evented: false,
       })
+
+      canvas.backgroundImage = img
+      canvas.renderAll()
+
+      console.log('Image set as background, rendering...')
+      setImageLoaded(true)
+      URL.revokeObjectURL(imageUrl)
+
+      console.log('Image upload completed successfully')
     } catch (error) {
       console.error('Error loading image:', error)
     }
@@ -117,19 +135,23 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
         {/* Center Canvas Area */}
         <div className="lg:col-span-2">
-          <div className="bg-gray-800/30 rounded-lg p-4 min-h-[400px] lg:min-h-[500px] flex items-center justify-center relative">
-            {!imageLoaded ? (
-              <ImageDropzone onImageUpload={handleImageUpload} />
-            ) : (
-              <div className="relative w-full h-full flex items-center justify-center">
-                <canvas
-                  ref={canvasRef}
-                  className="border border-gray-600 rounded max-w-full max-h-full"
-                  style={{
-                    maxHeight: '500px',
-                    maxWidth: '100%'
-                  }}
-                />
+          <div className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 min-h-[400px] lg:min-h-[500px] relative">
+            {/* Canvas always rendered */}
+            <div className="relative w-full flex items-center justify-center bg-gray-800/30 rounded">
+              <canvas
+                ref={canvasRef}
+                className="border border-gray-600 rounded max-w-full max-h-full"
+                style={{
+                  maxHeight: '500px',
+                  maxWidth: '100%'
+                }}
+              />
+            </div>
+
+            {/* Upload overlay - shown when no image is loaded */}
+            {!imageLoaded && (
+              <div className="absolute inset-0 flex items-center justify-center bg-gray-900/80 rounded">
+                <ImageDropzone onImageUpload={handleImageUpload} />
               </div>
             )}
           </div>
@@ -137,7 +159,7 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
         {/* Right Settings Panel (Placeholder for now) */}
         <div className="lg:col-span-1">
-          <div className="bg-gray-800/50 rounded-lg p-4 h-96 flex items-center justify-center">
+          <div className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 h-96 flex items-center justify-center">
             <p className="text-gray-text text-sm">Advanced Settings</p>
           </div>
         </div>

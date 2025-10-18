@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react'
 import { useDropzone } from 'react-dropzone'
+import { Upload, Image, Lock, Zap } from 'lucide-react'
 
 interface ImageDropzoneProps {
   onImageUpload: (file: File) => void
@@ -31,18 +32,26 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
 
   // Handle file selection
   const handleFile = useCallback((files: File[]) => {
+    console.log('🎯 ImageDropzone: Files received:', files.length)
     setError(null)
 
-    if (files.length === 0) return
+    if (files.length === 0) {
+      console.log('⚠️ ImageDropzone: No files provided')
+      return
+    }
 
     const file = files[0]
+    console.log('📁 ImageDropzone: Processing file:', file.name, file.type, file.size)
+
     const validationError = validateFile(file)
 
     if (validationError) {
+      console.log('❌ ImageDropzone: Validation error:', validationError)
       setError(validationError)
       return
     }
 
+    console.log('✅ ImageDropzone: File validation passed, calling onImageUpload')
     onImageUpload(file)
   }, [validateFile, onImageUpload])
 
@@ -55,10 +64,20 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
     maxFiles: 1,
     multiple: false,
     noClick: false, // Allow click to upload
-    onDragEnter: () => setDragActive(true),
-    onDragLeave: () => setDragActive(false),
-    onDropAccepted: () => setDragActive(false),
+    onDragEnter: () => {
+      console.log('🎯 ImageDropzone: Drag enter')
+      setDragActive(true)
+    },
+    onDragLeave: () => {
+      console.log('🎯 ImageDropzone: Drag leave')
+      setDragActive(false)
+    },
+    onDropAccepted: () => {
+      console.log('✅ ImageDropzone: File accepted')
+      setDragActive(false)
+    },
     onDropRejected: () => {
+      console.log('❌ ImageDropzone: File rejected')
       setDragActive(false)
       setError('Invalid file. Please upload a valid image file.')
     }
@@ -69,45 +88,94 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
       <div
         {...getRootProps()}
         className={`
-          relative border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all duration-200
-          ${isDragActive || dragActive
-            ? 'border-primary bg-primary/10 scale-[1.02]'
-            : 'border-gray-600 hover:border-gray-500 bg-gray-800/30'
-          }
+          upload-zone p-8 text-center cursor-pointer
+          ${isDragActive || dragActive ? 'scale-[1.02]' : ''}
           ${error ? 'border-red-500 bg-red-500/10' : ''}
         `}
       >
         <input {...getInputProps()} />
 
-        {/* Upload Icon */}
-        <div className="text-6xl mb-4">
-          {isDragActive || dragActive ? '📥' : '📤'}
+        {/* Upload Icon with animation */}
+        <div className={`mb-6 transition-all duration-300 ${
+          isDragActive || dragActive ? 'scale-110' : 'scale-100'
+        }`}>
+          <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center transition-all duration-300 ${
+            isDragActive || dragActive
+              ? 'bg-primary/20 text-primary animate-pulse'
+              : 'bg-gray-700/50 text-gray-text'
+          }`}>
+            {isDragActive || dragActive ? (
+              <Upload className="w-8 h-8 icon-glow" />
+            ) : (
+              <Image className="w-8 h-8" />
+            )}
+          </div>
         </div>
 
         {/* Upload Text */}
-        <div className="space-y-2">
-          <p className="text-light-text font-medium">
+        <div className="space-y-3 mb-6">
+          <h3 className="text-xl font-semibold gradient-text">
             {isDragActive || dragActive
               ? 'Drop your image here'
-              : 'Drag or click to upload image'
+              : 'Upload your image'
+            }
+          </h3>
+          <p className="text-gray-text">
+            {isDragActive || dragActive
+              ? 'Release to start creating'
+              : 'Drag and drop or click to browse'
             }
           </p>
-          <p className="text-gray-text text-sm">
-            Supports JPG, PNG, WEBP formats (max 5MB)
-          </p>
+        </div>
+
+        {/* Supported Formats */}
+        <div className="flex flex-wrap justify-center gap-2 mb-6">
+          {['JPG', 'PNG', 'WEBP'].map((format) => (
+            <span
+              key={format}
+              className="px-3 py-1 bg-gray-700/50 text-gray-text text-xs rounded-full border border-gray-600"
+            >
+              {format}
+            </span>
+          ))}
+          <span className="px-3 py-1 bg-gray-700/50 text-gray-text text-xs rounded-full border border-gray-600">
+            Max 5MB
+          </span>
         </div>
 
         {/* Error Message */}
         {error && (
-          <div className="mt-4 p-3 bg-red-500/20 border border-red-500 rounded-lg">
-            <p className="text-red-400 text-sm">{error}</p>
+          <div className="mb-6 p-4 bg-red-500/20 border border-red-500/30 rounded-lg">
+            <p className="text-red-400 text-sm font-medium">⚠️ {error}</p>
           </div>
         )}
 
+        {/* Feature Highlights */}
+        <div className="grid grid-cols-3 gap-4 mt-8">
+          <div className="flex flex-col items-center space-y-2">
+            <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
+              <Zap className="w-5 h-5 text-green-400" />
+            </div>
+            <span className="text-xs text-gray-text">Fast Processing</span>
+          </div>
+          <div className="flex flex-col items-center space-y-2">
+            <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+              <Lock className="w-5 h-5 text-blue-400" />
+            </div>
+            <span className="text-xs text-gray-text">100% Private</span>
+          </div>
+          <div className="flex flex-col items-center space-y-2">
+            <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
+              <Upload className="w-5 h-5 text-purple-400" />
+            </div>
+            <span className="text-xs text-gray-text">Local Only</span>
+          </div>
+        </div>
+
         {/* Additional Info */}
-        <div className="mt-6 text-xs text-gray-text">
-          <p>• High-quality images work best</p>
-          <p>• Your images are processed locally and never uploaded</p>
+        <div className="mt-8 text-xs text-gray-text space-y-1">
+          <p>💡 Tip: High-resolution images give the best results</p>
+          <p>🔒 Your images never leave your device</p>
         </div>
       </div>
     </div>

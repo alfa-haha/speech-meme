@@ -7,6 +7,10 @@ export interface CanvasOptions {
   preserveObjectStacking?: boolean
 }
 
+type ResizableCanvas = fabric.Canvas & {
+  _resizeHandler?: () => void
+}
+
 /**
  * Initialize Fabric.js canvas with proper settings for meme editing
  */
@@ -63,22 +67,29 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
     const container = canvasElement.parentElement
     if (!container) return
 
-    const containerWidth = container.clientWidth
-    const containerHeight = container.clientHeight
+    // Use getBoundingClientRect for more reliable measurements
+    const rect = container.getBoundingClientRect()
+    const containerWidth = rect.width
+    let containerHeight = rect.height
+
+    // Fallback to base height if container height is 0 or invalid
+    if (!Number.isFinite(containerHeight) || containerHeight <= 0) {
+      containerHeight = height
+    }
 
     // Calculate scale to fit container while maintaining aspect ratio
     const scaleX = containerWidth / width
     const scaleY = containerHeight / height
-    const scale = Math.min(scaleX, scaleY, 1) // Don't scale up beyond original size
+    const rawScale = Math.min(scaleX, scaleY)
+    const scale = Number.isFinite(rawScale) && rawScale > 0 ? Math.min(rawScale, 1) : 1
 
-    // Apply scale to canvas
-    canvas.setZoom(scale)
+    // Apply scale to canvas dimensions only (no setZoom to avoid double scaling)
     canvas.setDimensions({
-      width: width * scale,
-      height: height * scale
+      width: Math.round(width * scale),
+      height: Math.round(height * scale)
     })
 
-    canvas.renderAll()
+    canvas.requestRenderAll()
   }
 
   // Initial resize
@@ -88,7 +99,7 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
   window.addEventListener('resize', resizeCanvas)
 
   // Store resize function for cleanup
-  ;(canvas as any)._resizeHandler = resizeCanvas
+  ;(canvas as ResizableCanvas)._resizeHandler = resizeCanvas
 
   return canvas
 }
@@ -97,7 +108,7 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
  * Clean up canvas event listeners
  */
 export function disposeCanvas(canvas: fabric.Canvas) {
-  const resizeHandler = (canvas as any)._resizeHandler
+  const resizeHandler = (canvas as ResizableCanvas)._resizeHandler
   if (resizeHandler) {
     window.removeEventListener('resize', resizeHandler)
   }

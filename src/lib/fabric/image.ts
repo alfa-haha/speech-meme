@@ -215,8 +215,8 @@ export function calculateOptimalScale(
   containerHeight: number,
   mode: 'contain' | 'cover' | 'fill' = 'contain'
 ): { scaleX: number; scaleY: number } {
-  let scaleX = containerWidth / imageWidth
-  let scaleY = containerHeight / imageHeight
+  const scaleX = containerWidth / imageWidth
+  const scaleY = containerHeight / imageHeight
 
   switch (mode) {
     case 'contain':
