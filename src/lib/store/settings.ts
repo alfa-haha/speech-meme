@@ -171,7 +171,8 @@ export function hasSettings(): boolean {
     }
 
     return localStorage.getItem(STORAGE_KEY) !== null
-  } catch (error) {
+  } catch (err) {
+    void err
     return false
   }
 }

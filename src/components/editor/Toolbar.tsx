@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import * as fabric from 'fabric'
-import { MessageCircle, Type, Download, Plus, Settings, Copy, Trash2 } from 'lucide-react'
+import { MessageCircle, Type, Download, Copy, Trash2 } from 'lucide-react'
 import BubblePanel from './BubblePanel'
 import TextPanel from './TextPanel'
 
@@ -65,7 +65,7 @@ export default function Toolbar({ canvas, imageLoaded, onClearCanvas }: ToolbarP
 
 
 
-function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
+function ExportPanel({ imageLoaded, onClearCanvas }: {
   canvas: fabric.Canvas | null
   imageLoaded: boolean
   onClearCanvas: () => void

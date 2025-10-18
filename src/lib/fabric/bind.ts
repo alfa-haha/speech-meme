@@ -11,7 +11,7 @@ export function groupBubbleText(
   // Ensure both objects are selected
   canvas.discardActiveObject()
   canvas.setActiveObject(bubble)
-  canvas.setActiveObject(text, { e: {} as any })
+  canvas.setActiveObject(text)
 
   // Calculate group position (center of bubble)
   const groupLeft = bubble.left || 0
@@ -85,11 +85,12 @@ export function canGroupObjects(canvas: fabric.Canvas): boolean {
 
   if (activeObjects.length !== 2) return false
 
-  const hasBubble = activeObjects.some(obj =>
-    obj.type === 'image' &&
-    obj instanceof fabric.Image &&
-    (obj as any)._element?.src?.includes('/bubbles/')
-  )
+  const hasBubble = activeObjects.some(obj => {
+    if (obj.type !== 'image' || !(obj instanceof fabric.Image)) return false
+    const el = obj.getElement()
+    const src = (el as HTMLImageElement)?.src || ''
+    return typeof src === 'string' && src.includes('/bubbles/')
+  })
 
   const hasText = activeObjects.some(obj =>
     obj.type === 'textbox' &&
@@ -107,11 +108,12 @@ export function getBubbleTextGroups(canvas: fabric.Canvas): fabric.Group[] {
     if (obj.type !== 'group' || !(obj instanceof fabric.Group)) return false
 
     const objects = obj.getObjects()
-    const hasBubble = objects.some(o =>
-      o.type === 'image' &&
-      o instanceof fabric.Image &&
-      (o as any)._element?.src?.includes('/bubbles/')
-    )
+    const hasBubble = objects.some(o => {
+      if (o.type !== 'image' || !(o instanceof fabric.Image)) return false
+      const el = o.getElement()
+      const src = (el as HTMLImageElement)?.src || ''
+      return typeof src === 'string' && src.includes('/bubbles/')
+    })
     const hasText = objects.some(o =>
       o.type === 'textbox' &&
       o instanceof fabric.Textbox
@@ -126,11 +128,12 @@ export function getBubbleTextGroups(canvas: fabric.Canvas): fabric.Group[] {
  */
 export function autoGroupNearbyObjects(canvas: fabric.Canvas, threshold: number = 50): fabric.Group | null {
   const objects = canvas.getObjects()
-  const bubbles = objects.filter(obj =>
-    obj.type === 'image' &&
-    obj instanceof fabric.Image &&
-    (obj as any)._element?.src?.includes('/bubbles/')
-  ) as fabric.Image[]
+  const bubbles = objects.filter(obj => {
+    if (obj.type !== 'image' || !(obj instanceof fabric.Image)) return false
+    const el = obj.getElement()
+    const src = (el as HTMLImageElement)?.src || ''
+    return typeof src === 'string' && src.includes('/bubbles/')
+  }) as fabric.Image[]
 
   const textboxes = objects.filter(obj =>
     obj.type === 'textbox' &&
@@ -169,11 +172,12 @@ export function isBubbleTextGroup(group: fabric.Group): boolean {
 
   if (objects.length !== 2) return false
 
-  const hasBubble = objects.some(obj =>
-    obj.type === 'image' &&
-    obj instanceof fabric.Image &&
-    (obj as any)._element?.src?.includes('/bubbles/')
-  )
+  const hasBubble = objects.some(obj => {
+    if (obj.type !== 'image' || !(obj instanceof fabric.Image)) return false
+    const el = obj.getElement()
+    const src = (el as HTMLImageElement)?.src || ''
+    return typeof src === 'string' && src.includes('/bubbles/')
+  })
 
   const hasText = objects.some(obj =>
     obj.type === 'textbox' &&

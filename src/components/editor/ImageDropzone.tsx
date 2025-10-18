@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { Upload, Image, Lock, Zap } from 'lucide-react'
+import { Upload, Image as ImageIcon, Lock, Zap } from 'lucide-react'
 
 interface ImageDropzoneProps {
   onImageUpload: (file: File) => void
@@ -105,9 +105,9 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
               : 'bg-gray-700/50 text-gray-text'
           }`}>
             {isDragActive || dragActive ? (
-              <Upload className="w-8 h-8 icon-glow" />
+              <Upload className="w-8 h-8 icon-glow" aria-hidden="true" />
             ) : (
-              <Image className="w-8 h-8" />
+              <ImageIcon className="w-8 h-8" aria-hidden="true" />
             )}
           </div>
         </div>

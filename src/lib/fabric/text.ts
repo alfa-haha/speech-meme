@@ -58,7 +58,6 @@ export function addTextbox(
   })
 
   // Character limit handling and text cleaning
-  let previousText = text
   let showLimitWarning = false
 
   textbox.on('changed', function() {
@@ -70,7 +69,6 @@ export function addTextbox(
     // If cleaning removed characters, update the textbox
     if (cleanedText !== currentText) {
       textbox.text = cleanedText
-      previousText = cleanedText
       canvas.renderAll()
       return
     }
@@ -96,9 +94,8 @@ export function addTextbox(
         }, 3000)
       }
 
-      previousText = truncatedText
+      // no-op
     } else {
-      previousText = cleanedText
       showLimitWarning = false // Reset warning when text is within limit
     }
   })

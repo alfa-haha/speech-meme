@@ -9,6 +9,8 @@ export interface CanvasOptions {
 
 type ResizableCanvas = fabric.Canvas & {
   _resizeHandler?: () => void
+  _resizeTimer?: ReturnType<typeof setTimeout> | null
+  _resizeActive?: boolean
 }
 
 /**
@@ -21,9 +23,6 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
     backgroundColor = 'transparent',
     preserveObjectStacking = true
   } = options
-
-  // Get device pixel ratio for crisp rendering
-  const dpr = window.devicePixelRatio || 1
 
   // Create fabric canvas
   const canvas = new fabric.Canvas(canvasElement, {
@@ -62,8 +61,24 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
     }
   })
 
+  // mark active for resize lifecycle
+  ;(canvas as ResizableCanvas)._resizeActive = true
+
   // Handle canvas resize
   function resizeCanvas() {
+    const rc = canvas as ResizableCanvas
+    if (!rc._resizeActive) return
+
+    // avoid resizing a disposed/destroyed canvas
+    if ((canvas as unknown as { disposed?: boolean }).disposed ||
+        (canvas as unknown as { destroyed?: boolean }).destroyed) {
+      return
+    }
+
+    // ensure the canvas element is still connected to DOM
+    const el = canvas.getElement()
+    if (!el || !(el instanceof HTMLCanvasElement) || !el.isConnected) return
+
     const container = canvasElement.parentElement
     if (!container) return
 
@@ -84,16 +99,20 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
     const scale = Number.isFinite(rawScale) && rawScale > 0 ? Math.min(rawScale, 1) : 1
 
     // Apply scale to canvas dimensions only (no setZoom to avoid double scaling)
-    canvas.setDimensions({
-      width: Math.round(width * scale),
-      height: Math.round(height * scale)
-    })
+    try {
+      canvas.setDimensions({
+        width: Math.round(width * scale),
+        height: Math.round(height * scale)
+      })
+    } catch {
+      return
+    }
 
     canvas.requestRenderAll()
   }
 
   // Initial resize
-  setTimeout(resizeCanvas, 100)
+  ;(canvas as ResizableCanvas)._resizeTimer = setTimeout(resizeCanvas, 120)
 
   // Add resize listener
   window.addEventListener('resize', resizeCanvas)
@@ -108,9 +127,17 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
  * Clean up canvas event listeners
  */
 export function disposeCanvas(canvas: fabric.Canvas) {
-  const resizeHandler = (canvas as ResizableCanvas)._resizeHandler
+  const rc = canvas as ResizableCanvas
+  // mark inactive to stop future resizes
+  rc._resizeActive = false
+
+  const resizeHandler = rc._resizeHandler
   if (resizeHandler) {
     window.removeEventListener('resize', resizeHandler)
+  }
+  if (rc._resizeTimer) {
+    clearTimeout(rc._resizeTimer)
+    rc._resizeTimer = null
   }
 
   canvas.dispose()

@@ -1,9 +1,11 @@
 import MemeEditor from '@/components/editor/MemeEditor'
+import { ToastProvider } from '@/components/ui/Toast'
 import { Zap, Shield, Palette, MessageCircle, Clock, Users } from 'lucide-react'
 
 export default function Home() {
   return (
-    <div className="min-h-screen">
+    <ToastProvider>
+      <div className="min-h-screen">
       {/* Hero Section */}
       <section className="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center">
@@ -196,6 +198,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </div>
+      </div>
+    </ToastProvider>
   )
 }

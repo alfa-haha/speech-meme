@@ -2,14 +2,14 @@
 
 import { useState, useEffect } from 'react'
 import * as fabric from 'fabric'
-import { Plus, Type } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import {
   addTextbox,
   setTextboxFontSize,
   setTextboxColor,
   setTextboxAlignment,
   setTextboxFontFamily,
-  getTextboxesFromCanvas
+  // getTextboxesFromCanvas
 } from '@/lib/fabric/text'
 
 interface TextPanelProps {

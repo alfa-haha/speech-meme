@@ -1,0 +1,150 @@
+'use client'
+
+import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
+import { CheckCircle, XCircle, X } from 'lucide-react'
+
+export type ToastType = 'success' | 'error'
+
+interface Toast {
+  id: string
+  type: ToastType
+  message: string
+  duration?: number
+}
+
+interface ToastContextType {
+  toasts: Toast[]
+  showToast: (message: string, type: ToastType, duration?: number) => void
+  hideToast: (id: string) => void
+}
+
+const ToastContext = createContext<ToastContextType | undefined>(undefined)
+
+export function useToast() {
+  const context = useContext(ToastContext)
+  if (!context) {
+    throw new Error('useToast must be used within a ToastProvider')
+  }
+  return context
+}
+
+interface ToastProviderProps {
+  children: ReactNode
+}
+
+export function ToastProvider({ children }: ToastProviderProps) {
+  const [toasts, setToasts] = useState<Toast[]>([])
+
+  const hideToast = useCallback((id: string) => {
+    setToasts(prev => prev.filter(toast => toast.id !== id))
+  }, [])
+
+  const showToast = useCallback((message: string, type: ToastType, duration = 3000) => {
+    const id = Math.random().toString(36).substring(2, 9)
+    const newToast: Toast = { id, type, message, duration }
+
+    setToasts(prev => [...prev, newToast])
+
+    // Auto-hide after duration
+    if (duration > 0) {
+      setTimeout(() => {
+        hideToast(id)
+      }, duration)
+    }
+  }, [hideToast])
+
+  return (
+    <ToastContext.Provider value={{ toasts, showToast, hideToast }}>
+      {children}
+      <ToastContainer />
+    </ToastContext.Provider>
+  )
+}
+
+function ToastContainer() {
+  const { toasts, hideToast } = useToast()
+
+  if (toasts.length === 0) return null
+
+  return (
+    <div className="fixed top-4 right-4 z-50 space-y-2">
+      {toasts.map((toast) => (
+        <ToastItem
+          key={toast.id}
+          toast={toast}
+          onClose={() => hideToast(toast.id)}
+        />
+      ))}
+    </div>
+  )
+}
+
+interface ToastItemProps {
+  toast: Toast
+  onClose: () => void
+}
+
+function ToastItem({ toast, onClose }: ToastItemProps) {
+  const { type, message } = toast
+
+  return (
+    <div
+      className={`
+        flex items-center space-x-3 p-4 rounded-lg shadow-lg backdrop-blur-sm
+        transform transition-all duration-300 ease-in-out
+        animate-in slide-in-from-right-2 fade-in-0
+        ${
+          type === 'success'
+            ? 'bg-green-500/90 text-white border border-green-400/50'
+            : 'bg-red-500/90 text-white border border-red-400/50'
+        }
+      `}
+    >
+      {/* Icon */}
+      <div className="flex-shrink-0">
+        {type === 'success' ? (
+          <CheckCircle className="w-5 h-5" />
+        ) : (
+          <XCircle className="w-5 h-5" />
+        )}
+      </div>
+
+      {/* Message */}
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium break-words">{message}</p>
+      </div>
+
+      {/* Close button */}
+      <button
+        onClick={onClose}
+        className="flex-shrink-0 p-1 rounded-md hover:bg-black/10 transition-colors"
+        aria-label="Close toast"
+      >
+        <X className="w-4 h-4" />
+      </button>
+    </div>
+  )
+}
+
+// Convenience functions for common toast types
+export const toast = {
+  success: (message: string, duration?: number) => {
+    void message; void duration;
+    // This will be called from components that have access to the context
+    throw new Error('toast.success must be called within a component that uses useToast()')
+  },
+  error: (message: string, duration?: number) => {
+    void message; void duration;
+    throw new Error('toast.error must be called within a component that uses useToast()')
+  }
+}
+
+// Hook for convenience
+export function useToastActions() {
+  const { showToast } = useToast()
+
+  return {
+    success: (message: string, duration?: number) => showToast(message, 'success', duration),
+    error: (message: string, duration?: number) => showToast(message, 'error', duration)
+  }
+}

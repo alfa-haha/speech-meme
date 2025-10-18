@@ -111,8 +111,9 @@ export function updateBubbleTransparency(bubble: fabric.Image, transparent: bool
 export function getBubblesFromCanvas(canvas: fabric.Canvas): fabric.Image[] {
   return canvas.getObjects().filter(obj => {
     // Check if the object is a bubble (image from /bubbles/)
-    return obj.type === 'image' &&
-           obj instanceof fabric.Image &&
-           (obj as any)._element?.src?.includes('/bubbles/')
+    if (obj.type !== 'image' || !(obj instanceof fabric.Image)) return false
+    const el = obj.getElement()
+    const src = (el as HTMLImageElement)?.src || ''
+    return typeof src === 'string' && src.includes('/bubbles/')
   }) as fabric.Image[]
 }

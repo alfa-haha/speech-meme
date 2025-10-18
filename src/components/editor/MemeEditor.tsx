@@ -3,8 +3,11 @@
 import { useRef, useEffect, useState } from 'react'
 import * as fabric from 'fabric'
 import { initCanvas, disposeCanvas } from '@/lib/fabric/canvas'
+import { initializeUndoRedo, resetHistory } from '@/lib/fabric/undoRedo'
+import { clearCanvas } from '@/lib/fabric/canvas'
 import ImageDropzone from './ImageDropzone'
 import Toolbar from './Toolbar'
+import BottomActions from './BottomActions'
 
 interface MemeEditorProps {
   className?: string
@@ -13,7 +16,7 @@ interface MemeEditorProps {
 export default function MemeEditor({ className = '' }: MemeEditorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fabricCanvasRef = useRef<fabric.Canvas | null>(null)
-  const [canvasReady, setCanvasReady] = useState(false)
+  // const [canvasReady, setCanvasReady] = useState(false)
   const [imageLoaded, setImageLoaded] = useState(false)
 
   // Initialize canvas on mount
@@ -35,7 +38,14 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
     console.log('Canvas initialized:', canvas)
     fabricCanvasRef.current = canvas
-    setCanvasReady(true)
+    // setCanvasReady(true)
+
+    // Initialize undo/redo functionality
+    initializeUndoRedo(canvas, {
+      maxStackSize: 10,
+      debounceMs: 300,
+      autoSave: true
+    })
 
     // Cleanup on unmount
     return () => {
@@ -114,10 +124,26 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
   const handleClearCanvas = () => {
     if (!fabricCanvasRef.current) return
 
-    fabricCanvasRef.current.clear()
-    fabricCanvasRef.current.backgroundColor = 'transparent'
-    fabricCanvasRef.current.renderAll()
+    // Clear canvas and reset image loaded state
+    clearCanvas(fabricCanvasRef.current)
     setImageLoaded(false)
+  }
+
+  // Handle start new with confirmation
+  const handleStartNew = () => {
+    if (!fabricCanvasRef.current) return
+
+    const hasContent = fabricCanvasRef.current.getObjects().length > 0
+
+    if (hasContent) {
+      if (window.confirm('Are you sure you want to start over? This will clear all your work and cannot be undone.')) {
+        handleClearCanvas()
+        resetHistory()
+      }
+    } else {
+      handleClearCanvas()
+      resetHistory()
+    }
   }
 
   return (
@@ -165,35 +191,12 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
         </div>
       </div>
 
-      {/* Bottom Actions (Placeholder for now) */}
-      <div className="mt-6 flex justify-center">
-        <div className="flex gap-3">
-          <button
-            className="px-6 py-2 bg-primary hover:bg-primary-hover text-white rounded-lg font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={!imageLoaded}
-          >
-            Generate
-          </button>
-          <button
-            className="px-6 py-2 bg-gray-700 hover:bg-gray-600 text-gray-text rounded-lg font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={!imageLoaded}
-          >
-            Copy
-          </button>
-          <button
-            className="px-6 py-2 bg-gray-700 hover:bg-gray-600 text-gray-text rounded-lg font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={!imageLoaded}
-          >
-            Download
-          </button>
-          <button
-            className="px-6 py-2 border border-gray-600 hover:border-gray-500 text-gray-text hover:text-light-text rounded-lg font-medium transition-colors duration-200"
-            onClick={handleClearCanvas}
-          >
-            Start New
-          </button>
-        </div>
-      </div>
+      {/* Bottom Actions */}
+      <BottomActions
+        canvas={fabricCanvasRef.current}
+        imageLoaded={imageLoaded}
+        onClearCanvas={handleStartNew}
+      />
     </div>
   )
 }
