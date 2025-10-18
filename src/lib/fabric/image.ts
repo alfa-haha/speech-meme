@@ -26,65 +26,65 @@ export async function loadImageToCanvas(
     evented = false
   } = options
 
-  return new Promise((resolve, reject) => {
-    fabric.Image.fromURL(imageUrl, { crossOrigin: 'anonymous' }, (img: fabric.Image) => {
-      if (!img) {
-        reject(new Error('Failed to load image'))
-        return
-      }
-
-      // Get original dimensions
-      const originalWidth = img.width!
-      const originalHeight = img.height!
-
-      let scaleX = 1
-      let scaleY = 1
-
-      // Calculate scale based on mode
-      switch (scaleMode) {
-        case 'contain':
-          // Scale to fit within bounds while maintaining aspect ratio
-          scaleX = maxWidth / originalWidth
-          scaleY = maxHeight / originalHeight
-          const containScale = Math.min(scaleX, scaleY)
-          scaleX = scaleY = containScale
-          break
-
-        case 'cover':
-          // Scale to cover bounds while maintaining aspect ratio
-          scaleX = maxWidth / originalWidth
-          scaleY = maxHeight / originalHeight
-          const coverScale = Math.max(scaleX, scaleY)
-          scaleX = scaleY = coverScale
-          break
-
-        case 'fill':
-          // Scale to fill bounds (may distort aspect ratio)
-          scaleX = maxWidth / originalWidth
-          scaleY = maxHeight / originalHeight
-          break
-      }
-
-      // Apply transformations
-      img.set({
-        scaleX,
-        scaleY,
-        opacity,
-        selectable,
-        evented,
-        originX: 'center',
-        originY: 'center',
-      })
-
-      // Center the image on canvas
-      const canvasWidth = canvas.width!
-      const canvasHeight = canvas.height!
-      img.left = canvasWidth / 2
-      img.top = canvasHeight / 2
-
-      resolve(img)
+  try {
+    // Use Fabric.js v6 Promise-based API
+    const img = await fabric.Image.fromURL(imageUrl, {
+      crossOrigin: 'anonymous'
     })
-  })
+
+    // Get original dimensions
+    const originalWidth = img.width!
+    const originalHeight = img.height!
+
+    let scaleX = 1
+    let scaleY = 1
+
+    // Calculate scale based on mode
+    switch (scaleMode) {
+      case 'contain':
+        // Scale to fit within bounds while maintaining aspect ratio
+        scaleX = maxWidth / originalWidth
+        scaleY = maxHeight / originalHeight
+        const containScale = Math.min(scaleX, scaleY)
+        scaleX = scaleY = containScale
+        break
+
+      case 'cover':
+        // Scale to cover bounds while maintaining aspect ratio
+        scaleX = maxWidth / originalWidth
+        scaleY = maxHeight / originalHeight
+        const coverScale = Math.max(scaleX, scaleY)
+        scaleX = scaleY = coverScale
+        break
+
+      case 'fill':
+        // Scale to fill bounds (may distort aspect ratio)
+        scaleX = maxWidth / originalWidth
+        scaleY = maxHeight / originalHeight
+        break
+    }
+
+    // Apply transformations
+    img.set({
+      scaleX,
+      scaleY,
+      opacity,
+      selectable,
+      evented,
+      originX: 'center',
+      originY: 'center',
+    })
+
+    // Center the image on canvas
+    const canvasWidth = canvas.width!
+    const canvasHeight = canvas.height!
+    img.left = canvasWidth / 2
+    img.top = canvasHeight / 2
+
+    return img
+  } catch (error) {
+    throw new Error(`Failed to load image: ${error}`)
+  }
 }
 
 /**

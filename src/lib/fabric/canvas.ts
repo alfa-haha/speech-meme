@@ -181,29 +181,27 @@ export async function setCanvasBackgroundImage(
     scaleY?: number
   } = {}
 ) {
-  return new Promise<void>((resolve, reject) => {
-    fabric.Image.fromURL(imageUrl, { crossOrigin: 'anonymous' }, (img: fabric.Image) => {
-      if (!img) {
-        reject(new Error('Failed to load image'))
-        return
-      }
+  const { opacity = 1, scaleX, scaleY } = options
 
-      const { opacity = 1, scaleX, scaleY } = options
-
-      // Apply scaling if provided
-      if (scaleX !== undefined) img.scaleX = scaleX
-      if (scaleY !== undefined) img.scaleY = scaleY
-
-      img.set({
-        opacity,
-        selectable: false, // Background should not be selectable
-        evented: false,
-      })
-
-      canvas.backgroundImage = img
-      canvas.renderAll()
-
-      resolve()
+  try {
+    // Use Fabric.js v6 Promise-based API
+    const img = await fabric.Image.fromURL(imageUrl, {
+      crossOrigin: 'anonymous'
     })
-  })
+
+    // Apply scaling if provided
+    if (scaleX !== undefined) img.scaleX = scaleX
+    if (scaleY !== undefined) img.scaleY = scaleY
+
+    img.set({
+      opacity,
+      selectable: false, // Background should not be selectable
+      evented: false,
+    })
+
+    canvas.backgroundImage = img
+    canvas.renderAll()
+  } catch (error) {
+    throw new Error(`Failed to load background image: ${error}`)
+  }
 }

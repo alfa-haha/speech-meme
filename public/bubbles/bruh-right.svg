@@ -1,0 +1,14 @@
+<svg viewBox="0 0 512 512" width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke="black" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M80,120
+             C130,80 220,80 270,110
+             C320,80 410,80 450,120
+             C480,150 480,220 450,260
+             C470,300 430,340 370,335
+             C330,370 250,380 210,350
+             C160,370 90,340 90,290
+             C60,250 60,190 90,150
+             Z"/>
+    <path d="M392 220 L452 240 L392 260"/>
+  </g>
+</svg>
