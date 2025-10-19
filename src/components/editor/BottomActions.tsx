@@ -164,7 +164,7 @@ export default function BottomActions({
       )}
 
       {/* Main action buttons */}
-      <div className="flex flex-col sm:flex-row justify-center gap-3">
+      <div className="flex flex-col sm:flex-row justify-center gap-4">
         {/* Generate button */}
         <button
           onClick={handleGenerate}

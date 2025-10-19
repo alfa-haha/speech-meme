@@ -11,6 +11,9 @@ type ResizableCanvas = fabric.Canvas & {
   _resizeHandler?: () => void
   _resizeTimer?: ReturnType<typeof setTimeout> | null
   _resizeActive?: boolean
+  _baseWidth?: number
+  _baseHeight?: number
+  _responsiveScale?: number
 }
 
 /**
@@ -61,6 +64,11 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
     }
   })
 
+  // Store base dimensions for consistent export quality
+  ;(canvas as ResizableCanvas)._baseWidth = width
+  ;(canvas as ResizableCanvas)._baseHeight = height
+  ;(canvas as ResizableCanvas)._responsiveScale = 1
+
   // mark active for resize lifecycle
   ;(canvas as ResizableCanvas)._resizeActive = true
 
@@ -97,6 +105,9 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
     const scaleY = containerHeight / height
     const rawScale = Math.min(scaleX, scaleY)
     const scale = Number.isFinite(rawScale) && rawScale > 0 ? Math.min(rawScale, 1) : 1
+
+    // Store responsive scale for export calculations
+    ;(canvas as ResizableCanvas)._responsiveScale = scale
 
     // Apply scale to canvas dimensions only (no setZoom to avoid double scaling)
     try {
@@ -185,6 +196,35 @@ export function getCanvasDataURL(
     width,
     height,
   })
+}
+
+/**
+ * Get base dimensions for consistent export quality
+ */
+export function getBaseDimensions(canvas: fabric.Canvas): { width: number; height: number } {
+  const rc = canvas as ResizableCanvas
+
+  // Prefer stored base dimensions for consistent export quality
+  if (rc._baseWidth && rc._baseHeight) {
+    return {
+      width: rc._baseWidth,
+      height: rc._baseHeight
+    }
+  }
+
+  // Fallback to current canvas dimensions (for backward compatibility)
+  return {
+    width: canvas.width || 800,
+    height: canvas.height || 600
+  }
+}
+
+/**
+ * Get responsive scale factor
+ */
+export function getResponsiveScale(canvas: fabric.Canvas): number {
+  const rc = canvas as ResizableCanvas
+  return rc._responsiveScale || 1
 }
 
 /**

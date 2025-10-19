@@ -1,4 +1,5 @@
 import * as fabric from 'fabric'
+import { getBaseDimensions } from './canvas'
 
 export interface ExportOptions {
   format?: 'png'
@@ -31,35 +32,35 @@ export async function exportPNG(
     quality = 0.9
   } = options
 
-  // Get canvas dimensions (logical size)
-  const width = canvas.width
-  const height = canvas.height
+  // Get base dimensions for consistent export quality
+  const baseDimensions = getBaseDimensions(canvas)
+  const { width: baseWidth, height: baseHeight } = baseDimensions
 
   // Calculate scale to fit within both max dimensions, preserving aspect ratio
-  const scaleX = maxWidth / width
-  const scaleY = maxHeight / height
+  const scaleX = maxWidth / baseWidth
+  const scaleY = maxHeight / baseHeight
   const scale = Math.min(scaleX, scaleY, 1)
 
   // Calculate final multiplier (base multiplier + scale constraint)
   const finalMultiplier = multiplier * scale
 
-  console.log(`Export: canvas ${width}x${height}, scale=${scale.toFixed(2)}, multiplier=${finalMultiplier.toFixed(2)}`)
+  console.log(`Export: base canvas ${baseWidth}x${baseHeight}, scale=${scale.toFixed(2)}, multiplier=${finalMultiplier.toFixed(2)}`)
 
   try {
-    // Export with optimized settings
+    // Export with optimized settings using base dimensions
     const dataUrl = canvas.toDataURL({
       format,
       multiplier: finalMultiplier,
       quality,
       left: 0,
       top: 0,
-      width,
-      height
+      width: baseWidth,
+      height: baseHeight
     })
 
     // Calculate final dimensions
-    const finalWidth = Math.round(width * finalMultiplier)
-    const finalHeight = Math.round(height * finalMultiplier)
+    const finalWidth = Math.round(baseWidth * finalMultiplier)
+    const finalHeight = Math.round(baseHeight * finalMultiplier)
 
     // Estimate file size (base64 string length * 0.75)
     const base64Length = dataUrl.length - dataUrl.indexOf(',') - 1
@@ -90,12 +91,13 @@ export async function exportPNGWithDimensions(
   targetHeight: number,
   options: Omit<ExportOptions, 'maxWidth' | 'maxHeight'> = {}
 ): Promise<ExportResult> {
-  const width = canvas.width
-  const height = canvas.height
+  // Get base dimensions for consistent export quality
+  const baseDimensions = getBaseDimensions(canvas)
+  const { width: baseWidth, height: baseHeight } = baseDimensions
 
   // Calculate multipliers for both dimensions
-  const scaleX = targetWidth / width
-  const scaleY = targetHeight / height
+  const scaleX = targetWidth / baseWidth
+  const scaleY = targetHeight / baseHeight
 
   // Use the smaller multiplier to maintain aspect ratio
   const multiplier = Math.min(scaleX, scaleY)

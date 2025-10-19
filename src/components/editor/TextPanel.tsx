@@ -132,7 +132,7 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
   return (
     <div className="p-4 space-y-6">
       {/* Font Family */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h4 className="text-sm font-semibold gradient-text">Font Family</h4>
         <select
           value={fontFamily}
@@ -151,9 +151,9 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
       </div>
 
       {/* Font Size */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h4 className="text-sm font-semibold gradient-text">Font Size</h4>
-        <div className="space-y-2">
+        <div className="space-y-4">
           <input
             type="range"
             min="12"
@@ -172,9 +172,9 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
       </div>
 
       {/* Text Color */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h4 className="text-sm font-semibold gradient-text">Text Color</h4>
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-4">
           <input
             type="color"
             value={textColor}
@@ -195,7 +195,7 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
       </div>
 
       {/* Text Alignment */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h4 className="text-sm font-semibold gradient-text">Text Alignment</h4>
         <div className="grid grid-cols-3 gap-2">
           {alignmentOptions.map((align) => (

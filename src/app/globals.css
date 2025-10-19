@@ -35,14 +35,19 @@
   /* Typography */
   --font-sans: 'Inter', system-ui, sans-serif;
 
-  /* Spacing system */
-  --spacing-xs: 0.25rem;  /* 4px */
-  --spacing-sm: 0.5rem;   /* 8px */
-  --spacing-md: 1rem;     /* 16px */
-  --spacing-lg: 1.5rem;   /* 24px */
-  --spacing-xl: 2rem;     /* 32px */
-  --spacing-2xl: 3rem;    /* 48px */
-  --spacing-3xl: 4rem;    /* 64px */
+  /* Spacing system - 8px baseline with 4px micro-adjustments */
+  --spacing-xs: 0.25rem;   /* 4px - micro adjustments */
+  --spacing-sm: 0.5rem;    /* 8px - base unit */
+  --spacing-md: 1rem;      /* 16px - 2x base */
+  --spacing-lg: 1.5rem;    /* 24px - 3x base */
+  --spacing-xl: 2rem;      /* 32px - 4x base */
+  --spacing-2xl: 2.5rem;   /* 40px - 5x base (added) */
+  --spacing-3xl: 3rem;     /* 48px - 6x base */
+  --spacing-4xl: 3.5rem;   /* 56px - 7x base (added) */
+  --spacing-5xl: 4rem;     /* 64px - 8x base */
+
+  /* Container widths */
+  --container-max-width: 90rem; /* 1440px - standard content width */
 
   /* Border radius */
   --radius-sm: 8px;
@@ -108,6 +113,28 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--primary-hover);
+}
+
+/* Container utility classes */
+.container-site {
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  padding-left: var(--spacing-md);
+  padding-right: var(--spacing-md);
+}
+
+@media (min-width: 768px) {
+  .container-site {
+    padding-left: var(--spacing-lg);
+    padding-right: var(--spacing-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-site {
+    padding-left: var(--spacing-xl);
+    padding-right: var(--spacing-xl);
+  }
 }
 
 /* Font utility classes */
@@ -279,9 +306,12 @@ body {
 .feature-card {
   background: var(--bg-secondary);
   border-radius: var(--radius-lg);
-  padding: var(--spacing-xl);
+  padding: var(--spacing-2xl); /* 40px - more spacious */
   transition: all var(--transition-normal);
   box-shadow: var(--shadow-md);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .feature-card:hover {

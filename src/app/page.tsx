@@ -7,8 +7,8 @@ export default function Home() {
     <ToastProvider>
       <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto text-center">
+      <section className="pt-24 pb-16">
+        <div className="container-site text-center">
           <div className="mb-8">
             <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/20 mb-6 hero-icon">
               <MessageCircle className="w-10 h-10 text-primary icon-glow" />
@@ -23,7 +23,7 @@ export default function Home() {
           </div>
 
           {/* Quick Stats */}
-          <div className="flex justify-center gap-8 text-center">
+          <div className="flex justify-center gap-12 text-center">
             <div>
               <div className="text-2xl font-bold text-primary">30s</div>
               <div className="text-sm text-gray-text">Create Time</div>
@@ -41,8 +41,8 @@ export default function Home() {
       </section>
 
       {/* Editor Container */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+      <section className="py-16">
+        <div className="container-site">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold gradient-text mb-2">Create Your Meme</h2>
             <p className="text-gray-text">Upload an image and start adding speech bubbles</p>
@@ -52,8 +52,8 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ background: 'linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%)' }}>
-        <div className="max-w-7xl mx-auto">
+      <section className="py-20" style={{ background: 'linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%)' }}>
+        <div className="container-site">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold gradient-text mb-4">
               Why Choose SpeechMeme.org?
@@ -63,7 +63,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <div className="feature-card group">
               <div className="flex flex-col items-center text-center">
                 <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
@@ -116,8 +116,8 @@ export default function Home() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto">
+      <section className="py-20">
+        <div className="container-site max-w-4xl">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold gradient-text mb-4">
               Frequently Asked Questions
@@ -174,8 +174,8 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8" style={{ background: 'linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%)' }}>
-        <div className="max-w-4xl mx-auto text-center">
+      <section className="py-20" style={{ background: 'linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%)' }}>
+        <div className="container-site max-w-4xl text-center">
           <div className="card-primary p-12 text-center">
             <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-6">
               <Users className="w-10 h-10 text-primary icon-glow" />

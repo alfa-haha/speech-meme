@@ -148,10 +148,11 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
   return (
     <div className={`bg-dark-bg/50 border border-gray-800 rounded-2xl p-4 sm:p-6 lg:p-8 glass-effect ${className}`}>
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-6">
+      {/* Main Editor Grid - Fixed-Adaptive-Fixed Layout */}
+      <div className="flex flex-col xl:flex-row gap-4 lg:gap-6">
 
-        {/* Left Toolbar */}
-        <div className="lg:col-span-1">
+        {/* Left Toolbar - Fixed 280px with sticky positioning */}
+        <div className="xl:w-[280px] xl:flex-shrink-0 xl:sticky xl:top-20 xl:h-fit">
           <Toolbar
             canvas={fabricCanvasRef.current}
             imageLoaded={imageLoaded}
@@ -159,9 +160,9 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
           />
         </div>
 
-        {/* Center Canvas Area */}
-        <div className="lg:col-span-2">
-          <div className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 min-h-[400px] lg:min-h-[500px] relative">
+        {/* Center Canvas Area - Adaptive */}
+        <div className="flex-1 min-w-0">
+          <div className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 min-h-[320px] lg:min-h-[500px] relative" style={{ minHeight: 'clamp(320px, 60vh, 560px)' }}>
             {/* Canvas always rendered */}
             <div className="relative w-full flex items-center justify-center bg-gray-800/30 rounded">
               <canvas
@@ -183,8 +184,8 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
           </div>
         </div>
 
-        {/* Right Settings Panel (Placeholder for now) */}
-        <div className="lg:col-span-1">
+        {/* Right Settings Panel - Fixed 320px, hidden below 1200px with sticky positioning */}
+        <div className="hidden xl:w-[320px] xl:flex-shrink-0 xl:block xl:sticky xl:top-20 xl:h-fit">
           <div className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 h-96 flex items-center justify-center">
             <p className="text-gray-text text-sm">Advanced Settings</p>
           </div>

@@ -32,7 +32,7 @@ export default function Toolbar({ canvas, imageLoaded, onClearCanvas }: ToolbarP
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`option-tab flex items-center space-x-3 text-left border-b last:border-b-0 ${
+              className={`option-tab flex items-center gap-4 text-left border-b last:border-b-0 px-4 py-4 ${
                 activeTab === tab.id ? 'active' : ''
               }`}
             >

@@ -45,7 +45,7 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
   return (
     <div className="p-4 space-y-6">
       {/* Bubble Style Selection */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h4 className="text-sm font-semibold gradient-text">Bubble Style</h4>
         <div className="space-y-2">
           {bubbleStyles.map((style) => (
@@ -59,7 +59,7 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
                 disabled={disabled}
                 className="sr-only"
               />
-              <div className={`flex items-center space-x-3 ${
+              <div className={`flex items-center gap-4 ${
                 selectedStyle === style.id && !disabled ? 'text-primary' : 'text-gray-text'
               }`}>
                 <div className={`w-4 h-4 rounded-full border-2 ${
@@ -82,7 +82,7 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
       </div>
 
       {/* Tail Direction Selection */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h4 className="text-sm font-semibold gradient-text">Tail Direction</h4>
         <div className="grid grid-cols-3 gap-2">
           {tailOptions.map((tail) => (
@@ -112,10 +112,10 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
       </div>
 
       {/* Background Options */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h4 className="text-sm font-semibold gradient-text">Background</h4>
         <div className="space-y-2">
-          <label className="flex items-center space-x-3 cursor-pointer group">
+          <label className="flex items-center gap-4 cursor-pointer group">
             <input
               type="radio"
               name="bubble-background"
@@ -130,7 +130,7 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
               Opaque (White)
             </span>
           </label>
-          <label className="flex items-center space-x-3 cursor-pointer group">
+          <label className="flex items-center gap-4 cursor-pointer group">
             <input
               type="radio"
               name="bubble-background"
