@@ -195,10 +195,10 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
   }
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="p-6 space-y-6">
       {/* Export Format */}
-      <div className="space-y-4">
-        <h4 className="text-sm font-semibold gradient-text">Format</h4>
+      <div className="space-y-3">
+        <h4 className="text-sm font-semibold gradient-text mb-2">Format</h4>
         <div className="space-y-3">
           {[
             { id: 'png', label: 'PNG (Recommended)', desc: 'Best quality, supports transparency' },
@@ -223,8 +223,8 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
       </div>
 
       {/* Quality Settings */}
-      <div className="space-y-4">
-        <h4 className="text-sm font-semibold gradient-text">Quality</h4>
+      <div className="space-y-3">
+        <h4 className="text-sm font-semibold gradient-text mb-2">Quality</h4>
         <div className="space-y-3">
           {[
             { id: 'high', label: 'High (2x)', desc: 'Best for print and sharing' },
@@ -262,7 +262,7 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
         {/* Platform indicator for mobile users */}
         {isMobile && (
           <div className="mb-4 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
-            <div className="text-blue-400 text-sm">
+            <div className="text-primary text-sm">
               📱 Mobile device detected - Download button recommended
             </div>
           </div>

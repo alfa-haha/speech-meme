@@ -130,10 +130,10 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
   }
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="p-6 space-y-6">
       {/* Font Family */}
-      <div className="space-y-4">
-        <h4 className="text-sm font-semibold gradient-text">Font Family</h4>
+      <div className="space-y-3">
+        <h4 className="text-sm font-semibold gradient-text mb-2">Font Family</h4>
         <select
           value={fontFamily}
           onChange={(e) => handleFontFamilyChange(e.target.value)}
@@ -151,8 +151,8 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
       </div>
 
       {/* Font Size */}
-      <div className="space-y-4">
-        <h4 className="text-sm font-semibold gradient-text">Font Size</h4>
+      <div className="space-y-3">
+        <h4 className="text-sm font-semibold gradient-text mb-2">Font Size</h4>
         <div className="space-y-4">
           <input
             type="range"
@@ -172,8 +172,8 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
       </div>
 
       {/* Text Color */}
-      <div className="space-y-4">
-        <h4 className="text-sm font-semibold gradient-text">Text Color</h4>
+      <div className="space-y-3">
+        <h4 className="text-sm font-semibold gradient-text mb-2">Text Color</h4>
         <div className="flex items-center gap-4">
           <input
             type="color"
@@ -195,8 +195,8 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
       </div>
 
       {/* Text Alignment */}
-      <div className="space-y-4">
-        <h4 className="text-sm font-semibold gradient-text">Text Alignment</h4>
+      <div className="space-y-3">
+        <h4 className="text-sm font-semibold gradient-text mb-2">Text Alignment</h4>
         <div className="grid grid-cols-3 gap-2">
           {alignmentOptions.map((align) => (
             <label key={align.value} className="card-interactive p-2 cursor-pointer text-center">
@@ -237,22 +237,6 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
         Add Text
       </button>
 
-      {/* Selected Textbox Info */}
-      {selectedTextbox && (
-        <div className="text-xs text-gray-text space-y-1 pt-2 border-t border-gray-700">
-          <p>✏️ Text selected: {selectedTextbox.text?.slice(0, 20)}{selectedTextbox.text && selectedTextbox.text.length > 20 ? '...' : ''}</p>
-          <p>📏 Characters: {selectedTextbox.text?.length || 0} / 120</p>
-        </div>
-      )}
-
-      {/* Instructions */}
-      <div className="text-xs text-gray-text space-y-1 pt-2 border-t border-gray-700">
-        <p>💡 Click to add text, then type to edit</p>
-        <p>🎯 Select text to change properties</p>
-        <p>📐 Drag corners to resize text box</p>
-        <p>🗑️ Press Delete key to remove selected text</p>
-        <p>⚠️ Text limited to 120 characters</p>
-      </div>
-    </div>
+          </div>
   )
 }

@@ -43,10 +43,10 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
   }
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="p-6 space-y-6">
       {/* Bubble Style Selection */}
-      <div className="space-y-4">
-        <h4 className="text-sm font-semibold gradient-text">Bubble Style</h4>
+      <div className="space-y-3">
+        <h4 className="text-sm font-semibold gradient-text mb-2">Bubble Style</h4>
         <div className="space-y-3">
           {bubbleStyles.map((style) => (
             <label
@@ -78,8 +78,8 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
       </div>
 
       {/* Tail Direction Selection */}
-      <div className="space-y-4">
-        <h4 className="text-sm font-semibold gradient-text">Tail Direction</h4>
+      <div className="space-y-3">
+        <h4 className="text-sm font-semibold gradient-text mb-2">Tail Direction</h4>
         <div className="grid grid-cols-3 gap-2">
           {tailOptions.map((tail) => (
             <label
@@ -108,8 +108,8 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
       </div>
 
       {/* Background Options */}
-      <div className="space-y-4">
-        <h4 className="text-sm font-semibold gradient-text">Background</h4>
+      <div className="space-y-3">
+        <h4 className="text-sm font-semibold gradient-text mb-2">Background</h4>
         <div className="space-y-3">
           <label
             className={`card-interactive p-4 cursor-pointer relative ${
@@ -172,12 +172,6 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
         Add Bubble
       </button>
 
-      {/* Instructions */}
-      <div className="text-xs text-gray-text space-y-1 pt-2 border-t border-gray-700">
-        <p>Click to add a speech bubble to your canvas</p>
-        <p>Drag to position, resize corners to scale</p>
-        <p>Press Delete key to remove selected bubble</p>
-      </div>
-    </div>
+          </div>
   )
 }

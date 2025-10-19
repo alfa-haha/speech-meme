@@ -156,7 +156,7 @@ export default function BottomActions({
       {/* Platform indicator for mobile users */}
       {isMobile && (
         <div className="mb-4 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
-          <div className="flex items-center space-x-2 text-blue-400 text-sm">
+          <div className="flex items-center space-x-2 text-primary text-sm">
             <Smartphone className="w-4 h-4" />
             <span>Mobile device detected - Download button recommended</span>
           </div>
@@ -170,9 +170,10 @@ export default function BottomActions({
           onClick={handleGenerate}
           disabled={isDisabled || isGenerating}
           className={`
-            btn-primary flex items-center justify-center px-6 py-3
+            btn-primary flex items-center justify-center px-6 w-full sm:w-auto
             ${isDisabled || isGenerating ? 'opacity-50 cursor-not-allowed' : ''}
           `}
+          style={{ minHeight: '56px' }}
         >
           {isGenerating ? (
             <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
@@ -188,9 +189,10 @@ export default function BottomActions({
             onClick={handleCopy}
             disabled={isDisabled || isCopying}
             className={`
-              btn-secondary flex items-center justify-center px-6 py-3
+              btn-secondary flex items-center justify-center px-6 w-full sm:w-auto
               ${isDisabled || isCopying ? 'opacity-50 cursor-not-allowed' : ''}
             `}
+            style={{ minHeight: '48px' }}
           >
             {isCopying ? (
               <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
@@ -206,9 +208,10 @@ export default function BottomActions({
           onClick={handleDownload}
           disabled={isDisabled || isDownloading}
           className={`
-            btn-secondary flex items-center justify-center px-6 py-3
+            btn-secondary flex items-center justify-center px-6 w-full sm:w-auto
             ${isDisabled || isDownloading ? 'opacity-50 cursor-not-allowed' : ''}
           `}
+          style={{ minHeight: '48px' }}
         >
           {isDownloading ? (
             <RefreshCw className="w-4 h-4 mr-2 animate-spin" />

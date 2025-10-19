@@ -176,13 +176,18 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
         {/* Center Canvas Area - Adaptive */}
         <div className="flex-1 min-w-0">
-          <div className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 min-h-[320px] lg:min-h-[500px] relative" style={{ minHeight: 'clamp(320px, 60vh, 560px)' }}>
+          <div className="relative p-6 rounded-lg border" style={{
+            background: 'var(--bg-secondary)',
+            borderColor: 'var(--border-primary)',
+            minHeight: 'clamp(320px, 60vh, 560px)'
+          }}>
             {/* Canvas always rendered */}
-            <div className="relative w-full flex items-center justify-center bg-gray-800/30 rounded">
+            <div className="relative w-full h-full flex items-center justify-center">
               <canvas
                 ref={canvasRef}
-                className="border border-gray-600 rounded max-w-full max-h-full"
+                className="border rounded max-w-full max-h-full bg-white"
                 style={{
+                  borderColor: 'var(--border-primary)',
                   maxHeight: '500px',
                   maxWidth: '100%'
                 }}

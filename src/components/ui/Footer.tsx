@@ -6,18 +6,8 @@ export default function Footer() {
   return (
     <footer className="bg-dark-bg/80 border-t border-gray-800 mt-auto">
       <div className="container-site py-8">
-        <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-          {/* 版权信息 */}
-          <div className="text-center md:text-left">
-            <p className="text-gray-text text-sm">
-              © {currentYear} SpeechMeme.org — Made with ❤️ by creators
-            </p>
-            <p className="text-gray-text text-xs mt-1">
-              Disclaimer: Only images without text are eligible for gallery display
-            </p>
-          </div>
-
-          {/* 链接 */}
+        {/* 导航链接 */}
+        <div className="flex justify-center">
           <div className="flex space-x-6">
             <Link
               href="/privacy"
@@ -40,14 +30,14 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* 免责声明详情 */}
-        <div className="mt-6 pt-6 border-t border-gray-800">
-          <div className="text-center">
-            <p className="text-gray-text text-xs leading-relaxed max-w-3xl mx-auto">
-              This tool is for entertainment and educational purposes only. User uploaded images are not stored on our servers; all processing is done locally.
-              Please ensure you have the rights to use uploaded images. We are not responsible for user-generated content.
-            </p>
-          </div>
+        {/* 版权信息和免责声明 - 移动到底部居中对齐 */}
+        <div className="mt-6 pt-6 border-t border-gray-800 text-center space-y-2">
+          <p className="text-gray-text text-sm">
+            © {currentYear} SpeechMeme.org — Made with ❤️ by creators
+          </p>
+          <p className="text-gray-text text-xs">
+            Please ensure you have the rights to use uploaded images. We are not responsible for user-generated content.
+          </p>
         </div>
       </div>
     </footer>
