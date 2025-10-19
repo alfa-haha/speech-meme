@@ -80,7 +80,6 @@
 * {
   box-sizing: border-box;
   padding: 0;
-  margin: 0;
 }
 
 html,
@@ -135,6 +134,34 @@ body {
     padding-left: var(--spacing-xl);
     padding-right: var(--spacing-xl);
   }
+}
+
+/* Section spacing utility classes */
+.section-hero {
+  padding-top: 6rem;  /* 96px - avoid header */
+  padding-bottom: 5rem; /* 80px */
+  text-align: center;
+}
+
+.section-standard {
+  padding-top: 6rem;  /* 96px */
+  padding-bottom: 6rem; /* 96px */
+}
+
+.section-prominent {
+  padding-top: 7rem;  /* 112px - for gradient backgrounds */
+  padding-bottom: 7rem; /* 112px */
+  text-align: center;
+}
+
+.section-hero p,
+.section-prominent p {
+  margin-inline: auto;
+}
+
+.section-compact {
+  padding-top: 4rem;  /* 64px */
+  padding-bottom: 4rem; /* 64px */
 }
 
 /* Font utility classes */

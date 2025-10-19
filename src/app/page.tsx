@@ -7,7 +7,7 @@ export default function Home() {
     <ToastProvider>
       <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="pt-24 pb-16">
+      <section className="section-hero">
         <div className="container-site text-center">
           <div className="mb-8">
             <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/20 mb-6 hero-icon">
@@ -41,7 +41,7 @@ export default function Home() {
       </section>
 
       {/* Editor Container */}
-      <section className="py-16">
+      <section className="section-standard">
         <div className="container-site">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold gradient-text mb-2">Create Your Meme</h2>
@@ -52,7 +52,7 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="py-20" style={{ background: 'linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%)' }}>
+      <section className="section-prominent" style={{ background: 'linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%)' }}>
         <div className="container-site">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold gradient-text mb-4">
@@ -116,7 +116,7 @@ export default function Home() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-20">
+      <section className="section-standard">
         <div className="container-site max-w-4xl">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold gradient-text mb-4">
@@ -174,7 +174,7 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20" style={{ background: 'linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%)' }}>
+      <section className="section-prominent" style={{ background: 'linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%)' }}>
         <div className="container-site max-w-4xl text-center">
           <div className="card-primary p-12 text-center">
             <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-6">

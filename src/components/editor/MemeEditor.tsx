@@ -7,7 +7,6 @@ import { initializeUndoRedo, resetHistory } from '@/lib/fabric/undoRedo'
 import { clearCanvas } from '@/lib/fabric/canvas'
 import ImageDropzone from './ImageDropzone'
 import Toolbar from './Toolbar'
-import BottomActions from './BottomActions'
 
 interface MemeEditorProps {
   className?: string
@@ -18,6 +17,7 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
   const fabricCanvasRef = useRef<fabric.Canvas | null>(null)
   // const [canvasReady, setCanvasReady] = useState(false)
   const [imageLoaded, setImageLoaded] = useState(false)
+  const [isToolbarOpen, setIsToolbarOpen] = useState(false)
 
   // Initialize canvas on mount
   useEffect(() => {
@@ -148,11 +148,25 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
   return (
     <div className={`bg-dark-bg/50 border border-gray-800 rounded-2xl p-4 sm:p-6 lg:p-8 glass-effect ${className}`}>
-      {/* Main Editor Grid - Fixed-Adaptive-Fixed Layout */}
-      <div className="flex flex-col xl:flex-row gap-4 lg:gap-6">
+      {/* Mobile Toolbar Toggle */}
+      <div className="lg:hidden mb-4 flex justify-between items-center">
+        <h2 className="text-lg font-semibold gradient-text">Tools & Settings</h2>
+        <button
+          onClick={() => setIsToolbarOpen(!isToolbarOpen)}
+          className="btn-primary px-4 py-2 text-sm"
+        >
+          {isToolbarOpen ? 'Hide Tools' : 'Show Tools'}
+        </button>
+      </div>
 
-        {/* Left Toolbar - Fixed 280px with sticky positioning */}
-        <div className="xl:w-[280px] xl:flex-shrink-0 xl:sticky xl:top-20 xl:h-fit">
+      {/* Main Editor Grid - Two-Column Layout */}
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
+
+        {/* Left Toolbar - Fixed 320px with responsive visibility */}
+        <div className={`
+          ${isToolbarOpen ? 'block' : 'hidden'} lg:block
+          lg:w-[320px] lg:flex-shrink-0 lg:sticky lg:top-20 lg:h-fit
+        `}>
           <Toolbar
             canvas={fabricCanvasRef.current}
             imageLoaded={imageLoaded}
@@ -183,21 +197,7 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
             )}
           </div>
         </div>
-
-        {/* Right Settings Panel - Fixed 320px, hidden below 1200px with sticky positioning */}
-        <div className="hidden xl:w-[320px] xl:flex-shrink-0 xl:block xl:sticky xl:top-20 xl:h-fit">
-          <div className="bg-gray-900/50 border border-gray-700 rounded-lg p-4 h-96 flex items-center justify-center">
-            <p className="text-gray-text text-sm">Advanced Settings</p>
-          </div>
-        </div>
       </div>
-
-      {/* Bottom Actions */}
-      <BottomActions
-        canvas={fabricCanvasRef.current}
-        imageLoaded={imageLoaded}
-        onClearCanvas={handleStartNew}
-      />
     </div>
   )
 }
