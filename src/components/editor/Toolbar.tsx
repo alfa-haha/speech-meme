@@ -40,11 +40,11 @@ export default function Toolbar({ canvas, imageLoaded, onClearCanvas }: ToolbarP
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`option-tab flex items-center gap-4 text-left border-b last:border-b-0 px-4 py-4 ${
+              className={`option-tab text-left border-b last:border-b-0 ${
                 activeTab === tab.id ? 'active' : ''
               }`}
             >
-              <tab.icon className="w-4 h-4" />
+              <tab.icon className="w-5 h-5 flex-shrink-0" />
               <span className="font-medium">{tab.label}</span>
             </button>
           ))}
@@ -197,13 +197,16 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
   return (
     <div className="p-4 space-y-6">
       {/* Export Format */}
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h4 className="text-sm font-semibold gradient-text">Format</h4>
-        <div className="space-y-2">
+        <div className="space-y-3">
           {[
             { id: 'png', label: 'PNG (Recommended)', desc: 'Best quality, supports transparency' },
           ].map((format) => (
-            <label key={format.id} className="card-interactive p-3 cursor-pointer">
+            <label
+              key={format.id}
+              className="card-interactive p-4 cursor-pointer relative card-selected"
+            >
               <input
                 type="radio"
                 name="format"
@@ -212,7 +215,7 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
               />
               <div>
                 <div className="font-medium text-sm text-primary">{format.label}</div>
-                <div className="text-xs text-gray-text">{format.desc}</div>
+                <div className="text-xs text-gray-text mt-1">{format.desc}</div>
               </div>
             </label>
           ))}
@@ -222,25 +225,32 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
       {/* Quality Settings */}
       <div className="space-y-4">
         <h4 className="text-sm font-semibold gradient-text">Quality</h4>
-        <div className="space-y-2">
+        <div className="space-y-3">
           {[
             { id: 'high', label: 'High (2x)', desc: 'Best for print and sharing' },
             { id: 'medium', label: 'Medium (1.5x)', desc: 'Good for web use' },
             { id: 'low', label: 'Low (1x)', desc: 'Smallest file size' }
           ].map((quality) => (
-            <label key={quality.id} className="flex items-center gap-4 cursor-pointer group">
+            <label
+              key={quality.id}
+              className={`card-interactive p-4 cursor-pointer relative ${
+                selectedQuality === quality.id ? 'card-selected' : ''
+              }`}
+            >
               <input
                 type="radio"
                 name="quality"
                 checked={selectedQuality === quality.id}
                 onChange={() => setSelectedQuality(quality.id as 'high' | 'medium' | 'low')}
-                className="w-4 h-4 text-primary bg-gray-700 border-gray-600 focus:ring-primary"
+                className="sr-only"
               />
-              <div className="flex-1">
-                <div className="text-sm text-gray-text group-hover:text-primary transition-colors">
+              <div>
+                <div className={`font-medium text-sm ${
+                  selectedQuality === quality.id ? 'text-primary' : 'text-gray-text'
+                }`}>
                   {quality.label}
                 </div>
-                <div className="text-xs text-gray-text">{quality.desc}</div>
+                <div className="text-xs text-gray-text mt-1">{quality.desc}</div>
               </div>
             </label>
           ))}
@@ -265,11 +275,12 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
             btn-primary w-full justify-center
             ${!imageLoaded || isGenerating ? 'opacity-50 cursor-not-allowed' : ''}
           `}
+          style={{ minHeight: '56px' }}
         >
           {isGenerating ? (
-            <RefreshCw className="w-4 h-4 animate-spin" />
+            <RefreshCw className="w-5 h-5 animate-spin" />
           ) : (
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-5 h-5" />
           )}
           {isGenerating ? 'Generating...' : 'Generate'}
         </button>
@@ -283,6 +294,7 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
                 btn-secondary justify-center text-sm
                 ${!imageLoaded || isCopying ? 'opacity-50 cursor-not-allowed' : ''}
               `}
+              style={{ minHeight: '48px' }}
             >
               {isCopying ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -300,6 +312,7 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
               ${!imageLoaded || isDownloading ? 'opacity-50 cursor-not-allowed' : ''}
               ${!canCopy ? 'col-span-2' : ''}
             `}
+            style={{ minHeight: '48px' }}
           >
             {isDownloading ? (
               <RefreshCw className="w-4 h-4 animate-spin" />
@@ -312,7 +325,7 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
 
         <button
           onClick={onClearCanvas}
-          className="w-full px-4 py-2 border border-red-500/30 hover:border-red-500/50 text-red-400 hover:text-red-300 rounded-lg font-medium transition-all duration-200 text-sm bg-red-500/10 hover:bg-red-500/20"
+          className="w-full px-4 py-2 border border-gray-600 hover:border-gray-500 text-gray-text hover:text-gray-200 rounded-lg font-medium transition-all duration-200 text-sm bg-transparent hover:bg-gray-800/50"
         >
           <Trash2 className="w-4 h-4 inline mr-2" />
           Start New

@@ -47,9 +47,14 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
       {/* Bubble Style Selection */}
       <div className="space-y-4">
         <h4 className="text-sm font-semibold gradient-text">Bubble Style</h4>
-        <div className="space-y-2">
+        <div className="space-y-3">
           {bubbleStyles.map((style) => (
-            <label key={style.id} className="card-interactive p-3 cursor-pointer">
+            <label
+              key={style.id}
+              className={`card-interactive p-4 cursor-pointer relative ${
+                selectedStyle === style.id && !disabled ? 'card-selected' : ''
+              }`}
+            >
               <input
                 type="radio"
                 name="bubble-style"
@@ -59,22 +64,13 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
                 disabled={disabled}
                 className="sr-only"
               />
-              <div className={`flex items-center gap-4 ${
-                selectedStyle === style.id && !disabled ? 'text-primary' : 'text-gray-text'
-              }`}>
-                <div className={`w-4 h-4 rounded-full border-2 ${
-                  selectedStyle === style.id && !disabled
-                    ? 'border-primary bg-primary'
-                    : 'border-gray-600'
+              <div>
+                <div className={`font-medium text-sm ${
+                  selectedStyle === style.id && !disabled ? 'text-primary' : 'text-gray-text'
                 }`}>
-                  {selectedStyle === style.id && !disabled && (
-                    <div className="w-2 h-2 bg-white rounded-full m-0.5" />
-                  )}
+                  {style.name}
                 </div>
-                <div>
-                  <div className="font-medium text-sm">{style.name}</div>
-                  <div className="text-xs opacity-75">{style.desc}</div>
-                </div>
+                <div className="text-xs text-gray-text mt-1">{style.desc}</div>
               </div>
             </label>
           ))}
@@ -86,7 +82,14 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
         <h4 className="text-sm font-semibold gradient-text">Tail Direction</h4>
         <div className="grid grid-cols-3 gap-2">
           {tailOptions.map((tail) => (
-            <label key={tail.id} className="card-interactive p-2 cursor-pointer text-center">
+            <label
+              key={tail.id}
+              className={`card-interactive cursor-pointer text-center flex flex-col items-center justify-center w-12 h-12 ${
+                selectedTail === tail.id && !disabled
+                  ? 'bg-primary text-white'
+                  : 'bg-tertiary text-gray-text'
+              }`}
+            >
               <input
                 type="radio"
                 name="tail-direction"
@@ -96,16 +99,9 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
                 disabled={disabled}
                 className="sr-only"
               />
-              <div className={`text-lg mb-1 ${
-                selectedTail === tail.id && !disabled ? 'text-primary' : 'text-gray-text'
-              }`}>
+              <div className="text-lg leading-none">
                 {tail.icon}
               </div>
-              <span className={`text-xs ${
-                selectedTail === tail.id && !disabled ? 'text-primary font-medium' : 'text-gray-text'
-              }`}>
-                {tail.label}
-              </span>
             </label>
           ))}
         </div>
@@ -114,36 +110,50 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
       {/* Background Options */}
       <div className="space-y-4">
         <h4 className="text-sm font-semibold gradient-text">Background</h4>
-        <div className="space-y-2">
-          <label className="flex items-center gap-4 cursor-pointer group">
+        <div className="space-y-3">
+          <label
+            className={`card-interactive p-4 cursor-pointer relative ${
+              !transparent && !disabled ? 'card-selected' : ''
+            }`}
+          >
             <input
               type="radio"
               name="bubble-background"
               checked={!transparent}
               onChange={() => setTransparent(false)}
               disabled={disabled}
-              className="w-4 h-4 text-primary bg-gray-700 border-gray-600 focus:ring-primary"
+              className="sr-only"
             />
-            <span className={`text-sm ${
-              disabled ? 'text-gray-600' : 'text-gray-text group-hover:text-primary transition-colors'
-            }`}>
-              Opaque (White)
-            </span>
+            <div>
+              <div className={`font-medium text-sm ${
+                !transparent && !disabled ? 'text-primary' : 'text-gray-text'
+              }`}>
+                Opaque (White)
+              </div>
+              <div className="text-xs text-gray-text mt-1">Solid white background</div>
+            </div>
           </label>
-          <label className="flex items-center gap-4 cursor-pointer group">
+          <label
+            className={`card-interactive p-4 cursor-pointer relative ${
+              transparent && !disabled ? 'card-selected' : ''
+            }`}
+          >
             <input
               type="radio"
               name="bubble-background"
               checked={transparent}
               onChange={() => setTransparent(true)}
               disabled={disabled}
-              className="w-4 h-4 text-primary bg-gray-700 border-gray-600 focus:ring-primary"
+              className="sr-only"
             />
-            <span className={`text-sm ${
-              disabled ? 'text-gray-600' : 'text-gray-text group-hover:text-primary transition-colors'
-            }`}>
-              Transparent (85%)
-            </span>
+            <div>
+              <div className={`font-medium text-sm ${
+                transparent && !disabled ? 'text-primary' : 'text-gray-text'
+              }`}>
+                Transparent (85%)
+              </div>
+              <div className="text-xs text-gray-text mt-1">Semi-transparent background</div>
+            </div>
           </label>
         </div>
       </div>
@@ -156,16 +166,17 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
           btn-primary w-full justify-center
           ${disabled || !canvas ? 'opacity-50 cursor-not-allowed' : ''}
         `}
+        style={{ minHeight: '56px' }}
       >
-        <Plus className="w-4 h-4" />
+        <Plus className="w-5 h-5" />
         Add Bubble
       </button>
 
       {/* Instructions */}
       <div className="text-xs text-gray-text space-y-1 pt-2 border-t border-gray-700">
-        <p>💡 Click to add a speech bubble to your canvas</p>
-        <p>🎯 Drag to position, resize corners to scale</p>
-        <p>🗑️ Press Delete key to remove selected bubble</p>
+        <p>Click to add a speech bubble to your canvas</p>
+        <p>Drag to position, resize corners to scale</p>
+        <p>Press Delete key to remove selected bubble</p>
       </div>
     </div>
   )
