@@ -43,7 +43,7 @@ export default function Home() {
       {/* Editor Container */}
       <section className="section-standard">
         <div className="container-site">
-          <div className="text-center mb-8">
+          <div className="text-center mb-6">
             <h2 className="text-3xl font-bold gradient-text mb-2">Create Your Meme</h2>
             <p className="text-gray-text">Upload an image and start adding speech bubbles</p>
           </div>

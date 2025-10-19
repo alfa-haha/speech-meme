@@ -88,7 +88,7 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
       <div
         {...getRootProps()}
         className={`
-          upload-zone p-8 text-center cursor-pointer
+          upload-zone p-8 text-center cursor-pointer min-h-[480px] md:min-h-[480px] flex flex-col justify-center
           ${isDragActive || dragActive ? 'scale-[1.02]' : ''}
           ${error ? 'border-red-500 bg-red-500/10' : ''}
         `}
@@ -99,15 +99,15 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
         <div className={`mb-6 transition-all duration-300 ${
           isDragActive || dragActive ? 'scale-110' : 'scale-100'
         }`}>
-          <div className={`w-16 h-16 mx-auto rounded-full flex items-center justify-center transition-all duration-300 ${
+          <div className={`w-20 h-20 mx-auto rounded-full flex items-center justify-center transition-all duration-300 ${
             isDragActive || dragActive
               ? 'bg-primary/20 text-primary animate-pulse'
               : 'bg-gray-700/50 text-gray-text'
           }`}>
             {isDragActive || dragActive ? (
-              <Upload className="w-8 h-8 icon-glow" aria-hidden="true" />
+              <Upload className="w-10 h-10 icon-glow" aria-hidden="true" />
             ) : (
-              <ImageIcon className="w-8 h-8" aria-hidden="true" />
+              <ImageIcon className="w-10 h-10" aria-hidden="true" />
             )}
           </div>
         </div>
@@ -154,28 +154,36 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
           <div className="flex flex-col items-center space-y-2">
             <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
-              <Zap className="w-5 h-5 text-green-400" />
+              <Zap className="w-5 h-5" style={{ color: '#4ECDC4' }} />
             </div>
             <span className="text-xs text-gray-text">Fast Processing</span>
           </div>
           <div className="flex flex-col items-center space-y-2">
             <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
-              <Lock className="w-5 h-5 text-blue-400" />
+              <Lock className="w-5 h-5" style={{ color: '#6C63FF' }} />
             </div>
             <span className="text-xs text-gray-text">100% Private</span>
           </div>
           <div className="flex flex-col items-center space-y-2">
-            <div className="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
-              <Upload className="w-5 h-5 text-purple-400" />
+            <div className="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center">
+              <Upload className="w-5 h-5" style={{ color: '#FFD166' }} />
             </div>
             <span className="text-xs text-gray-text">Local Only</span>
           </div>
         </div>
 
         {/* Additional Info */}
-        <div className="mt-8 text-xs text-gray-text space-y-1">
-          <p>💡 Tip: High-resolution images give the best results</p>
-          <p>🔒 Your images never leave your device</p>
+        <div className="mt-8 p-4 bg-gray-800/50 rounded-lg border border-gray-700/50">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-xs text-gray-text">
+              <Zap className="w-4 h-4 text-gray-500" />
+              <span>High-resolution images give the best results</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-gray-text">
+              <Lock className="w-4 h-4 text-gray-500" />
+              <span>Your images never leave your device</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
