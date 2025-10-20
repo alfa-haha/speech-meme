@@ -172,20 +172,7 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
           </div>
         </div>
 
-        {/* Additional Info */}
-        <div className="mt-8 p-4 bg-gray-800/50 rounded-lg border border-gray-700/50">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs text-gray-text">
-              <Zap className="w-4 h-4 text-gray-500" />
-              <span>High-resolution images give the best results</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-gray-text">
-              <Lock className="w-4 h-4 text-gray-500" />
-              <span>Your images never leave your device</span>
-            </div>
-          </div>
         </div>
-      </div>
     </div>
   )
 }

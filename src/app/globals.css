@@ -267,42 +267,31 @@ body {
 
 .upload-zone {
   border: 2px dashed rgba(108, 99, 255, 0.4);
-  background: radial-gradient(circle at center, rgba(108, 99, 255, 0.05), transparent);
+  /* 使用多层背景渐变替代伪元素装饰效果 */
+  background:
+    linear-gradient(135deg, rgba(108, 99, 255, 0.08) 0%, transparent 60%),
+    radial-gradient(circle at center, rgba(108, 99, 255, 0.05), transparent);
   border-radius: var(--radius-lg);
   transition: all var(--transition-normal);
   position: relative;
   overflow: hidden;
+  /* 防止任何视觉溢出 */
+  contain: paint;
 }
 
 .upload-zone:hover {
   border-style: solid;
   border-color: var(--primary-color);
-  background: radial-gradient(circle at center, rgba(108, 99, 255, 0.1), transparent);
+  /* hover 时增强渐变效果，模拟之前的伪元素动画 */
+  background:
+    linear-gradient(135deg, rgba(108, 99, 255, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at center, rgba(108, 99, 255, 0.1), transparent);
   box-shadow: var(--shadow-glow);
+  /* 添加微妙的缩放效果替代动画 */
+  transform: scale(1.01);
 }
 
-.upload-zone::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(45deg, transparent, rgba(108, 99, 255, 0.1), transparent);
-  transform: rotate(45deg);
-  transition: all var(--transition-slow);
-  opacity: 0;
-}
 
-.upload-zone:hover::before {
-  opacity: 1;
-  animation: shimmer 2s infinite;
-}
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
-  100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
-}
 
 .option-tab {
   padding: var(--spacing-md) var(--spacing-xl);
