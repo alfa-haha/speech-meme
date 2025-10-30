@@ -45,13 +45,13 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
   return (
     <div className="p-6 space-y-6">
       {/* Bubble Style Selection */}
-      <div className="space-y-3">
-        <h4 className="text-sm font-semibold gradient-text mb-2">Bubble Style</h4>
+      <div className="space-y-4">
+        <h4 className="text-base font-semibold gradient-text mb-3">Bubble Style</h4>
         <div className="space-y-3">
           {bubbleStyles.map((style) => (
             <label
               key={style.id}
-              className={`card-interactive p-4 cursor-pointer relative ${
+              className={`card-interactive cursor-pointer relative ${
                 selectedStyle === style.id && !disabled ? 'card-selected' : ''
               }`}
             >
@@ -65,12 +65,12 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
                 className="sr-only"
               />
               <div>
-                <div className={`font-medium text-sm ${
-                  selectedStyle === style.id && !disabled ? 'text-primary' : 'text-gray-text'
+                <div className={`font-semibold text-base mb-1 ${
+                  selectedStyle === style.id && !disabled ? 'text-white' : 'text-gray-text'
                 }`}>
                   {style.name}
                 </div>
-                <div className="text-xs text-gray-text mt-1">{style.desc}</div>
+                <div className="text-sm text-gray-text">{style.desc}</div>
               </div>
             </label>
           ))}
@@ -78,16 +78,14 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
       </div>
 
       {/* Tail Direction Selection */}
-      <div className="space-y-3">
-        <h4 className="text-sm font-semibold gradient-text mb-2">Tail Direction</h4>
+      <div className="space-y-4">
+        <h4 className="text-base font-semibold gradient-text mb-3">Tail Direction</h4>
         <div className="grid grid-cols-3 gap-2">
           {tailOptions.map((tail) => (
             <label
               key={tail.id}
-              className={`card-interactive cursor-pointer text-center flex flex-col items-center justify-center w-12 h-12 ${
-                selectedTail === tail.id && !disabled
-                  ? 'bg-primary text-white'
-                  : 'bg-tertiary text-gray-text'
+              className={`tail-direction-btn cursor-pointer ${
+                selectedTail === tail.id && !disabled ? 'active' : ''
               }`}
             >
               <input
@@ -102,17 +100,18 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
               <div className="text-lg leading-none">
                 {tail.icon}
               </div>
+              <span className="text-xs font-medium">{tail.label}</span>
             </label>
           ))}
         </div>
       </div>
 
       {/* Background Options */}
-      <div className="space-y-3">
-        <h4 className="text-sm font-semibold gradient-text mb-2">Background</h4>
+      <div className="space-y-4">
+        <h4 className="text-base font-semibold gradient-text mb-3">Background</h4>
         <div className="space-y-3">
           <label
-            className={`card-interactive p-4 cursor-pointer relative ${
+            className={`card-interactive cursor-pointer relative ${
               !transparent && !disabled ? 'card-selected' : ''
             }`}
           >
@@ -125,16 +124,16 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
               className="sr-only"
             />
             <div>
-              <div className={`font-medium text-sm ${
-                !transparent && !disabled ? 'text-primary' : 'text-gray-text'
+              <div className={`font-semibold text-sm mb-1 ${
+                !transparent && !disabled ? 'text-white' : 'text-gray-text'
               }`}>
                 Opaque (White)
               </div>
-              <div className="text-xs text-gray-text mt-1">Solid white background</div>
+              <div className="text-xs text-gray-text">Solid white background</div>
             </div>
           </label>
           <label
-            className={`card-interactive p-4 cursor-pointer relative ${
+            className={`card-interactive cursor-pointer relative ${
               transparent && !disabled ? 'card-selected' : ''
             }`}
           >
@@ -147,12 +146,12 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
               className="sr-only"
             />
             <div>
-              <div className={`font-medium text-sm ${
-                transparent && !disabled ? 'text-primary' : 'text-gray-text'
+              <div className={`font-semibold text-sm mb-1 ${
+                transparent && !disabled ? 'text-white' : 'text-gray-text'
               }`}>
                 Transparent (85%)
               </div>
-              <div className="text-xs text-gray-text mt-1">Semi-transparent background</div>
+              <div className="text-xs text-gray-text">Semi-transparent background</div>
             </div>
           </label>
         </div>

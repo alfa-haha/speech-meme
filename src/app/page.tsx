@@ -155,7 +155,7 @@ export default function Home() {
                 icon: "🔒"
               }
             ].map((faq, index) => (
-              <div key={index} className="card-primary group cursor-pointer">
+              <div key={index} className="card-primary group cursor-pointer p-6">
                 <div className="flex items-start space-x-4">
                   <div className="text-2xl">{faq.icon}</div>
                   <div className="flex-1">

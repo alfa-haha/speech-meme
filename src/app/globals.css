@@ -6,30 +6,30 @@
 :root {
   /* Primary color palette */
   --primary-color: #6c63ff;
-  --primary-light: #8e83ff;
-  --primary-dark: #5549e6;
+  --primary-hover: #8e83ff;
+  --primary-active: #5b52d9;
 
-  /* Background colors - Dark Discord style */
-  --bg-primary: #1e1e2f;
-  --bg-secondary: #252538;
-  --bg-tertiary: #2d2d44;
-  --bg-quaternary: #363654;
+  /* Background colors - Unified hierarchy */
+  --bg-level-1: #1e1e2f;  /* Deepest - main container */
+  --bg-level-2: #252538;  /* Sidebar, cards */
+  --bg-level-3: #2d2d44;  /* Options, inputs */
+  --bg-level-4: #363654;  /* Hover states */
 
-  /* Text colors */
-  --text-primary: #f5f5f5;
-  --text-secondary: #b8b8c2;
-  --text-muted: #808092;
+  /* Text colors - Clear hierarchy */
+  --text-primary: #f5f5f5;   /* Main text */
+  --text-secondary: #b8b8c2; /* Secondary text */
+  --text-tertiary: #8a8a9e;  /* Helper text */
+  --text-disabled: #6e6e7e;  /* Disabled text */
 
   /* Border colors */
-  --border-primary: rgba(108, 99, 255, 0.3);
+  --border-primary: rgba(108, 99, 255, 0.5);
   --border-secondary: rgba(255, 255, 255, 0.1);
   --border-muted: rgba(255, 255, 255, 0.05);
   --border-active: #6c63ff;
-  --border-warning: #ffd166;
 
-  /* Status colors */
-  --success: #4ecdc4;
-  --warning: #ffd166;
+  /* Functional colors */
+  --success: #4ecdc4;    /* Fast Processing */
+  --warning: #ffd166;    /* Local Only */
   --error: #ff6b6b;
 
   /* Typography */
@@ -188,17 +188,25 @@ body {
 }
 
 /* Enhanced component styles */
+/* Navigation bar with solid background (no backdrop-filter) */
+nav.glass-effect {
+  background: #252538; /* Solid background to prevent blur */
+  backdrop-filter: none !important; /* Remove blur effect */
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid rgba(108, 99, 255, 0.15);
+}
+
+/* Ensure no other elements use glass effect */
 .glass-effect {
-  background: rgba(37, 37, 56, 0.8);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--border-secondary);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 .card-primary {
   background: var(--bg-secondary);
   border: 1px solid var(--border-muted);
   border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
   box-shadow: var(--shadow-md);
   transition: all var(--transition-normal);
 }
@@ -209,28 +217,31 @@ body {
 }
 
 .card-interactive {
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-muted);
-  border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  background: #2D2D44;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-normal);
   cursor: pointer;
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-sm);
 }
 
 .card-interactive:hover {
   background: var(--bg-quaternary);
-  border-color: var(--border-primary);
+  transform: scale(1.02);
 }
 
 .btn-primary {
   background: var(--primary-color);
   color: var(--text-primary);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: var(--spacing-md) var(--spacing-xl);
   font-weight: 600;
-  transition: all var(--transition-fast);
+  font-size: 16px;
+  transition: all var(--transition-normal);
   box-shadow: var(--shadow-glow);
-  min-height: 48px;
+  min-height: 56px;
   min-width: 120px;
   display: inline-flex;
   align-items: center;
@@ -240,8 +251,8 @@ body {
 
 .btn-primary:hover {
   background: var(--primary-light);
-  box-shadow: var(--shadow-glow-hover);
-  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(108, 99, 255, 0.4);
+  transform: translateY(-2px);
 }
 
 .btn-secondary {
@@ -266,62 +277,194 @@ body {
 }
 
 .upload-zone {
-  border: 2px dashed rgba(108, 99, 255, 0.4);
-  /* 使用多层背景渐变替代伪元素装饰效果 */
-  background:
-    linear-gradient(135deg, rgba(108, 99, 255, 0.08) 0%, transparent 60%),
-    radial-gradient(circle at center, rgba(108, 99, 255, 0.05), transparent);
-  border-radius: var(--radius-lg);
+  border: 2px dashed rgba(108, 99, 255, 0.5);
+  background: rgba(108, 99, 255, 0.03);
+  border-radius: var(--radius-xl);
   transition: all var(--transition-normal);
   position: relative;
   overflow: hidden;
-  /* 防止任何视觉溢出 */
-  contain: paint;
+  min-height: 480px;
+  padding: var(--spacing-5xl);
 }
 
 .upload-zone:hover {
   border-style: solid;
   border-color: var(--primary-color);
-  /* hover 时增强渐变效果，模拟之前的伪元素动画 */
-  background:
-    linear-gradient(135deg, rgba(108, 99, 255, 0.15) 0%, transparent 50%),
-    radial-gradient(circle at center, rgba(108, 99, 255, 0.1), transparent);
-  box-shadow: var(--shadow-glow);
-  /* 添加微妙的缩放效果替代动画 */
-  transform: scale(1.01);
+  background: rgba(108, 99, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(108, 99, 255, 0.2);
+  transform: scale(1.005);
 }
 
 
 
 .option-tab {
-  padding: var(--spacing-md) var(--spacing-xl);
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-muted);
-  border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  transition: all var(--transition-normal);
   cursor: pointer;
   position: relative;
   min-height: 56px;
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
+  width: 100%;
+  border-bottom: 1px solid var(--border-muted);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.option-tab:last-child {
+  border-bottom: none;
 }
 
 .option-tab:hover {
-  background: var(--bg-quaternary);
-  border-color: var(--border-primary);
+  background: rgba(108, 99, 255, 0.1);
+  color: var(--text-primary);
 }
 
 .option-tab.active {
-  background: var(--bg-secondary);
-  border-left: 3px solid var(--primary-color);
+  background: #2D2D44;
+  color: var(--text-primary);
+  border-left: 4px solid var(--primary-color);
+  font-weight: 600;
   box-shadow: var(--shadow-sm);
 }
 
+.option-tab.active:hover {
+  background: #2D2D44;
+}
+
 .card-selected {
-  background: var(--bg-secondary);
-  border-left: 3px solid var(--primary-color);
+  background: #2D2D44;
+  border: 2px solid var(--primary-color);
+  border-left: 4px solid var(--primary-color);
   box-shadow: 0 0 0 1px var(--border-primary), var(--shadow-glow);
+}
+
+.card-selected:hover {
+  background: #2D2D44;
+  transform: none;
+}
+
+/* Tail Direction Button Styles */
+.tail-direction-btn {
+  width: 80px;
+  height: 48px;
+  background: #2D2D44;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  transform: all var(--transition-normal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tail-direction-btn:hover {
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
+  transform: scale(1.05);
+}
+
+.tail-direction-btn.active {
+  background: var(--primary-color);
+  color: var(--text-primary);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 12px rgba(108, 99, 255, 0.4);
+}
+
+.tail-direction-btn.active:hover {
+  background: var(--primary-color);
+  transform: none;
+}
+
+/* Enhanced Upload Zone Styles */
+.upload-icon-container {
+  width: 120px;
+  height: 120px;
+  background: rgba(108, 99, 255, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--spacing-xl);
+  transition: all var(--transition-normal);
+}
+
+.upload-icon-container:hover {
+  transform: scale(1.05);
+}
+
+.upload-zone:hover .upload-icon-container {
+  background: rgba(108, 99, 255, 0.15);
+}
+
+.upload-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: var(--spacing-xl);
+}
+
+.upload-subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-top: var(--spacing-sm);
+}
+
+.format-tag {
+  background: rgba(108, 99, 255, 0.1);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 0 var(--spacing-sm);
+}
+
+.format-tag:first-child {
+  margin-left: 0;
+}
+
+.format-tag:last-child {
+  margin-right: 0;
+}
+
+.upload-feature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--spacing-sm);
+}
+
+.upload-feature-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.upload-feature-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.upload-feature-desc {
+  font-size: 12px;
+  color: #8A8A9E;
 }
 
 .gradient-text {
@@ -425,6 +568,57 @@ html {
 
 .btn-secondary:active {
   transform: scale(0.98);
+}
+
+/* Enhanced interactive states */
+.card-interactive:active {
+  transform: scale(0.98);
+}
+
+.option-tab:active {
+  transform: scale(0.98);
+}
+
+.tail-direction-btn:active {
+  transform: scale(0.95);
+}
+
+/* Loading states */
+.loading-state {
+  opacity: 0.6;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.loading-state::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid transparent;
+  border-top: 2px solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* Disabled states */
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.disabled:hover {
+  transform: none !important;
+  background: var(--bg-level-3) !important;
+}
+
+/* Smooth transitions for all interactive elements */
+.interactive-element {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Card hover effects */

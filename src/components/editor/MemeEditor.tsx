@@ -147,7 +147,7 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
   }
 
   return (
-    <div className={`bg-dark-bg/50 border border-gray-800 rounded-2xl p-4 sm:p-6 lg:p-8 glass-effect ${className}`}>
+    <div className={`bg-dark-bg border border-gray-800 rounded-2xl p-4 sm:p-6 lg:p-8 ${className}`}>
       {/* Mobile Toolbar Toggle */}
       <div className="lg:hidden mb-4 flex justify-between items-center">
         <h2 className="text-lg font-semibold gradient-text">Tools & Settings</h2>

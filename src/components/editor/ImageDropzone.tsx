@@ -88,39 +88,33 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
       <div
         {...getRootProps()}
         className={`
-          upload-zone p-8 text-center cursor-pointer min-h-[480px] md:min-h-[480px] flex flex-col justify-center
+          upload-zone text-center cursor-pointer flex flex-col items-center justify-center
           ${isDragActive || dragActive ? 'scale-[1.02]' : ''}
           ${error ? 'border-red-500 bg-red-500/10' : ''}
         `}
       >
         <input {...getInputProps()} />
 
-        {/* Upload Icon with animation */}
-        <div className={`mb-6 transition-all duration-300 ${
+        {/* Upload Icon with enhanced animation */}
+        <div className={`upload-icon-container transition-all duration-300 ${
           isDragActive || dragActive ? 'scale-110' : 'scale-100'
         }`}>
-          <div className={`w-20 h-20 mx-auto rounded-full flex items-center justify-center transition-all duration-300 ${
-            isDragActive || dragActive
-              ? 'bg-primary/20 text-primary animate-pulse'
-              : 'bg-gray-700/50 text-gray-text'
-          }`}>
-            {isDragActive || dragActive ? (
-              <Upload className="w-10 h-10 icon-glow" aria-hidden="true" />
-            ) : (
-              <ImageIcon className="w-10 h-10" aria-hidden="true" />
-            )}
-          </div>
+          {isDragActive || dragActive ? (
+            <Upload className="w-12 h-12 text-primary icon-glow" aria-hidden="true" />
+          ) : (
+            <ImageIcon className="w-12 h-12 text-primary" aria-hidden="true" />
+          )}
         </div>
 
         {/* Upload Text */}
-        <div className="space-y-3 mb-6">
-          <h3 className="text-xl font-semibold gradient-text">
+        <div className="text-center mb-6">
+          <h3 className="upload-title">
             {isDragActive || dragActive
               ? 'Drop your image here'
               : 'Upload your image'
             }
           </h3>
-          <p className="text-gray-text">
+          <p className="upload-subtitle">
             {isDragActive || dragActive
               ? 'Release to start creating'
               : 'Drag and drop or click to browse'
@@ -129,18 +123,15 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
         </div>
 
         {/* Supported Formats */}
-        <div className="flex flex-wrap justify-center gap-2 mb-6">
-          {['JPG', 'PNG', 'WEBP'].map((format) => (
+        <div className="flex flex-wrap justify-center mb-6">
+          {['JPG', 'PNG', 'WEBP', 'SVG'].map((format) => (
             <span
               key={format}
-              className="px-3 py-1 bg-gray-700/50 text-gray-text text-xs rounded-full border border-gray-600"
+              className="format-tag"
             >
               {format}
             </span>
           ))}
-          <span className="px-3 py-1 bg-gray-700/50 text-gray-text text-xs rounded-full border border-gray-600">
-            Max 5MB
-          </span>
         </div>
 
         {/* Error Message */}
@@ -150,25 +141,28 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
           </div>
         )}
 
-        {/* Feature Highlights */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
-          <div className="flex flex-col items-center space-y-2">
-            <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
-              <Zap className="w-5 h-5" style={{ color: '#4ECDC4' }} />
+        {/* Feature Highlights - moved up and enhanced */}
+        <div className="flex gap-12 mt-8">
+          <div className="upload-feature">
+            <div className="upload-feature-icon bg-green-500/20">
+              <Zap className="w-6 h-6" style={{ color: '#4ECDC4' }} />
             </div>
-            <span className="text-xs text-gray-text">Fast Processing</span>
+            <div className="upload-feature-title">Fast Processing</div>
+            <div className="upload-feature-desc">Create memes in seconds</div>
           </div>
-          <div className="flex flex-col items-center space-y-2">
-            <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
-              <Lock className="w-5 h-5" style={{ color: '#6C63FF' }} />
+          <div className="upload-feature">
+            <div className="upload-feature-icon bg-primary/20">
+              <Lock className="w-6 h-6" style={{ color: '#6C63FF' }} />
             </div>
-            <span className="text-xs text-gray-text">100% Private</span>
+            <div className="upload-feature-title">100% Private</div>
+            <div className="upload-feature-desc">Nothing leaves your device</div>
           </div>
-          <div className="flex flex-col items-center space-y-2">
-            <div className="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center">
-              <Upload className="w-5 h-5" style={{ color: '#FFD166' }} />
+          <div className="upload-feature">
+            <div className="upload-feature-icon bg-yellow-500/20">
+              <Upload className="w-6 h-6" style={{ color: '#FFD166' }} />
             </div>
-            <span className="text-xs text-gray-text">Local Only</span>
+            <div className="upload-feature-title">Local Only</div>
+            <div className="upload-feature-desc">No server required</div>
           </div>
         </div>
 
