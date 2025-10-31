@@ -90,13 +90,13 @@ function ToastItem({ toast, onClose }: ToastItemProps) {
   return (
     <div
       className={`
-        flex items-center space-x-3 p-4 rounded-lg shadow-lg backdrop-blur-sm
+        flex items-center space-x-3 p-4 rounded-lg shadow-lg
         transform transition-all duration-300 ease-in-out
         animate-in slide-in-from-right-2 fade-in-0
         ${
           type === 'success'
-            ? 'bg-green-500/90 text-white border border-green-400/50'
-            : 'bg-red-500/90 text-white border border-red-400/50'
+            ? 'bg-green-500/95 text-white border border-green-400/50'
+            : 'bg-red-500/95 text-white border border-red-400/50'
         }
       `}
     >

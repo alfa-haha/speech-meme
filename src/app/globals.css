@@ -340,7 +340,7 @@ nav.glass-effect {
   background: #2D2D44;
   border: 2px solid var(--primary-color);
   border-left: 4px solid var(--primary-color);
-  box-shadow: 0 0 0 1px var(--border-primary), var(--shadow-glow);
+  box-shadow: 0 0 0 1px var(--border-primary), var(--shadow-sm);
 }
 
 .card-selected:hover {
@@ -378,7 +378,7 @@ nav.glass-effect {
   background: var(--primary-color);
   color: var(--text-primary);
   border-color: var(--primary-color);
-  box-shadow: 0 0 12px rgba(108, 99, 255, 0.4);
+  box-shadow: var(--shadow-sm);
 }
 
 .tail-direction-btn.active:hover {
@@ -581,6 +581,89 @@ html {
 
 .tail-direction-btn:active {
   transform: scale(0.95);
+}
+
+/* 模糊问题永久修复方案 - 基于诊断结果 */
+.card-interactive,
+.card-selected,
+.tail-direction-btn,
+.tail-direction-btn.active,
+.option-tab,
+.option-tab.active {
+  /* 移除导致模糊的CSS属性 */
+  filter: none !important;
+  -webkit-filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
+  -webkit-transform: none !important;
+
+  /* 确保基本的视觉样式正常 */
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+
+  /* 基础样式 */
+  border: 2px solid transparent !important;
+  padding: var(--spacing-lg) !important;
+  margin: 4px 0 !important;
+  border-radius: var(--radius-lg) !important;
+  background: #2D2D44 !important;
+  color: var(--text-primary) !important;
+  cursor: pointer !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+  transition: var(--transition-normal) !important;
+}
+
+/* 选中状态 */
+.card-selected,
+.option-tab.active {
+  border-color: var(--primary-color) !important;
+  border-left: 4px solid var(--primary-color) !important;
+}
+
+.tail-direction-btn.active {
+  background: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Tail Direction 按钮特殊处理 */
+.tail-direction-btn {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 80px !important;
+  height: 48px !important;
+  padding: var(--spacing-sm) !important;
+  margin: 2px !important;
+}
+
+/* 确保文字内容正常显示 */
+.card-interactive *,
+.card-selected *,
+.tail-direction-btn *,
+.option-tab * {
+  color: inherit !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+}
+
+.card-interactive .font-semibold,
+.card-selected .font-semibold {
+  font-weight: 600 !important;
+  color: var(--text-primary) !important;
+  margin-bottom: 4px !important;
+}
+
+.card-interactive .text-sm,
+.card-selected .text-sm {
+  font-size: 14px !important;
+  color: var(--text-secondary) !important;
 }
 
 /* Loading states */

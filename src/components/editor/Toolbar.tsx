@@ -205,7 +205,7 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
           ].map((format) => (
             <label
               key={format.id}
-              className="card-interactive p-4 cursor-pointer relative card-selected"
+              className="card-interactive p-4 cursor-pointer relative"
             >
               <input
                 type="radio"
