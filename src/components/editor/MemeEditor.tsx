@@ -147,7 +147,7 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
   }
 
   return (
-    <div className={`bg-dark-bg border border-gray-800 rounded-2xl p-4 sm:p-6 lg:p-8 ${className}`}>
+    <div className={`${className}`}>
       {/* Mobile Toolbar Toggle */}
       <div className="lg:hidden mb-4 flex justify-between items-center">
         <h2 className="text-lg font-semibold gradient-text">Tools & Settings</h2>
@@ -160,12 +160,12 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
       </div>
 
       {/* Main Editor Grid - Two-Column Layout */}
-      <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
+      <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start">
 
         {/* Left Toolbar - Fixed 320px with responsive visibility */}
         <div className={`
           ${isToolbarOpen ? 'block' : 'hidden'} lg:block
-          lg:w-[320px] lg:flex-shrink-0 lg:sticky lg:top-20 lg:h-fit
+          lg:w-[320px] lg:flex-shrink-0
         `}>
           <Toolbar
             canvas={fabricCanvasRef.current}
@@ -174,29 +174,24 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
           />
         </div>
 
-        {/* Center Canvas Area - Adaptive */}
+        {/* Center Canvas Area - Canvas Always Present */}
         <div className="flex-1 min-w-0">
-          <div className="relative p-6 rounded-lg border" style={{
-            background: 'var(--bg-secondary)',
-            borderColor: 'var(--border-primary)',
-            minHeight: 'clamp(320px, 60vh, 560px)'
-          }}>
-            {/* Canvas always rendered */}
-            <div className="relative w-full h-full flex items-center justify-center">
-              <canvas
-                ref={canvasRef}
-                className="border rounded max-w-full max-h-full bg-white"
-                style={{
-                  borderColor: 'var(--border-primary)',
-                  maxHeight: '500px',
-                  maxWidth: '100%'
-                }}
-              />
-            </div>
+          <div className="relative w-full h-[560px] rounded-xl border-2 border-dashed border-gray-600 bg-gray-900/50 flex items-center justify-center" style={{ padding: '1.5rem' }}>
+            {/* Canvas - Always rendered */}
+            <canvas
+              ref={canvasRef}
+              className={`max-w-full max-h-full bg-white rounded-lg shadow-lg transition-opacity duration-300 ${
+                imageLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{
+                maxHeight: '500px',
+                maxWidth: '100%'
+              }}
+            />
 
-            {/* Upload overlay - shown when no image is loaded */}
+            {/* Upload overlay - Shown when no image is loaded */}
             {!imageLoaded && (
-              <div className="absolute inset-0 flex items-center justify-center bg-gray-900/80 rounded">
+              <div className="absolute inset-0 flex items-center justify-center">
                 <ImageDropzone onImageUpload={handleImageUpload} />
               </div>
             )}

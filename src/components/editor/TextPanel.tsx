@@ -130,7 +130,7 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       {/* Font Family */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold gradient-text mb-2">Font Family</h4>

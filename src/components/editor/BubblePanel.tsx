@@ -43,7 +43,7 @@ export default function BubblePanel({ canvas, disabled = false }: BubblePanelPro
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       {/* Bubble Style Selection */}
       <div className="space-y-4">
         <h4 className="text-base font-semibold gradient-text mb-3">Bubble Style</h4>

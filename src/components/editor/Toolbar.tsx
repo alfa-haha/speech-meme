@@ -32,7 +32,7 @@ export default function Toolbar({ canvas, imageLoaded, onClearCanvas }: ToolbarP
   ]
 
   return (
-    <div className="card-primary p-0 overflow-hidden h-full flex flex-col">
+    <div className="card-primary overflow-hidden h-full flex flex-col" style={{ padding: '1.5rem' }}>
       {/* Tab Headers */}
       <div className="border-b border-gray-700">
         <div className="flex flex-col">
@@ -195,7 +195,7 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       {/* Export Format */}
       <div className="space-y-3">
         <h4 className="text-sm font-semibold gradient-text mb-2">Format</h4>
