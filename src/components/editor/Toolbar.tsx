@@ -114,6 +114,7 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
 
       success(`Image generated successfully! (${(result.size / 1024).toFixed(1)}KB)`)
     } catch (err) {
+      console.error('Failed to generate image:', err)
       error('Failed to generate image. Please try again.')
     } finally {
       setIsGenerating(false)
@@ -153,6 +154,7 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
 
       success('Image copied to clipboard! You can paste it in Discord/Reddit.')
     } catch (err) {
+      console.error('Failed to copy image:', err)
       let errorMessage = 'Failed to copy image. Please try again.'
       if (isSafari) {
         errorMessage = 'Safari doesn\'t support copying images. Use Download instead.'
@@ -188,6 +190,7 @@ function ExportPanel({ canvas, imageLoaded, onClearCanvas }: {
       downloadImage(result)
       success(`Image downloaded successfully! (${(result.size / 1024).toFixed(1)}KB)`)
     } catch (err) {
+      console.error('Failed to download image:', err)
       error('Failed to download image. Please try again.')
     } finally {
       setIsDownloading(false)

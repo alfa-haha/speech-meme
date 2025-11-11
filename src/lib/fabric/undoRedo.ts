@@ -326,8 +326,8 @@ export function resetHistory(): void {
 /**
  * Keyboard shortcuts for undo/redo
  */
-export function setupKeyboardShortcuts(canvas?: fabric.Canvas): void {
-  if (typeof window === 'undefined') return
+export function setupKeyboardShortcuts(canvas?: fabric.Canvas): () => void {
+  if (typeof window === 'undefined') return () => {}
   void canvas
 
   const handleKeyDown = (e: KeyboardEvent) => {

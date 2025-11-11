@@ -105,14 +105,28 @@ export function saveSettings(settings: Partial<EditorSettings>): void {
  * Save bubble settings
  */
 export function saveBubbleSettings(bubbleSettings: Partial<BubbleSettings>): void {
-  saveSettings({ bubble: bubbleSettings })
+  const currentSettings = loadSettings()
+  saveSettings({
+    ...currentSettings,
+    bubble: {
+      ...currentSettings.bubble,
+      ...bubbleSettings
+    }
+  })
 }
 
 /**
  * Save text settings
  */
 export function saveTextSettings(textSettings: Partial<TextSettings>): void {
-  saveSettings({ text: textSettings })
+  const currentSettings = loadSettings()
+  saveSettings({
+    ...currentSettings,
+    text: {
+      ...currentSettings.text,
+      ...textSettings
+    }
+  })
 }
 
 /**

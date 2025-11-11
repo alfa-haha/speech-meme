@@ -100,19 +100,7 @@ export function addTextbox(
     }
   })
 
-  // Handle paste events specifically
-  textbox.on('paste', function(e) {
-    // Get pasted text from clipboard
-    const pastedText = e.e.clipboardData?.getData('text/plain') || ''
-
-    // Validate and clean the pasted text
-    const validation = validateAndCleanText(pastedText, charLimit)
-
-    if (!validation.valid && validation.truncated) {
-      console.warn(`Pasted text was truncated to ${charLimit} characters`)
-    }
-  })
-
+  
   // Add to canvas and set as active
   canvas.add(textbox)
   canvas.setActiveObject(textbox)
@@ -130,9 +118,10 @@ export function addTextbox(
  */
 export function updateTextboxProperties(
   textbox: fabric.Textbox,
-  properties: Partial<fabric.ITextboxOptions>
+  properties: Partial<Record<string, unknown>>
 ): void {
-  textbox.set(properties)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  textbox.set(properties as any)
   textbox.canvas?.renderAll()
 }
 

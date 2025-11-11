@@ -42,7 +42,7 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
   useEffect(() => {
     if (!canvas) return
 
-    const handleSelectionCreated = (e: fabric.IEvent) => {
+    const handleSelectionCreated = (e: { selected?: fabric.Object[] }) => {
       const obj = e.selected?.[0]
       if (obj && obj.type === 'textbox' && obj instanceof fabric.Textbox) {
         setSelectedTextbox(obj)
@@ -54,7 +54,7 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
       }
     }
 
-    const handleSelectionUpdated = (e: fabric.IEvent) => {
+    const handleSelectionUpdated = (e: { selected?: fabric.Object[] }) => {
       const obj = e.selected?.[0]
       if (obj && obj.type === 'textbox' && obj instanceof fabric.Textbox) {
         setSelectedTextbox(obj)

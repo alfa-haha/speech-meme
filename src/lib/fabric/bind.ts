@@ -56,9 +56,6 @@ export function ungroupObjects(canvas: fabric.Canvas, group: fabric.Group): {
   let bubble: fabric.Image | null = null
   let text: fabric.Textbox | null = null
 
-  // Restore objects to individual state
-  group._restoreObjectsState()
-
   // Remove group and add individual objects back
   canvas.remove(group)
 
@@ -141,7 +138,7 @@ export function autoGroupNearbyObjects(canvas: fabric.Canvas, threshold: number 
   ) as fabric.Textbox[]
 
   // Find closest bubble-text pair
-  let closestPair: { bubble: fabric.Image; text: fabric.Textbox; distance: number } | null = null
+  let closestPair = { bubble: null as fabric.Image | null, text: null as fabric.Textbox | null, distance: 0 }
   let minDistance = threshold
 
   bubbles.forEach(bubble => {
@@ -157,7 +154,7 @@ export function autoGroupNearbyObjects(canvas: fabric.Canvas, threshold: number 
     })
   })
 
-  if (closestPair) {
+  if (closestPair.bubble && closestPair.text) {
     return groupBubbleText(canvas, closestPair.bubble, closestPair.text)
   }
 

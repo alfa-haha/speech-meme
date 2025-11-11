@@ -3,7 +3,7 @@
 import { useRef, useEffect, useState } from 'react'
 import * as fabric from 'fabric'
 import { initCanvas, disposeCanvas } from '@/lib/fabric/canvas'
-import { initializeUndoRedo, resetHistory } from '@/lib/fabric/undoRedo'
+import { initializeUndoRedo } from '@/lib/fabric/undoRedo'
 import { clearCanvas } from '@/lib/fabric/canvas'
 import ImageDropzone from './ImageDropzone'
 import Toolbar from './Toolbar'
@@ -129,23 +129,7 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
     setImageLoaded(false)
   }
 
-  // Handle start new with confirmation
-  const handleStartNew = () => {
-    if (!fabricCanvasRef.current) return
-
-    const hasContent = fabricCanvasRef.current.getObjects().length > 0
-
-    if (hasContent) {
-      if (window.confirm('Are you sure you want to start over? This will clear all your work and cannot be undone.')) {
-        handleClearCanvas()
-        resetHistory()
-      }
-    } else {
-      handleClearCanvas()
-      resetHistory()
-    }
-  }
-
+  
   return (
     <div className={`${className}`}>
       {/* Mobile Toolbar Toggle */}
