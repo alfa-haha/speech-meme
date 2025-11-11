@@ -93,22 +93,30 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
       console.log('Calculated scale:', scale)
 
       // Center the image
-      const left = (canvasWidth - imgWidth * scale) / 2
-      const top = (canvasHeight - imgHeight * scale) / 2
+      const left = canvasWidth / 2
+      const top = canvasHeight / 2
 
-      console.log('Image position:', left, top)
+      console.log('Image center position:', left, top)
 
       img.set({
-        left,
-        top,
-        scaleX: scale,
-        scaleY: scale,
         selectable: false,
         evented: false,
       })
 
-      canvas.backgroundImage = img
-      canvas.renderAll()
+      canvas.setBackgroundImage(
+        img,
+        () => {
+          canvas.renderAll()
+        },
+        {
+          originX: 'center',
+          originY: 'center',
+          left,
+          top,
+          scaleX: scale,
+          scaleY: scale,
+        },
+      )
 
       console.log('Image set as background, rendering...')
       setImageLoaded(true)
