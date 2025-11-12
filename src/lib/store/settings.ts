@@ -1,9 +1,10 @@
-import { BubbleStyle, BubbleTail } from '@/lib/fabric/bubble'
+import { BubbleStyle, BubbleTail, BubbleTailSize } from '@/lib/fabric/bubble'
 
 export interface BubbleSettings {
   style: BubbleStyle
   tail: BubbleTail
   transparent: boolean
+  tailSize: BubbleTailSize
 }
 
 export interface TextSettings {
@@ -23,7 +24,8 @@ const DEFAULT_SETTINGS: EditorSettings = {
   bubble: {
     style: 'rounded',
     tail: 'left',
-    transparent: false
+    transparent: false,
+    tailSize: 'regular'
   },
   text: {
     fontFamily: 'Inter',

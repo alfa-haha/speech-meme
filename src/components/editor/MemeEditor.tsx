@@ -2,9 +2,10 @@
 
 import { useRef, useEffect, useState } from 'react'
 import * as fabric from 'fabric'
-import { initCanvas, disposeCanvas } from '@/lib/fabric/canvas'
+import { initCanvas, disposeCanvas, clearCanvas } from '@/lib/fabric/canvas'
 import { initializeUndoRedo } from '@/lib/fabric/undoRedo'
-import { clearCanvas } from '@/lib/fabric/canvas'
+import { createImageFromFile, setBackgroundImage } from '@/lib/fabric/image'
+import { autoGroupNearbyObjects } from '@/lib/fabric/bind'
 import ImageDropzone from './ImageDropzone'
 import Toolbar from './Toolbar'
 
@@ -47,9 +48,18 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
       autoSave: true
     })
 
+    const handleObjectInteraction = () => {
+      autoGroupNearbyObjects(canvas, 60)
+    }
+
+    canvas.on('object:modified', handleObjectInteraction)
+    canvas.on('object:moving', handleObjectInteraction)
+
     // Cleanup on unmount
     return () => {
       console.log('Cleaning up canvas')
+       canvas.off('object:modified', handleObjectInteraction)
+       canvas.off('object:moving', handleObjectInteraction)
       if (fabricCanvasRef.current) {
         disposeCanvas(fabricCanvasRef.current)
       }
@@ -66,54 +76,22 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
     }
 
     try {
-      const imageUrl = URL.createObjectURL(file)
-      console.log('Created object URL:', imageUrl)
+      const canvas = fabricCanvasRef.current
+      if (!canvas) return
 
-      // For now, just set as background image
-      // Later we'll use the image.ts module for proper scaling
-      console.log('Starting fabric.Image.fromURL...')
-      const img = await fabric.Image.fromURL(imageUrl, { crossOrigin: 'anonymous' })
-      console.log('Fabric image loaded:', img)
-
-      // Calculate scale to fit canvas (80% of container)
-      const canvas = fabricCanvasRef.current!
-      const canvasWidth = canvas.width!
-      const canvasHeight = canvas.height!
-
-      const imgWidth = img.width!
-      const imgHeight = img.height!
-
-      console.log('Canvas dimensions:', canvasWidth, canvasHeight)
-      console.log('Image dimensions:', imgWidth, imgHeight)
-
-      const scaleX = (canvasWidth * 0.8) / imgWidth
-      const scaleY = (canvasHeight * 0.8) / imgHeight
-      const scale = Math.min(scaleX, scaleY)
-
-      console.log('Calculated scale:', scale)
-
-      // Center the image
-      const left = (canvasWidth - imgWidth * scale) / 2
-      const top = (canvasHeight - imgHeight * scale) / 2
-
-      console.log('Image position:', left, top)
-
-      img.set({
-        left,
-        top,
-        scaleX: scale,
-        scaleY: scale,
+      const dataUrl = await createImageFromFile(file)
+      await setBackgroundImage(canvas, dataUrl, {
+        // Canvas already equals the white frame after resize; no extra margin required here
+        maxWidth: canvas.width ?? undefined,
+        maxHeight: canvas.height ?? undefined,
+        scaleMode: 'contain',
         selectable: false,
         evented: false,
+        fitMarginPx: 0
       })
-
-      canvas.backgroundImage = img
-      canvas.renderAll()
 
       console.log('Image set as background, rendering...')
       setImageLoaded(true)
-      URL.revokeObjectURL(imageUrl)
-
       console.log('Image upload completed successfully')
     } catch (error) {
       console.error('Error loading image:', error)
@@ -143,43 +121,44 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
         </button>
       </div>
 
-      {/* Main Editor Grid - Two-Column Layout */}
-      <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start">
+      {/* Main Editor Grid - Two-Column Layout 4:6 (preview left, tools right) */}
+      <div className="grid grid-cols-1 gap-4 lg:gap-8 items-start lg:grid-cols-[4fr_6fr]">
 
-        {/* Left Toolbar - Fixed 320px with responsive visibility */}
-        <div className={`
-          ${isToolbarOpen ? 'block' : 'hidden'} lg:block
-          lg:w-[320px] lg:flex-shrink-0
-        `}>
+        {/* Left: Preview / Canvas */}
+        <div className="min-w-0 order-1 lg:order-none">
+          <div className="mb-2 text-sm font-semibold">Image</div>
+          <div className="relative w-full h-[560px] rounded-xl border-2 border-dashed border-gray-600 bg-gray-900/50 overflow-hidden" style={{ padding: '1.5rem' }}>
+            {/* Visual light gray background (keeps exports transparent) */}
+            <div aria-hidden className="absolute inset-0 m-6 rounded-xl bg-gray-200 z-0 pointer-events-none" />
+
+            {/* White-frame wrapper: make it the canvas container so sizing uses white area, not dashed box */}
+            <div className="absolute inset-0 m-6 rounded-xl overflow-hidden z-10 flex items-center justify-center">
+              {/* Canvas - Always rendered */}
+              <canvas
+                ref={canvasRef}
+                className={`relative rounded-lg shadow-lg transition-opacity duration-300 ${
+                  imageLoaded ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+
+              {/* Upload overlay - Shown when no image is loaded */}
+              {!imageLoaded && (
+                <div className="absolute inset-0 rounded-xl overflow-hidden flex items-center justify-center z-20 white-surface">
+                  <ImageDropzone onImageUpload={handleImageUpload} />
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="mt-2 text-xs text-gray-text">Tip: Drag & drop or click inside to upload.</div>
+        </div>
+
+        {/* Right: Tools Panel */}
+        <div className={`${isToolbarOpen ? 'block' : 'hidden'} lg:block`}>
           <Toolbar
             canvas={fabricCanvasRef.current}
             imageLoaded={imageLoaded}
-            onClearCanvas={handleClearCanvas}
+            onCreateAnother={handleClearCanvas}
           />
-        </div>
-
-        {/* Center Canvas Area - Canvas Always Present */}
-        <div className="flex-1 min-w-0">
-          <div className="relative w-full h-[560px] rounded-xl border-2 border-dashed border-gray-600 bg-gray-900/50 flex items-center justify-center" style={{ padding: '1.5rem' }}>
-            {/* Canvas - Always rendered */}
-            <canvas
-              ref={canvasRef}
-              className={`max-w-full max-h-full bg-white rounded-lg shadow-lg transition-opacity duration-300 ${
-                imageLoaded ? 'opacity-100' : 'opacity-0'
-              }`}
-              style={{
-                maxHeight: '500px',
-                maxWidth: '100%'
-              }}
-            />
-
-            {/* Upload overlay - Shown when no image is loaded */}
-            {!imageLoaded && (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <ImageDropzone onImageUpload={handleImageUpload} />
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </div>

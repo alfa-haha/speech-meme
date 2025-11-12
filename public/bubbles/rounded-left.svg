@@ -1,8 +1,0 @@
-<svg viewBox="0 0 512 512" width="512" height="512" xmlns="http://www.w3.org/2000/svg">
-  <g fill="none" stroke="black" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
-    <!-- rounded body -->
-    <rect x="96" y="64" width="320" height="256" rx="36" ry="36"/>
-    <!-- tail (left) -->
-    <path d="M96 192 L48 208 L96 224"/>
-  </g>
-</svg>

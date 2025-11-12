@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { Upload, Image as ImageIcon, Lock, Zap } from 'lucide-react'
+import { Upload } from 'lucide-react'
 
 interface ImageDropzoneProps {
   onImageUpload: (file: File) => void
@@ -16,9 +16,9 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
   // Validate file
   const validateFile = useCallback((file: File): string | null => {
     // Check file type
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']
     if (!allowedTypes.includes(file.type)) {
-      return 'Invalid file type. Please upload JPG, PNG, or WEBP images only.'
+      return 'Invalid file type. Please upload JPG, JPEG, PNG, GIF or WEBP images.'
     }
 
     // Check file size (5MB limit)
@@ -59,7 +59,7 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop: handleFile,
     accept: {
-      'image/*': ['.jpeg', '.jpg', '.png', '.webp']
+      'image/*': ['.jpeg', '.jpg', '.png', '.webp', '.gif']
     },
     maxFiles: 1,
     multiple: false,
@@ -84,7 +84,7 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
   })
 
   return (
-    <div className={`w-full ${className}`}>
+    <div className={`w-full h-full ${className}`}>
       <div
         {...getRootProps()}
         className={`
@@ -95,78 +95,28 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
       >
         <input {...getInputProps()} />
 
-        {/* Upload Icon with enhanced animation */}
-        <div className={`upload-icon-container transition-all duration-300 ${
-          isDragActive || dragActive ? 'scale-110' : 'scale-100'
-        }`}>
-          {isDragActive || dragActive ? (
-            <Upload className="w-12 h-12 text-primary icon-glow" aria-hidden="true" />
-          ) : (
-            <ImageIcon className="w-12 h-12 text-primary" aria-hidden="true" />
-          )}
-        </div>
-
-        {/* Upload Text */}
-        <div className="text-center mb-6">
-          <h3 className="upload-title">
-            {isDragActive || dragActive
-              ? 'Drop your image here'
-              : 'Upload your image'
-            }
-          </h3>
-          <p className="upload-subtitle">
-            {isDragActive || dragActive
-              ? 'Release to start creating'
-              : 'Drag and drop or click to browse'
-            }
-          </p>
-        </div>
-
-        {/* Supported Formats */}
-        <div className="flex flex-wrap justify-center mb-6">
-          {['JPG', 'PNG', 'WEBP', 'SVG'].map((format) => (
-            <span
-              key={format}
-              className="format-tag"
-            >
-              {format}
-            </span>
-          ))}
+        {/* Simple uploader UI (per design) */}
+        <div className="flex flex-col items-center">
+          <div className={`mb-4 w-16 h-16 rounded-full flex items-center justify-center ${
+            isDragActive || dragActive ? 'bg-green-200' : 'bg-green-100'
+          }`}>
+            <Upload className={`w-7 h-7 ${isDragActive || dragActive ? 'text-green-700' : 'text-green-600'}`} />
+          </div>
+          <div className="text-center">
+            <div className="text-base font-semibold text-gray-900">Upload your image</div>
+            <div className="text-sm text-gray-600 mt-1">Click to browse or drag and drop</div>
+            <div className="text-xs text-gray-500 mt-2">.jpg, .jpeg, .png, .gif • Max 5 MB</div>
+          </div>
         </div>
 
         {/* Error Message */}
         {error && (
-          <div className="mb-6 p-4 bg-red-500/20 border border-red-500/30 rounded-lg">
+          <div className="mt-6 p-3 bg-red-500/20 border border-red-500/30 rounded-lg">
             <p className="text-red-400 text-sm font-medium">⚠️ {error}</p>
           </div>
         )}
 
-        {/* Feature Highlights - moved up and enhanced */}
-        <div className="flex gap-12 mt-8">
-          <div className="upload-feature">
-            <div className="upload-feature-icon bg-green-500/20">
-              <Zap className="w-6 h-6" style={{ color: '#4ECDC4' }} />
-            </div>
-            <div className="upload-feature-title">Fast Processing</div>
-            <div className="upload-feature-desc">Create memes in seconds</div>
-          </div>
-          <div className="upload-feature">
-            <div className="upload-feature-icon bg-primary/20">
-              <Lock className="w-6 h-6" style={{ color: '#6C63FF' }} />
-            </div>
-            <div className="upload-feature-title">100% Private</div>
-            <div className="upload-feature-desc">Nothing leaves your device</div>
-          </div>
-          <div className="upload-feature">
-            <div className="upload-feature-icon bg-yellow-500/20">
-              <Upload className="w-6 h-6" style={{ color: '#FFD166' }} />
-            </div>
-            <div className="upload-feature-title">Local Only</div>
-            <div className="upload-feature-desc">No server required</div>
-          </div>
-        </div>
-
-        </div>
+      </div>
     </div>
   )
 }

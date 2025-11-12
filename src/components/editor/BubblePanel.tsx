@@ -1,176 +1,255 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import * as fabric from 'fabric'
-import { Plus } from 'lucide-react'
-import { addBubble, BubbleStyle, BubbleTail } from '@/lib/fabric/bubble'
+import { Copy, Download, RefreshCw } from 'lucide-react'
+import { addBubble, BubbleStyle, BubbleTail, BubbleTailSize } from '@/lib/fabric/bubble'
+import { useToastActions } from '@/components/ui/Toast'
+import { getBubbleSettings, saveBubbleSettings } from '@/lib/store/settings'
+import { detectPlatformFeatures, PLATFORM_FALLBACK_SNAPSHOT, type PlatformDetectionSnapshot } from '@/lib/compat/featureDetection'
+import { exportPNG, downloadImage } from '@/lib/fabric/export'
+import { MAX_EXPORT_PX } from '@/lib/config/export'
+import { copyPNG, getCopyLimitations } from '@/lib/fabric/clipboard'
 
 interface BubblePanelProps {
   canvas: fabric.Canvas | null
   disabled?: boolean
+  imageLoaded?: boolean
+  onCreateAnother?: () => void
 }
 
-export default function BubblePanel({ canvas, disabled = false }: BubblePanelProps) {
+type PreviewItem = {
+  tail: BubbleTail
+  size: BubbleTailSize
+  label: string
+  src: string
+}
+
+export default function BubblePanel({ canvas, disabled = false, imageLoaded = false, onCreateAnother }: BubblePanelProps) {
   const [selectedStyle, setSelectedStyle] = useState<BubbleStyle>('rounded')
   const [selectedTail, setSelectedTail] = useState<BubbleTail>('left')
+  const [selectedTailSize, setSelectedTailSize] = useState<BubbleTailSize>('regular')
   const [transparent, setTransparent] = useState(false)
+  const [placeBottom, setPlaceBottom] = useState(false)
+  const [placeBoth, setPlaceBoth] = useState(false)
+  const [initialized, setInitialized] = useState(false)
+  const [platform, setPlatform] = useState<PlatformDetectionSnapshot>(PLATFORM_FALLBACK_SNAPSHOT)
+  const [busy, setBusy] = useState<'copy' | 'download' | null>(null)
+  const { error: showError, success } = useToastActions()
 
-  // Bubble style options
-  const bubbleStyles: Array<{ id: BubbleStyle; name: string; desc: string }> = [
-    { id: 'rounded', name: 'Rounded', desc: 'Traditional comic style' },
-    { id: 'rectangle', name: 'Rectangle', desc: 'Clean and rectangular' },
-    { id: 'bruh', name: 'Bruh', desc: 'Exaggerated comic style' }
-  ]
+  useEffect(() => {
+    const settings = getBubbleSettings()
+    setSelectedStyle(settings.style)
+    setSelectedTail(settings.tail)
+    setTransparent(settings.transparent)
+    setSelectedTailSize((settings as any).tailSize || 'regular')
+    setInitialized(true)
+    setPlatform(detectPlatformFeatures())
+  }, [])
 
-  // Tail direction options
-  const tailOptions: Array<{ id: BubbleTail; label: string; icon: string }> = [
-    { id: 'left', label: 'Left', icon: '↙' },
-    { id: 'center', label: 'Center', icon: '↓' },
-    { id: 'right', label: 'Right', icon: '↘' }
-  ]
-
-  // Handle adding bubble to canvas
-  const handleAddBubble = () => {
-    if (!canvas || disabled) return
-
-    addBubble(canvas, selectedStyle, selectedTail, {
-      left: 200, // Center position
-      top: 200,
-      transparent
-    }).catch(error => {
-      console.error('Failed to add bubble:', error)
+  useEffect(() => {
+    if (!initialized) return
+    saveBubbleSettings({
+      style: selectedStyle,
+      tail: selectedTail,
+      transparent,
+      tailSize: selectedTailSize,
     })
+  }, [initialized, selectedStyle, selectedTail, transparent, selectedTailSize])
+
+  const canCopy = platform.canClipboardPNG && !platform.isMobile
+
+  const styleTabs: Array<{ id: BubbleStyle; label: string }> = [
+    { id: 'rounded', label: 'Rounded Bubble' },
+    { id: 'rectangle', label: 'Rectangle Bubble' },
+    { id: 'bruh', label: 'Bruh Bubble' }
+  ]
+
+  const previews: PreviewItem[] = useMemo(() => {
+    const make = (tail: BubbleTail, size: BubbleTailSize, label: string, src: string): PreviewItem => ({ tail, size, label, src })
+    if (selectedStyle === 'rounded') {
+      return [
+        make('left', 'regular', 'Tail Left', '/bubbles/tail_left.png'),
+        make('center', 'regular', 'Tail Center', '/bubbles/tail_center.png'),
+        make('right', 'regular', 'Tail Right', '/bubbles/tail_right.png'),
+        make('left', 'big', 'Big Tail Left', '/bubbles/big_tail_left.png'),
+        make('center', 'big', 'Big Tail Center', '/bubbles/big_tail_center.png'),
+        make('right', 'big', 'Big Tail Right', '/bubbles/big_tail_right.png'),
+      ]
+    }
+    if (selectedStyle === 'rectangle') {
+      return [
+        make('left', 'regular', 'Tail Left', '/bubbles/rectangle_tail_left.png'),
+        make('center', 'regular', 'Tail Center', '/bubbles/rectangle_tail_center.png'),
+        make('right', 'regular', 'Tail Right', '/bubbles/rectangle_tail_right.png'),
+        make('left', 'big', 'Big Tail Left', '/bubbles/rectangle_big_tail_left.png'),
+        make('center', 'big', 'Big Tail Center', '/bubbles/rectangle_big_tail_center.png'),
+        make('right', 'big', 'Big Tail Right', '/bubbles/rectangle_big_tail_right.png'),
+      ]
+    }
+    // bruh
+    return [
+      make('left', 'regular', 'Tail Left', '/bubbles/bruh_tail_left.png'),
+      make('center', 'regular', 'Tail Center', '/bubbles/bruh_tail_center.png'),
+      make('right', 'regular', 'Tail Right', '/bubbles/bruh_tail_right.png'),
+    ]
+  }, [selectedStyle])
+
+  const addBubbleWithPlacement = async (tail: BubbleTail, size: BubbleTailSize) => {
+    if (!canvas || disabled) return
+    const effectiveSize: BubbleTailSize = selectedStyle === 'rounded' || selectedStyle === 'rectangle' ? size : 'regular'
+
+    try {
+      if (placeBoth) {
+        await addBubble(canvas, selectedStyle, tail, { transparent, tailSize: effectiveSize, position: 'top' })
+        await addBubble(canvas, selectedStyle, tail, { transparent, tailSize: effectiveSize, position: 'bottom' })
+      } else if (placeBottom) {
+        await addBubble(canvas, selectedStyle, tail, { transparent, tailSize: effectiveSize, position: 'bottom' })
+      } else {
+        await addBubble(canvas, selectedStyle, tail, { transparent, tailSize: effectiveSize, position: 'top' })
+      }
+    } catch (error) {
+      console.error('Failed to add bubble:', error)
+      showError(error instanceof Error ? error.message : 'Failed to add bubble.')
+    }
+  }
+
+  const handlePreviewClick = (item: PreviewItem) => {
+    setSelectedTail(item.tail)
+    setSelectedTailSize(item.size)
+    void addBubbleWithPlacement(item.tail, item.size)
+  }
+
+  const handleDownload = async () => {
+    if (!canvas || !imageLoaded) return
+    try {
+      setBusy('download')
+      const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.9 })
+      downloadImage(result)
+      success(`Image downloaded! ${(result.size / 1024).toFixed(1)}KB`)
+    } catch (e) {
+      showError('Failed to download image.')
+      console.error(e)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const handleCopy = async () => {
+    if (!canvas || !imageLoaded || !canCopy) return
+    const limitations = getCopyLimitations()
+    if (!limitations.supported) {
+      showError(limitations.reason || 'Copy not supported')
+      return
+    }
+    try {
+      setBusy('copy')
+      const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.85 })
+      await copyPNG(result.dataUrl)
+      success('Copied! Paste it anywhere (Discord/Reddit)')
+    } catch (e) {
+      showError('Failed to copy image. Use Download instead.')
+      console.error(e)
+    } finally {
+      setBusy(null)
+    }
   }
 
   return (
     <div className="space-y-6">
-      {/* Bubble Style Selection */}
-      <div className="space-y-4">
-        <h4 className="text-base font-semibold gradient-text mb-3">Bubble Style</h4>
-        <div className="space-y-3">
-          {bubbleStyles.map((style) => (
-            <label
-              key={style.id}
-              className={`card-interactive cursor-pointer relative ${
-                selectedStyle === style.id && !disabled ? 'card-selected' : ''
-              }`}
-            >
-              <input
-                type="radio"
-                name="bubble-style"
-                value={style.id}
-                checked={selectedStyle === style.id}
-                onChange={(e) => setSelectedStyle(e.target.value as BubbleStyle)}
-                disabled={disabled}
-                className="sr-only"
-              />
-              <div>
-                <div className={`font-semibold text-base mb-1 ${
-                  selectedStyle === style.id && !disabled ? 'text-white' : 'text-gray-text'
-                }`}>
-                  {style.name}
-                </div>
-                <div className="text-sm text-gray-text">{style.desc}</div>
-              </div>
-            </label>
-          ))}
-        </div>
-      </div>
+      <h3 className="text-xl font-semibold mb-2">Bubble Advanced Settings</h3>
 
-      {/* Tail Direction Selection */}
-      <div className="space-y-4">
-        <h4 className="text-base font-semibold gradient-text mb-3">Tail Direction</h4>
-        <div className="grid grid-cols-3 gap-2">
-          {tailOptions.map((tail) => (
-            <label
-              key={tail.id}
-              className={`tail-direction-btn cursor-pointer ${
-                selectedTail === tail.id && !disabled ? 'active' : ''
-              }`}
-            >
-              <input
-                type="radio"
-                name="tail-direction"
-                value={tail.id}
-                checked={selectedTail === tail.id}
-                onChange={(e) => setSelectedTail(e.target.value as BubbleTail)}
-                disabled={disabled}
-                className="sr-only"
-              />
-              <div className="text-lg leading-none">
-                {tail.icon}
-              </div>
-              <span className="text-xs font-medium">{tail.label}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Background Options */}
-      <div className="space-y-4">
-        <h4 className="text-base font-semibold gradient-text mb-3">Background</h4>
-        <div className="space-y-3">
-          <label
-            className={`card-interactive cursor-pointer relative ${
-              !transparent && !disabled ? 'card-selected' : ''
-            }`}
+      {/* Style tabs */}
+      <div className="flex flex-wrap gap-2 mb-2">
+        {styleTabs.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setSelectedStyle(tab.id)}
+            className={`px-4 py-2 rounded-full border ${selectedStyle === tab.id ? 'bg-primary text-white border-transparent' : 'bg-transparent border-gray-600 text-gray-300'}`}
           >
-            <input
-              type="radio"
-              name="bubble-background"
-              checked={!transparent}
-              onChange={() => setTransparent(false)}
-              disabled={disabled}
-              className="sr-only"
-            />
-            <div>
-              <div className={`font-semibold text-sm mb-1 ${
-                !transparent && !disabled ? 'text-white' : 'text-gray-text'
-              }`}>
-                Opaque (White)
-              </div>
-              <div className="text-xs text-gray-text">Solid white background</div>
-            </div>
-          </label>
-          <label
-            className={`card-interactive cursor-pointer relative ${
-              transparent && !disabled ? 'card-selected' : ''
-            }`}
-          >
-            <input
-              type="radio"
-              name="bubble-background"
-              checked={transparent}
-              onChange={() => setTransparent(true)}
-              disabled={disabled}
-              className="sr-only"
-            />
-            <div>
-              <div className={`font-semibold text-sm mb-1 ${
-                transparent && !disabled ? 'text-white' : 'text-gray-text'
-              }`}>
-                Transparent (85%)
-              </div>
-              <div className="text-xs text-gray-text">Semi-transparent background</div>
-            </div>
-          </label>
-        </div>
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {/* Add Bubble Button */}
-      <button
-        onClick={handleAddBubble}
-        disabled={disabled || !canvas}
-        className={`
-          btn-primary w-full justify-center
-          ${disabled || !canvas ? 'opacity-50 cursor-not-allowed' : ''}
-        `}
-        style={{ minHeight: '56px' }}
-      >
-        <Plus className="w-5 h-5" />
-        Add Bubble
-      </button>
+      {/* WYSIWYG previews */}
+      <div className="grid grid-cols-3 gap-3">
+        {previews.map((item, idx) => (
+          <button
+            key={`${item.tail}-${item.size}-${idx}`}
+            onClick={() => handlePreviewClick(item)}
+            disabled={disabled || !imageLoaded}
+            className={`bg-white rounded-lg border ${
+              disabled || !imageLoaded ? 'opacity-60 cursor-not-allowed' : 'hover:shadow-md'
+            } overflow-hidden text-left`}
+            style={{ height: 120 }}
+            title={item.label}
+          >
+            <div className="w-full h-full flex items-center justify-center bg-white">
+              <img src={item.src} alt={item.label} className="max-w-[90%] max-h-[80%] object-contain" />
+            </div>
+          </button>
+        ))}
+      </div>
 
-          </div>
+      {/* Options under previews */}
+      <div className="space-y-3">
+        <label className="flex items-center gap-3">
+          <input type="checkbox" className="form-checkbox" checked={transparent} onChange={() => setTransparent(v => !v)} />
+          <span className="text-sm">Transparent Speech Bubble</span>
+        </label>
+        <label className="flex items-center gap-3">
+          <input
+            type="checkbox"
+            className="form-checkbox"
+            checked={placeBottom}
+            onChange={() => { setPlaceBottom(v => { const nv = !v; if (nv) setPlaceBoth(false); return nv }) }}
+          />
+          <span className="text-sm">Bottom Speech Bubble</span>
+        </label>
+        <label className="flex items-center gap-3">
+          <input
+            type="checkbox"
+            className="form-checkbox"
+            checked={placeBoth}
+            onChange={() => { setPlaceBoth(v => { const nv = !v; if (nv) setPlaceBottom(false); return nv }) }}
+          />
+          <span className="text-sm">Top & Bottom Speech Bubble</span>
+        </label>
+      </div>
+
+      {/* Actions */}
+      <div className="flex flex-col sm:flex-row gap-3 pt-2">
+        {/* Download */}
+        <button
+          onClick={handleDownload}
+          disabled={!canvas || !imageLoaded || busy === 'download'}
+          className={`btn-primary flex-1 sm:flex-none ${(!canvas || !imageLoaded) ? 'opacity-50 cursor-not-allowed' : ''}`}
+        >
+          {busy === 'download' ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+          Download
+        </button>
+
+        {/* Copy (desktop only) */}
+        {canCopy && (
+          <button
+            onClick={handleCopy}
+            disabled={!canvas || !imageLoaded || busy === 'copy'}
+            className={`btn-secondary ${(!canvas || !imageLoaded) ? 'opacity-50 cursor-not-allowed' : ''}`}
+          >
+            {busy === 'copy' ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" /> : <Copy className="w-4 h-4 mr-2" />}
+            Copy
+          </button>
+        )}
+
+        {/* Create Another */}
+        <button
+          onClick={() => onCreateAnother?.()}
+          className="btn-secondary"
+        >
+          Create Another
+        </button>
+      </div>
+    </div>
   )
 }

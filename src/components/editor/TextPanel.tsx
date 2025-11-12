@@ -11,6 +11,7 @@ import {
   setTextboxFontFamily,
   // getTextboxesFromCanvas
 } from '@/lib/fabric/text'
+import { getTextSettings, saveTextSettings } from '@/lib/store/settings'
 
 interface TextPanelProps {
   canvas: fabric.Canvas | null
@@ -23,6 +24,7 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
   const [textColor, setTextColor] = useState('#000000')
   const [textAlign, setTextAlign] = useState<'left' | 'center' | 'right'>('left')
   const [fontFamily, setFontFamily] = useState('Inter')
+  const [initialized, setInitialized] = useState(false)
 
   // Font options (simplified as requested)
   const fontOptions = [
@@ -37,6 +39,25 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
     { value: 'center', label: '↔ Center', icon: '↕' },
     { value: 'right', label: '→ Right', icon: '↗' }
   ]
+
+  useEffect(() => {
+    const settings = getTextSettings()
+    setFontFamily(settings.fontFamily)
+    setFontSize(settings.fontSize)
+    setTextColor(settings.color)
+    setTextAlign(settings.textAlign)
+    setInitialized(true)
+  }, [])
+
+  useEffect(() => {
+    if (!initialized) return
+    saveTextSettings({
+      fontFamily,
+      fontSize,
+      color: textColor,
+      textAlign,
+    })
+  }, [initialized, fontFamily, fontSize, textColor, textAlign])
 
   // Monitor canvas selection changes
   useEffect(() => {
@@ -236,7 +257,6 @@ export default function TextPanel({ canvas, disabled = false }: TextPanelProps) 
         <Plus className="w-4 h-4" />
         Add Text
       </button>
-
-          </div>
+    </div>
   )
 }

@@ -10,6 +10,7 @@ import {
   type PlatformDetectionSnapshot
 } from '@/lib/compat/featureDetection'
 import { exportPNG, downloadImage } from '@/lib/fabric/export'
+import { MAX_EXPORT_PX } from '@/lib/config/export'
 import { copyPNG, getCopyLimitations } from '@/lib/fabric/clipboard'
 
 interface BottomActionsProps {
@@ -49,8 +50,8 @@ export default function BottomActions({
       const result = await exportPNG(canvas, {
         format: 'png',
         multiplier: 2,
-        maxWidth: 2048,
-        maxHeight: 2048,
+        maxWidth: MAX_EXPORT_PX,
+        maxHeight: MAX_EXPORT_PX,
         quality: 0.9
       })
 
@@ -80,8 +81,8 @@ export default function BottomActions({
       const result = await exportPNG(canvas, {
         format: 'png',
         multiplier: 2,
-        maxWidth: 1024, // Lower resolution for clipboard
-        maxHeight: 1024,
+        maxWidth: MAX_EXPORT_PX, // Clipboard also capped
+        maxHeight: MAX_EXPORT_PX,
         quality: 0.8
       })
 
@@ -117,8 +118,8 @@ export default function BottomActions({
       const result = await exportPNG(canvas, {
         format: 'png',
         multiplier: 2,
-        maxWidth: 2048,
-        maxHeight: 2048,
+        maxWidth: MAX_EXPORT_PX,
+        maxHeight: MAX_EXPORT_PX,
         quality: 0.9
       })
 

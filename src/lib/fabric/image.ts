@@ -7,6 +7,8 @@ export interface ImageLoadOptions {
   opacity?: number
   selectable?: boolean
   evented?: boolean
+  // Fit to canvas's visible white frame margin (in px). Default 24.
+  fitMarginPx?: number
 }
 
 /**
@@ -103,11 +105,61 @@ export async function setBackgroundImage(
     })
 
     canvas.backgroundImage = img
-  canvas.renderAll()
+    // Ensure it fits the visible white frame (with margin) immediately
+    const marginPx = typeof options.fitMarginPx === 'number' ? options.fitMarginPx : 24
+    fitBackgroundToCanvas(canvas, { marginPx })
+    canvas.renderAll()
   } catch (error) {
     console.error('Error setting background image:', error)
     throw error
   }
+}
+
+/**
+ * Fit and center existing background image to current canvas size.
+ * Applies a contain-like scale with a margin factor (0-1).
+ */
+export function fitBackgroundToCanvas(
+  canvas: fabric.Canvas,
+  options: { marginPx?: number; marginRatio?: number } = {}
+): void {
+  const bg = canvas.backgroundImage
+  if (!bg || !(bg instanceof fabric.Image)) return
+
+  const cw = canvas.width || 0
+  const ch = canvas.height || 0
+  if (!cw || !ch) return
+
+  const iw = bg.width || 1
+  const ih = bg.height || 1
+
+  // prefer fixed pixel margin to match visual white frame (e.g., m-6 → 24px)
+  const marginPx = options.marginPx ?? 24
+  const ratio = options.marginRatio
+  let maxW: number
+  let maxH: number
+  if (typeof ratio === 'number') {
+    maxW = cw * ratio
+    maxH = ch * ratio
+  } else {
+    maxW = Math.max(0, cw - marginPx * 2)
+    maxH = Math.max(0, ch - marginPx * 2)
+  }
+
+  const scale = Math.min(maxW / iw, maxH / ih)
+
+  bg.set({
+    originX: 'center',
+    originY: 'center',
+    left: cw / 2,
+    top: ch / 2,
+    scaleX: scale,
+    scaleY: scale,
+    selectable: false,
+    evented: false
+  })
+
+  canvas.requestRenderAll()
 }
 
 /**

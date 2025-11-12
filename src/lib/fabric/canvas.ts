@@ -1,4 +1,5 @@
 import * as fabric from 'fabric'
+import { fitBackgroundToCanvas } from './image'
 
 export interface CanvasOptions {
   width?: number
@@ -90,19 +91,38 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
     const container = canvasElement.parentElement
     if (!container) return
 
-    // Use getBoundingClientRect for more reliable measurements
-    const rect = container.getBoundingClientRect()
-    const containerWidth = rect.width
-    let containerHeight = rect.height
+    // Compute usable inner content size for the child canvas.
+    // Prefer clientWidth/Height (padding included, border excluded), then subtract paddings
+    // so the canvas fits the true content box, not overlapping padding.
+    const style = window.getComputedStyle(container)
+    const padL = parseFloat(style.paddingLeft || '0')
+    const padR = parseFloat(style.paddingRight || '0')
+    const padT = parseFloat(style.paddingTop || '0')
+    const padB = parseFloat(style.paddingBottom || '0')
 
-    // Fallback to base height if container height is 0 or invalid
+    const rawClientW = container.clientWidth
+    const rawClientH = container.clientHeight
+
+    let containerWidth = Math.max(0, rawClientW - padL - padR)
+    let containerHeight = Math.max(0, rawClientH - padT - padB)
+
+    // Fallbacks in case measurements are unavailable
+    if (!Number.isFinite(containerWidth) || containerWidth <= 0) {
+      const rect = container.getBoundingClientRect()
+      containerWidth = Math.max(0, rect.width - padL - padR)
+    }
     if (!Number.isFinite(containerHeight) || containerHeight <= 0) {
-      containerHeight = height
+      const rect = container.getBoundingClientRect()
+      containerHeight = Math.max(0, rect.height - padT - padB)
     }
 
-    // Calculate scale to fit container while maintaining aspect ratio
-    const scaleX = containerWidth / width
-    const scaleY = containerHeight / height
+    // Calculate scale to fit the parent container. The canvas element is now
+    // wrapped by the white-frame container which already has the desired margin.
+    const availableWidth = Math.max(0, containerWidth)
+    const availableHeight = Math.max(0, containerHeight)
+
+    const scaleX = availableWidth / width
+    const scaleY = availableHeight / height
     const rawScale = Math.min(scaleX, scaleY)
     const scale = Number.isFinite(rawScale) && rawScale > 0 ? Math.min(rawScale, 1) : 1
 
@@ -111,13 +131,15 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
 
     // Apply scale to canvas dimensions only (no setZoom to avoid double scaling)
     try {
-      canvas.setDimensions({
-        width: Math.round(width * scale),
-        height: Math.round(height * scale)
-      })
+      const newW = Math.round(width * scale)
+      const newH = Math.round(height * scale)
+      canvas.setDimensions({ width: newW, height: newH })
     } catch {
       return
     }
+
+    // Keep background image fitted and centered to new canvas size (canvas already equals white frame)
+    fitBackgroundToCanvas(canvas, { marginPx: 0 })
 
     canvas.requestRenderAll()
   }

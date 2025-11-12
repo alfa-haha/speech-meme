@@ -1,5 +1,6 @@
 import * as fabric from 'fabric'
 import { getBaseDimensions } from './canvas'
+import { MAX_EXPORT_PX, AVOID_UPSCALE } from '@/lib/config/export'
 
 export interface ExportOptions {
   format?: 'png'
@@ -27,8 +28,8 @@ export async function exportPNG(
   const {
     format = 'png',
     multiplier = 2,
-    maxWidth = 2048,
-    maxHeight = 2048,
+    maxWidth = MAX_EXPORT_PX,
+    maxHeight = MAX_EXPORT_PX,
     quality = 0.9
   } = options
 
@@ -36,15 +37,13 @@ export async function exportPNG(
   const baseDimensions = getBaseDimensions(canvas)
   const { width: baseWidth, height: baseHeight } = baseDimensions
 
-  // Calculate scale to fit within both max dimensions, preserving aspect ratio
-  const scaleX = maxWidth / baseWidth
-  const scaleY = maxHeight / baseHeight
-  const scale = Math.min(scaleX, scaleY, 1)
+  // Calculate the maximum allowed scale so that the final output does NOT exceed the caps.
+  // Also optionally avoid upscaling beyond 1x for memory reasons.
+  const capScale = Math.min(maxWidth / baseWidth, maxHeight / baseHeight)
+  const noUpscaleCap = AVOID_UPSCALE ? 1 : Number.POSITIVE_INFINITY
+  const finalMultiplier = Math.min(multiplier, capScale, noUpscaleCap)
 
-  // Calculate final multiplier (base multiplier + scale constraint)
-  const finalMultiplier = multiplier * scale
-
-  console.log(`Export: base canvas ${baseWidth}x${baseHeight}, scale=${scale.toFixed(2)}, multiplier=${finalMultiplier.toFixed(2)}`)
+  console.log(`Export: base canvas ${baseWidth}x${baseHeight}, capScale=${capScale.toFixed(2)}, finalMultiplier=${finalMultiplier.toFixed(2)}`)
 
   try {
     // Export with optimized settings using base dimensions
@@ -117,8 +116,8 @@ export async function quickExport(canvas: fabric.Canvas): Promise<ExportResult> 
   return exportPNG(canvas, {
     format: 'png',
     multiplier: 2,
-    maxWidth: 2048,
-    maxHeight: 2048
+    maxWidth: MAX_EXPORT_PX,
+    maxHeight: MAX_EXPORT_PX
   })
 }
 
@@ -132,8 +131,8 @@ export async function optimizedExport(
   let result = await exportPNG(canvas, {
     format: 'png',
     multiplier: 2,
-    maxWidth: 2048,
-    maxHeight: 2048
+    maxWidth: MAX_EXPORT_PX,
+    maxHeight: MAX_EXPORT_PX
   })
 
   // If file is too large, try reducing multiplier
@@ -142,8 +141,8 @@ export async function optimizedExport(
     result = await exportPNG(canvas, {
       format: 'png',
       multiplier: Math.max(newMultiplier, 0.5),
-      maxWidth: 2048,
-      maxHeight: 2048
+      maxWidth: MAX_EXPORT_PX,
+      maxHeight: MAX_EXPORT_PX
     })
   }
 

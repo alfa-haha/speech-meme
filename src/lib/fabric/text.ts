@@ -1,4 +1,5 @@
 import * as fabric from 'fabric'
+import { autoGroupNearbyObjects } from './bind'
 
 export interface TextboxOptions {
   left?: number
@@ -105,6 +106,7 @@ export function addTextbox(
   canvas.add(textbox)
   canvas.setActiveObject(textbox)
   canvas.renderAll()
+  autoGroupNearbyObjects(canvas)
 
   // Enter editing mode immediately
   textbox.enterEditing()
