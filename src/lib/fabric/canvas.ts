@@ -1,5 +1,6 @@
 import * as fabric from 'fabric'
 import { fitBackgroundToCanvas } from './image'
+import { syncBubblesToBackground } from './bubble'
 
 export interface CanvasOptions {
   width?: number
@@ -15,6 +16,8 @@ type ResizableCanvas = fabric.Canvas & {
   _baseWidth?: number
   _baseHeight?: number
   _responsiveScale?: number
+  _resizeObserver?: ResizeObserver
+  _containerEl?: HTMLElement | null
 }
 
 /**
@@ -88,8 +91,22 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
     const el = canvas.getElement()
     if (!el || !(el instanceof HTMLCanvasElement) || !el.isConnected) return
 
-    const container = canvasElement.parentElement
+    // Prefer the white-frame container marked with data-canvas-frame
+    let container: HTMLElement | null = null
+    try {
+      container = canvasElement.closest('[data-canvas-frame]') as HTMLElement | null
+    } catch {
+      container = null
+    }
+    // Fallback to parent; if it's Fabric's .canvas-container, use its parent (the frame)
+    if (!container) {
+      container = canvasElement.parentElement as HTMLElement | null
+    }
+    if (container && container.classList.contains('canvas-container')) {
+      container = container.parentElement as HTMLElement | null
+    }
     if (!container) return
+    rc._containerEl = container
 
     // Compute usable inner content size for the child canvas.
     // Prefer clientWidth/Height (padding included, border excluded), then subtract paddings
@@ -116,36 +133,50 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
       containerHeight = Math.max(0, rect.height - padT - padB)
     }
 
-    // Calculate scale to fit the parent container. The canvas element is now
-    // wrapped by the white-frame container which already has the desired margin.
+    // Fit canvas exactly to the white-frame container (avoid letterboxing gaps)
     const availableWidth = Math.max(0, containerWidth)
     const availableHeight = Math.max(0, containerHeight)
 
+    // Store responsive scale factor relative to base (for potential future use)
     const scaleX = availableWidth / width
     const scaleY = availableHeight / height
-    const rawScale = Math.min(scaleX, scaleY)
-    const scale = Number.isFinite(rawScale) && rawScale > 0 ? Math.min(rawScale, 1) : 1
+    const scale = Math.min(scaleX, scaleY)
+    ;(canvas as ResizableCanvas)._responsiveScale = Number.isFinite(scale) && scale > 0 ? scale : 1
 
-    // Store responsive scale for export calculations
-    ;(canvas as ResizableCanvas)._responsiveScale = scale
-
-    // Apply scale to canvas dimensions only (no setZoom to avoid double scaling)
     try {
-      const newW = Math.round(width * scale)
-      const newH = Math.round(height * scale)
-      canvas.setDimensions({ width: newW, height: newH })
+      canvas.setDimensions({ width: Math.round(availableWidth), height: Math.round(availableHeight) })
     } catch {
       return
     }
 
     // Keep background image fitted and centered to new canvas size (canvas already equals white frame)
     fitBackgroundToCanvas(canvas, { marginPx: 0 })
+    // Ensure bubbles keep matching background width and alignment
+    syncBubblesToBackground(canvas)
 
     canvas.requestRenderAll()
   }
 
-  // Initial resize
-  ;(canvas as ResizableCanvas)._resizeTimer = setTimeout(resizeCanvas, 120)
+  // Initial resize: run once on next frame to ensure container is laid out
+  ;(canvas as ResizableCanvas)._resizeTimer = setTimeout(resizeCanvas, 60)
+
+  // Observe container size precisely (more reliable than window resize)
+  try {
+    let container: HTMLElement | null = null
+    try {
+      container = canvasElement.closest('[data-canvas-frame]') as HTMLElement | null
+    } catch { container = null }
+    if (!container) container = canvasElement.parentElement as HTMLElement | null
+    if (container && container.classList.contains('canvas-container')) container = container.parentElement as HTMLElement | null
+    if (container && 'ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => resizeCanvas())
+      ro.observe(container)
+      ;(canvas as ResizableCanvas)._resizeObserver = ro
+      ;(canvas as ResizableCanvas)._containerEl = container
+    }
+  } catch {
+    // ignore
+  }
 
   // Add resize listener
   window.addEventListener('resize', resizeCanvas)
@@ -171,6 +202,16 @@ export function disposeCanvas(canvas: fabric.Canvas) {
   if (rc._resizeTimer) {
     clearTimeout(rc._resizeTimer)
     rc._resizeTimer = null
+  }
+  if (rc._resizeObserver && rc._containerEl) {
+    try {
+      rc._resizeObserver.unobserve(rc._containerEl)
+      rc._resizeObserver.disconnect()
+    } catch {
+      // ignore
+    }
+    rc._resizeObserver = undefined
+    rc._containerEl = null
   }
 
   canvas.dispose()

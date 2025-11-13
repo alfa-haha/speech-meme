@@ -132,7 +132,7 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
             <div aria-hidden className="absolute inset-0 m-6 rounded-xl bg-gray-200 z-0 pointer-events-none" />
 
             {/* White-frame wrapper: make it the canvas container so sizing uses white area, not dashed box */}
-            <div className="absolute inset-0 m-6 rounded-xl overflow-hidden z-10 flex items-center justify-center">
+            <div className="absolute inset-0 m-6 rounded-xl overflow-hidden z-10 flex items-center justify-center" data-canvas-frame>
               {/* Canvas - Always rendered */}
               <canvas
                 ref={canvasRef}

@@ -1,4 +1,5 @@
 import * as fabric from 'fabric'
+import { syncBubblesToBackground } from './bubble'
 
 export interface ImageLoadOptions {
   maxWidth?: number
@@ -108,6 +109,8 @@ export async function setBackgroundImage(
     // Ensure it fits the visible white frame (with margin) immediately
     const marginPx = typeof options.fitMarginPx === 'number' ? options.fitMarginPx : 24
     fitBackgroundToCanvas(canvas, { marginPx })
+    // Once background fitted, sync all bubble widths/positions to it
+    syncBubblesToBackground(canvas)
     canvas.renderAll()
   } catch (error) {
     console.error('Error setting background image:', error)

@@ -33,33 +33,75 @@ export async function exportPNG(
     quality = 0.9
   } = options
 
-  // Get base dimensions for consistent export quality
-  const baseDimensions = getBaseDimensions(canvas)
-  const { width: baseWidth, height: baseHeight } = baseDimensions
+  // Determine crop area: strictly the visible background image bounds (Plan A)
+  // Fallback to the whole canvas when no background image exists
+  const bg = canvas.backgroundImage
+  const cw = canvas.width || 0
+  const ch = canvas.height || 0
 
-  // Calculate the maximum allowed scale so that the final output does NOT exceed the caps.
-  // Also optionally avoid upscaling beyond 1x for memory reasons.
-  const capScale = Math.min(maxWidth / baseWidth, maxHeight / baseHeight)
-  const noUpscaleCap = AVOID_UPSCALE ? 1 : Number.POSITIVE_INFINITY
-  const finalMultiplier = Math.min(multiplier, capScale, noUpscaleCap)
+  let cropLeft = 0
+  let cropTop = 0
+  let cropWidth = cw
+  let cropHeight = ch
 
-  console.log(`Export: base canvas ${baseWidth}x${baseHeight}, capScale=${capScale.toFixed(2)}, finalMultiplier=${finalMultiplier.toFixed(2)}`)
+  // Capture original (intrinsic) image size to avoid upscaling beyond source
+  let intrinsicW = cw
+  let intrinsicH = ch
+
+  if (bg && bg instanceof fabric.Image) {
+    const w = Math.max(1, bg.getScaledWidth())
+    const h = Math.max(1, bg.getScaledHeight())
+    const cx = bg.left || 0
+    const cy = bg.top || 0
+
+    cropWidth = Math.round(w)
+    cropHeight = Math.round(h)
+    cropLeft = Math.round(cx - w / 2)
+    cropTop = Math.round(cy - h / 2)
+
+    // Intrinsic dimensions (natural image size in pixels)
+    intrinsicW = Math.max(1, bg.width || w)
+    intrinsicH = Math.max(1, bg.height || h)
+
+    // Clamp crop window within the canvas extents just in case
+    if (cw > 0 && ch > 0) {
+      if (cropLeft < 0) cropLeft = 0
+      if (cropTop < 0) cropTop = 0
+      if (cropLeft + cropWidth > cw) cropWidth = cw - cropLeft
+      if (cropTop + cropHeight > ch) cropHeight = ch - cropTop
+      cropWidth = Math.max(1, cropWidth)
+      cropHeight = Math.max(1, cropHeight)
+    }
+  }
+
+  // Compute the maximum allowed multiplier so final export respects
+  // - max dimension caps
+  // - no upscaling beyond source image (if enabled)
+  const capFromMax = Math.min(maxWidth / cropWidth, maxHeight / cropHeight)
+  const capFromNoUpscale = AVOID_UPSCALE
+    ? Math.min(intrinsicW / cropWidth, intrinsicH / cropHeight)
+    : Number.POSITIVE_INFINITY
+  const finalMultiplier = Math.max(0.1, Math.min(multiplier, capFromMax, capFromNoUpscale))
+
+  console.log(
+    `Export: crop ${cropWidth}x${cropHeight} at (${cropLeft},${cropTop}), source ${intrinsicW}x${intrinsicH}, finalMultiplier=${finalMultiplier.toFixed(2)}`
+  )
 
   try {
-    // Export with optimized settings using base dimensions
+    // Export with optimized settings using crop window (background bounds)
     const dataUrl = canvas.toDataURL({
       format,
       multiplier: finalMultiplier,
       quality,
-      left: 0,
-      top: 0,
-      width: baseWidth,
-      height: baseHeight
+      left: cropLeft,
+      top: cropTop,
+      width: cropWidth,
+      height: cropHeight
     })
 
     // Calculate final dimensions
-    const finalWidth = Math.round(baseWidth * finalMultiplier)
-    const finalHeight = Math.round(baseHeight * finalMultiplier)
+    const finalWidth = Math.round(cropWidth * finalMultiplier)
+    const finalHeight = Math.round(cropHeight * finalMultiplier)
 
     // Estimate file size (base64 string length * 0.75)
     const base64Length = dataUrl.length - dataUrl.indexOf(',') - 1
@@ -186,12 +228,44 @@ export async function exportAndDownload(
  * Get export preview (lower resolution for UI preview)
  */
 export async function getExportPreview(canvas: fabric.Canvas): Promise<string> {
+  const bg = canvas.backgroundImage
+  const cw = canvas.width || 0
+  const ch = canvas.height || 0
+
+  let left = 0
+  let top = 0
+  let width = cw
+  let height = ch
+
+  if (bg && bg instanceof fabric.Image) {
+    const w = Math.max(1, bg.getScaledWidth())
+    const h = Math.max(1, bg.getScaledHeight())
+    const cx = bg.left || 0
+    const cy = bg.top || 0
+    left = Math.round(cx - w / 2)
+    top = Math.round(cy - h / 2)
+    width = Math.round(w)
+    height = Math.round(h)
+
+    // Clamp to canvas bounds
+    if (cw > 0 && ch > 0) {
+      if (left < 0) left = 0
+      if (top < 0) top = 0
+      if (left + width > cw) width = cw - left
+      if (top + height > ch) height = ch - top
+      width = Math.max(1, width)
+      height = Math.max(1, height)
+    }
+  }
+
   return canvas.toDataURL({
     format: 'png',
     multiplier: 0.5,
     quality: 0.8,
-    width: canvas.width,
-    height: canvas.height
+    left,
+    top,
+    width,
+    height
   })
 }
 

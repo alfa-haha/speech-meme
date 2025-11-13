@@ -5,6 +5,12 @@ export type BubbleStyle = 'rounded' | 'rectangle' | 'bruh'
 export type BubbleTail = 'left' | 'center' | 'right'
 export type BubbleTailSize = 'regular' | 'big'
 
+// Extended interface for custom bubble properties
+interface BubbleImage extends fabric.Image {
+  smKind?: 'bubble'
+  smPosition?: 'top' | 'bottom'
+}
+
 export interface BubbleOptions {
   left?: number
   top?: number
@@ -24,7 +30,7 @@ export async function addBubble(
   style: BubbleStyle,
   tail: BubbleTail,
   options: BubbleOptions = {}
-): Promise<fabric.Image> {
+): Promise<BubbleImage> {
   const {
     left = 100,
     top = 100,
@@ -87,18 +93,30 @@ export async function addBubble(
 
     // Default properties (center-origin for easier math)
     img.set({
-      selectable: true,
-      cornerStyle: 'circle',
-      cornerSize: 8,
-      cornerColor: '#6C63FF',
-      cornerStrokeColor: '#ffffff',
-      borderColor: '#6C63FF',
-      transparentCorners: false,
-      borderOpacityWhenMoving: 0.8,
+      selectable: false,
+      evented: false,
+      // Fully lock transform & movement (user cannot adjust size or position)
+      hasControls: false,
+      hasBorders: false,
+      lockScalingFlip: true,
+      lockRotation: true,
+      lockScalingX: true,
+      lockScalingY: true,
+      lockSkewingX: true,
+      lockSkewingY: true,
+      lockMovementX: true,
+      lockMovementY: true,
       originX: 'center',
       originY: 'center',
       opacity: transparent ? 0.85 : 1
     })
+
+    // mark custom meta for later synchronization during resize
+    const bubbleImg = img as BubbleImage
+    bubbleImg.smKind = 'bubble'
+    bubbleImg.smPosition = position
+    // Apply vertical mirror for bottom bubbles so shape visually flips
+    img.set('flipY', position === 'bottom')
 
     // If background image exists, match bubble width to it and align to requested edge
     const bg = canvas.backgroundImage
@@ -108,7 +126,8 @@ export async function addBubble(
 
       // Scale bubble so its displayed width equals background displayed width
       const baseW = img.width || 1
-      const autoScale = bgWidth / baseW
+      // Slightly reduce to avoid 1px overflow due to rounding
+      const autoScale = (bgWidth - 1) / baseW
 
       // Apply auto scale (takes precedence over provided scale)
       img.scale(autoScale)
@@ -116,11 +135,13 @@ export async function addBubble(
       // Place bubble horizontally centered on background
       const centerX = bg.left || (canvas.width ? canvas.width / 2 : left)
 
-      // Compute edge alignment: bubble center Y = edge + half height
+      // Compute edge alignment based on actual image edges (not white canvas)
+      // Align bubble's top/bottom edge to image's top/bottom edge respectively
       const bgTopEdgeY = (bg.top || 0) - bgHeight / 2
+      const bgBottomEdgeY = bgTopEdgeY + bgHeight
       const bubbleHalfH = img.getScaledHeight() / 2
       const centerY = position === 'bottom'
-        ? (bgTopEdgeY + bgHeight - bubbleHalfH)
+        ? (bgBottomEdgeY - bubbleHalfH)
         : (bgTopEdgeY + bubbleHalfH)
 
       img.set({ left: centerX, top: centerY })
@@ -132,7 +153,8 @@ export async function addBubble(
 
     // Add to canvas and set as active object
     canvas.add(img)
-    canvas.setActiveObject(img)
+    // Do not set active (locked)
+    canvas.discardActiveObject()
     canvas.renderAll()
     autoGroupNearbyObjects(canvas)
 
@@ -148,7 +170,7 @@ export async function addBubble(
 export function addBubblesRow(
   canvas: fabric.Canvas,
   bubbles: Array<{ style: BubbleStyle; tail: BubbleTail; options?: BubbleOptions }>
-): Promise<fabric.Image[]> {
+): Promise<BubbleImage[]> {
   const promises = bubbles.map(({ style, tail, options = {} }, index) => {
     return addBubble(canvas, style, tail, {
       ...options,
@@ -163,7 +185,7 @@ export function addBubblesRow(
 /**
  * Remove bubble from canvas
  */
-export function removeBubble(canvas: fabric.Canvas, bubble: fabric.Image): void {
+export function removeBubble(canvas: fabric.Canvas, bubble: BubbleImage): void {
   canvas.remove(bubble)
   canvas.renderAll()
 }
@@ -171,7 +193,7 @@ export function removeBubble(canvas: fabric.Canvas, bubble: fabric.Image): void 
 /**
  * Update bubble transparency
  */
-export function updateBubbleTransparency(bubble: fabric.Image, transparent: boolean): void {
+export function updateBubbleTransparency(bubble: BubbleImage, transparent: boolean): void {
   bubble.set('opacity', transparent ? 0.85 : 1)
   bubble.canvas?.renderAll()
 }
@@ -179,12 +201,44 @@ export function updateBubbleTransparency(bubble: fabric.Image, transparent: bool
 /**
  * Get all bubble objects from canvas
  */
-export function getBubblesFromCanvas(canvas: fabric.Canvas): fabric.Image[] {
+export function getBubblesFromCanvas(canvas: fabric.Canvas): BubbleImage[] {
   return canvas.getObjects().filter(obj => {
     // Check if the object is a bubble (image from /bubbles/)
     if (obj.type !== 'image' || !(obj instanceof fabric.Image)) return false
     const el = obj.getElement()
     const src = (el as HTMLImageElement)?.src || ''
-    return typeof src === 'string' && src.includes('/bubbles/')
-  }) as fabric.Image[]
+    const bubbleObj = obj as BubbleImage
+    return bubbleObj.smKind === 'bubble' || (typeof src === 'string' && src.includes('/bubbles/'))
+  }) as BubbleImage[]
+}
+
+/**
+ * Sync all bubble widths to match background image width and align to edge.
+ * Keeps horizontal center locked to background center; aligns to stored position (top/bottom).
+ */
+export function syncBubblesToBackground(canvas: fabric.Canvas) {
+  const bg = canvas.backgroundImage
+  if (!bg || !(bg instanceof fabric.Image)) return
+
+  const bgWidth = bg.getScaledWidth()
+  const bgHeight = bg.getScaledHeight()
+  const centerX = bg.left || (canvas.width ? canvas.width / 2 : 0)
+  const bgTopEdgeY = (bg.top || 0) - bgHeight / 2
+  const bgBottomEdgeY = bgTopEdgeY + bgHeight
+
+  getBubblesFromCanvas(canvas).forEach((img) => {
+    const baseW = img.width || 1
+    const scale = (bgWidth - 1) / baseW
+    img.scale(scale)
+
+    const bubbleHalfH = img.getScaledHeight() / 2
+    const pos: 'top' | 'bottom' = (img as BubbleImage).smPosition === 'bottom' ? 'bottom' : 'top'
+    // Ensure flipped state stays in sync with position
+    img.set('flipY', pos === 'bottom')
+    // Align bubble edge to actual image edge
+    const centerY = pos === 'bottom' ? (bgBottomEdgeY - bubbleHalfH) : (bgTopEdgeY + bubbleHalfH)
+    img.set({ left: centerX, top: centerY })
+  })
+
+  canvas.requestRenderAll()
 }

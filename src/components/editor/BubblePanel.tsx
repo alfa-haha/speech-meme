@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import Image from 'next/image'
 import * as fabric from 'fabric'
 import { Copy, Download, RefreshCw } from 'lucide-react'
 import { addBubble, BubbleStyle, BubbleTail, BubbleTailSize } from '@/lib/fabric/bubble'
+import { getBubblesFromCanvas } from '@/lib/fabric/bubble'
 import { useToastActions } from '@/components/ui/Toast'
 import { getBubbleSettings, saveBubbleSettings } from '@/lib/store/settings'
 import { detectPlatformFeatures, PLATFORM_FALLBACK_SNAPSHOT, type PlatformDetectionSnapshot } from '@/lib/compat/featureDetection'
@@ -42,7 +44,7 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
     setSelectedStyle(settings.style)
     setSelectedTail(settings.tail)
     setTransparent(settings.transparent)
-    setSelectedTailSize((settings as any).tailSize || 'regular')
+    setSelectedTailSize(settings.tailSize)
     setInitialized(true)
     setPlatform(detectPlatformFeatures())
   }, [])
@@ -56,6 +58,31 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
       tailSize: selectedTailSize,
     })
   }, [initialized, selectedStyle, selectedTail, transparent, selectedTailSize])
+
+  // Auto add a default bubble after image upload
+  useEffect(() => {
+    if (!canvas || !imageLoaded) return
+    try {
+      // Only add if there is no bubble yet
+      const hasAny = getBubblesFromCanvas(canvas).length > 0
+      if (!hasAny) {
+        // Ensure default selection states
+        setSelectedStyle((s) => s)
+        setSelectedTail('left')
+        setSelectedTailSize('regular')
+        void replaceBubbles(selectedStyle, 'left', 'regular')
+      }
+    } catch {
+      // noop
+    }
+  }, [canvas, imageLoaded])
+
+  // Re-render bubbles when placement toggles change
+  useEffect(() => {
+    if (!canvas || !imageLoaded) return
+    void replaceBubbles(selectedStyle, selectedTail, selectedTailSize)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placeBottom, placeBoth])
 
   const canCopy = platform.canClipboardPNG && !platform.isMobile
 
@@ -95,21 +122,28 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
     ]
   }, [selectedStyle])
 
-  const addBubbleWithPlacement = async (tail: BubbleTail, size: BubbleTailSize) => {
+  // Remove all existing bubble images then add new ones with given style/tail/size
+  const replaceBubbles = async (style: BubbleStyle, tail: BubbleTail, size: BubbleTailSize) => {
     if (!canvas || disabled) return
-    const effectiveSize: BubbleTailSize = selectedStyle === 'rounded' || selectedStyle === 'rectangle' ? size : 'regular'
+    const effectiveSize: BubbleTailSize = style === 'rounded' || style === 'rectangle' ? size : 'regular'
 
     try {
+      // Remove existing bubbles only (keep texts and other objects)
+      const existing = getBubblesFromCanvas(canvas)
+      existing.forEach(b => canvas.remove(b))
+      canvas.requestRenderAll()
+
+      // Add new bubble(s) according to placement toggles
       if (placeBoth) {
-        await addBubble(canvas, selectedStyle, tail, { transparent, tailSize: effectiveSize, position: 'top' })
-        await addBubble(canvas, selectedStyle, tail, { transparent, tailSize: effectiveSize, position: 'bottom' })
+        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'top' })
+        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'bottom' })
       } else if (placeBottom) {
-        await addBubble(canvas, selectedStyle, tail, { transparent, tailSize: effectiveSize, position: 'bottom' })
+        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'bottom' })
       } else {
-        await addBubble(canvas, selectedStyle, tail, { transparent, tailSize: effectiveSize, position: 'top' })
+        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'top' })
       }
     } catch (error) {
-      console.error('Failed to add bubble:', error)
+      console.error('Failed to replace bubble:', error)
       showError(error instanceof Error ? error.message : 'Failed to add bubble.')
     }
   }
@@ -117,7 +151,7 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
   const handlePreviewClick = (item: PreviewItem) => {
     setSelectedTail(item.tail)
     setSelectedTailSize(item.size)
-    void addBubbleWithPlacement(item.tail, item.size)
+    void replaceBubbles(selectedStyle, item.tail, item.size)
   }
 
   const handleDownload = async () => {
@@ -164,7 +198,17 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
         {styleTabs.map(tab => (
           <button
             key={tab.id}
-            onClick={() => setSelectedStyle(tab.id)}
+            onClick={() => {
+              const newStyle = tab.id
+              setSelectedStyle(newStyle)
+              // Adjust size if switching to style without big/regular variants
+              const sizeForStyle: BubbleTailSize = newStyle === 'bruh' ? 'regular' : selectedTailSize
+              setSelectedTailSize(sizeForStyle)
+              // Replace bubble immediately if canvas ready
+              if (canvas && imageLoaded) {
+                void replaceBubbles(newStyle, selectedTail, sizeForStyle)
+              }
+            }}
             className={`px-4 py-2 rounded-full border ${selectedStyle === tab.id ? 'bg-primary text-white border-transparent' : 'bg-transparent border-gray-600 text-gray-300'}`}
           >
             {tab.label}
@@ -174,22 +218,33 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
 
       {/* WYSIWYG previews */}
       <div className="grid grid-cols-3 gap-3">
-        {previews.map((item, idx) => (
-          <button
-            key={`${item.tail}-${item.size}-${idx}`}
-            onClick={() => handlePreviewClick(item)}
-            disabled={disabled || !imageLoaded}
-            className={`bg-white rounded-lg border ${
-              disabled || !imageLoaded ? 'opacity-60 cursor-not-allowed' : 'hover:shadow-md'
-            } overflow-hidden text-left`}
-            style={{ height: 120 }}
-            title={item.label}
-          >
-            <div className="w-full h-full flex items-center justify-center bg-white">
-              <img src={item.src} alt={item.label} className="max-w-[90%] max-h-[80%] object-contain" />
-            </div>
-          </button>
-        ))}
+        {previews.map((item, idx) => {
+          const isSelected = item.tail === selectedTail && (selectedStyle === 'bruh' || item.size === selectedTailSize)
+          return (
+            <button
+              key={`${item.tail}-${item.size}-${idx}`}
+              onClick={() => handlePreviewClick(item)}
+              disabled={disabled || !imageLoaded}
+              className={`relative rounded-lg border transition-shadow overflow-hidden text-left ${
+                disabled || !imageLoaded ? 'opacity-60 cursor-not-allowed' : 'hover:shadow-md'
+              } ${
+                isSelected
+                  ? 'bg-[rgba(108,99,255,0.04)] ring-2 ring-[var(--primary-color)] ring-offset-2 ring-offset-white'
+                  : 'bg-white'
+              }`}
+              style={{ height: 120 }}
+              title={item.label}
+            >
+              {/* Content: mirror previews only in Bottom-only mode (not in Both) */}
+              <div
+                className="w-full h-full flex items-center justify-center bg-white"
+                style={{ transform: placeBottom && !placeBoth ? 'scaleY(-1)' : 'none' }}
+              >
+                <Image src={item.src} alt={item.label} className="max-w-[90%] max-h-[80%] object-contain" width={80} height={80} />
+              </div>
+            </button>
+          )
+        })}
       </div>
 
       {/* Options under previews */}
