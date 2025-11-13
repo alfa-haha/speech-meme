@@ -235,9 +235,13 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
               style={{ height: 120 }}
               title={item.label}
             >
+              {/* Name label (top-left, improved spacing) */}
+              <div className={`absolute top-3 left-3 text-sm font-semibold leading-none ${isSelected ? 'text-[var(--primary-color)]' : 'text-gray-800'}`}>
+                {item.label}
+              </div>
               {/* Content: mirror previews only in Bottom-only mode (not in Both) */}
               <div
-                className="w-full h-full flex items-center justify-center bg-white"
+                className="w-full h-full flex items-center justify-center bg-white pt-6"
                 style={{ transform: placeBottom && !placeBoth ? 'scaleY(-1)' : 'none' }}
               >
                 <Image src={item.src} alt={item.label} className="max-w-[90%] max-h-[80%] object-contain" width={80} height={80} />

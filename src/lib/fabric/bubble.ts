@@ -1,6 +1,11 @@
 import * as fabric from 'fabric'
 import { autoGroupNearbyObjects } from './bind'
 
+// Maximum fraction of background image height that a bubble
+// is allowed to occupy. If the width-based scale results in
+// a taller bubble, we uniformly shrink it to this cap.
+const MAX_BUBBLE_HEIGHT_RATIO = 0.25
+
 export type BubbleStyle = 'rounded' | 'rectangle' | 'bruh'
 export type BubbleTail = 'left' | 'center' | 'right'
 export type BubbleTailSize = 'regular' | 'big'
@@ -126,11 +131,19 @@ export async function addBubble(
 
       // Scale bubble so its displayed width equals background displayed width
       const baseW = img.width || 1
+      const baseH = img.height || 1
       // Slightly reduce to avoid 1px overflow due to rounding
-      const autoScale = (bgWidth - 1) / baseW
+      const scaleX = (bgWidth - 1) / baseW
 
-      // Apply auto scale (takes precedence over provided scale)
-      img.scale(autoScale)
+      // Height cap: keep width fixed (scaleX), and if the resulting height
+      // would exceed 18% of background height, only compress height (scaleY)
+      // to meet the cap; otherwise keep original aspect ratio (scaleY=scaleX).
+      const maxHeight = bgHeight * MAX_BUBBLE_HEIGHT_RATIO
+      const expectedHeight = baseH * scaleX
+      const scaleY = expectedHeight > maxHeight ? (maxHeight / baseH) : scaleX
+
+      // Apply non-uniform scale (keep width, cap height if needed)
+      img.set({ scaleX, scaleY })
 
       // Place bubble horizontally centered on background
       const centerX = bg.left || (canvas.width ? canvas.width / 2 : left)
@@ -228,8 +241,15 @@ export function syncBubblesToBackground(canvas: fabric.Canvas) {
 
   getBubblesFromCanvas(canvas).forEach((img) => {
     const baseW = img.width || 1
-    const scale = (bgWidth - 1) / baseW
-    img.scale(scale)
+    const baseH = img.height || 1
+    const scaleX = (bgWidth - 1) / baseW
+
+    // Enforce the same 18% max-height rule on resync.
+    const maxHeight = bgHeight * MAX_BUBBLE_HEIGHT_RATIO
+    const expectedHeight = baseH * scaleX
+    const scaleY = expectedHeight > maxHeight ? (maxHeight / baseH) : scaleX
+
+    img.set({ scaleX, scaleY })
 
     const bubbleHalfH = img.getScaledHeight() / 2
     const pos: 'top' | 'bottom' = (img as BubbleImage).smPosition === 'bottom' ? 'bottom' : 'top'
