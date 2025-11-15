@@ -5,6 +5,7 @@ import * as fabric from 'fabric'
 import { MessageCircle, Type } from 'lucide-react'
 import BubblePanel from './BubblePanel'
 import TextPanel from './TextPanel'
+import { removeAllBubblesKeepText, removeAllTextKeepBubbles } from '@/lib/fabric/cleanup'
 
 interface ToolbarProps {
   canvas: fabric.Canvas | null
@@ -16,6 +17,21 @@ type TabType = 'bubble' | 'text'
 
 export default function Toolbar({ canvas, imageLoaded, onCreateAnother }: ToolbarProps) {
   const [activeTab, setActiveTab] = useState<TabType>('bubble')
+
+  const switchTab = (next: TabType) => {
+    if (next === activeTab) return
+    // On switching modes, clean up the opposite objects
+    if (canvas) {
+      try {
+        if (next === 'text') {
+          removeAllBubblesKeepText(canvas)
+        } else if (next === 'bubble') {
+          removeAllTextKeepBubbles(canvas)
+        }
+      } catch { /* ignore */ }
+    }
+    setActiveTab(next)
+  }
 
   const tabs = [
     { id: 'bubble' as TabType, label: 'Bubble Styles', icon: MessageCircle },
@@ -30,7 +46,7 @@ export default function Toolbar({ canvas, imageLoaded, onCreateAnother }: Toolba
           {tabs.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => switchTab(tab.id)}
               className={`option-tab text-left border-b last:border-b-0 ${
                 activeTab === tab.id ? 'active' : ''
               }`}

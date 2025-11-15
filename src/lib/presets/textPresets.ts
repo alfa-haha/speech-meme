@@ -40,7 +40,7 @@ export const TEXT_PRESETS: Record<TextPresetId, TextPreset> = {
     id: 'memeClassic',
     label: 'Preset A — Classic Meme',
     description: 'All-caps white with thick black outline, centered. Ubiquitous meme style.',
-    defaultText: 'TOP TEXT',
+    defaultText: 'your text here!',
     style: {
       fontFamily: 'Anton, Arial, sans-serif',
       fontWeight: 700,
@@ -61,7 +61,7 @@ export const TEXT_PRESETS: Record<TextPresetId, TextPreset> = {
     id: 'cleanDialogue',
     label: 'Preset B — Clean Dialogue',
     description: 'Minimal calm dialogue. Left-aligned, soft shadow, no outline.',
-    defaultText: 'So, what’s the plan?',
+    defaultText: 'your text here!',
     style: {
       fontFamily: 'Inter, system-ui, sans-serif',
       fontWeight: 500,
@@ -81,7 +81,7 @@ export const TEXT_PRESETS: Record<TextPresetId, TextPreset> = {
     id: 'animeSubtitle',
     label: 'Preset C — Anime Subtitle',
     description: 'Anime-style subtitle. White with thin black outline and slight shadow.',
-    defaultText: "I won't lose!",
+    defaultText: 'your text here!',
     style: {
       fontFamily: '"Comic Neue", sans-serif',
       fontWeight: 600,
@@ -102,7 +102,7 @@ export const TEXT_PRESETS: Record<TextPresetId, TextPreset> = {
     id: 'funnyCartoon',
     label: 'Preset D — Funny Cartoon',
     description: 'Playful and cute. Light outline + soft shadow, great for short phrases.',
-    defaultText: 'Silly vibes!',
+    defaultText: 'your text here!',
     style: {
       fontFamily: '"Smiley Sans", Nunito, sans-serif',
       fontWeight: 700,
@@ -123,7 +123,7 @@ export const TEXT_PRESETS: Record<TextPresetId, TextPreset> = {
     id: 'boldEmphasis',
     label: 'Preset E — Bold Emphasis',
     description: 'Yellow highlight with strong black outline. Perfect for shouting/emphasis.',
-    defaultText: 'NO WAY!!!',
+    defaultText: 'your text here!',
     style: {
       fontFamily: '"Archivo Black", Anton, sans-serif',
       fontWeight: 700,
@@ -210,8 +210,8 @@ export function applyTextPresetToTextbox(textbox: fabric.Textbox, preset: TextPr
   // Re-assert fill last in case any style mutation changed drawing order
   if (s.color) textbox.set('fill', s.color)
 
-  // Uppercase hint — transform existing text on apply if requested
-  if (s.uppercase && textbox.text) {
+  // Apply uppercase style for presets that demand it (e.g., Classic Meme)
+  if (s.uppercase && typeof textbox.text === 'string') {
     textbox.set('text', (textbox.text || '').toUpperCase())
   }
 
