@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import * as fabric from 'fabric'
 import { Copy, Download, RefreshCw } from 'lucide-react'
@@ -59,6 +59,32 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
     })
   }, [initialized, selectedStyle, selectedTail, transparent, selectedTailSize])
 
+  // Remove all existing bubble images then add new ones with given style/tail/size
+  const replaceBubbles = useCallback(async (style: BubbleStyle, tail: BubbleTail, size: BubbleTailSize) => {
+    if (!canvas || disabled) return
+    const effectiveSize: BubbleTailSize = style === 'rounded' || style === 'rectangle' ? size : 'regular'
+
+    try {
+      // Remove existing bubbles only (keep texts and other objects)
+      const existing = getBubblesFromCanvas(canvas)
+      existing.forEach(b => canvas.remove(b))
+      canvas.requestRenderAll()
+
+      // Add new bubble(s) according to placement toggles
+      if (placeBoth) {
+        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'top' })
+        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'bottom' })
+      } else if (placeBottom) {
+        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'bottom' })
+      } else {
+        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'top' })
+      }
+    } catch (error) {
+      console.error('Failed to replace bubble:', error)
+      showError(error instanceof Error ? error.message : 'Failed to add bubble.')
+    }
+  }, [canvas, disabled, transparent, placeBoth, placeBottom, showError])
+
   // Auto add a default bubble after image upload
   useEffect(() => {
     if (!canvas || !imageLoaded) return
@@ -75,14 +101,13 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
     } catch {
       // noop
     }
-  }, [canvas, imageLoaded])
+  }, [canvas, imageLoaded, replaceBubbles, selectedStyle])
 
   // Re-render bubbles when placement toggles change
   useEffect(() => {
     if (!canvas || !imageLoaded) return
     void replaceBubbles(selectedStyle, selectedTail, selectedTailSize)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placeBottom, placeBoth])
+  }, [placeBottom, placeBoth, canvas, imageLoaded, replaceBubbles, selectedStyle, selectedTail, selectedTailSize])
 
   const canCopy = platform.canClipboardPNG && !platform.isMobile
 
@@ -121,32 +146,6 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
       make('right', 'regular', 'Tail Right', '/bubbles/bruh_tail_right.png'),
     ]
   }, [selectedStyle])
-
-  // Remove all existing bubble images then add new ones with given style/tail/size
-  const replaceBubbles = async (style: BubbleStyle, tail: BubbleTail, size: BubbleTailSize) => {
-    if (!canvas || disabled) return
-    const effectiveSize: BubbleTailSize = style === 'rounded' || style === 'rectangle' ? size : 'regular'
-
-    try {
-      // Remove existing bubbles only (keep texts and other objects)
-      const existing = getBubblesFromCanvas(canvas)
-      existing.forEach(b => canvas.remove(b))
-      canvas.requestRenderAll()
-
-      // Add new bubble(s) according to placement toggles
-      if (placeBoth) {
-        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'top' })
-        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'bottom' })
-      } else if (placeBottom) {
-        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'bottom' })
-      } else {
-        await addBubble(canvas, style, tail, { transparent, tailSize: effectiveSize, position: 'top' })
-      }
-    } catch (error) {
-      console.error('Failed to replace bubble:', error)
-      showError(error instanceof Error ? error.message : 'Failed to add bubble.')
-    }
-  }
 
   const handlePreviewClick = (item: PreviewItem) => {
     setSelectedTail(item.tail)

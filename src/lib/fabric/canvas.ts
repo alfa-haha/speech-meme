@@ -53,6 +53,12 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
     viewportTransform: [1, 0, 0, 1, 0, 0],
   })
 
+  // Improve hit-testing: easier to select thin text objects
+  try {
+    canvas.perPixelTargetFind = false
+    canvas.targetFindTolerance = 10
+  } catch { /* ignore */ }
+
   // Set default object properties
   canvas.on('object:added', (e) => {
     if (e.target) {
@@ -183,6 +189,15 @@ export function initCanvas(canvasElement: HTMLCanvasElement, options: CanvasOpti
 
   // Store resize function for cleanup
   ;(canvas as ResizableCanvas)._resizeHandler = resizeCanvas
+
+  // Clicking on background (no target) clears selection for intuitive deselect
+  canvas.on('mouse:down', (opt) => {
+    const e = opt as unknown as { target?: fabric.Object | null }
+    if (!e.target) {
+      canvas.discardActiveObject()
+      canvas.requestRenderAll()
+    }
+  })
 
   return canvas
 }

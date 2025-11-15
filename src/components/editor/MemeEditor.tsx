@@ -4,6 +4,8 @@ import { useRef, useEffect, useState } from 'react'
 import * as fabric from 'fabric'
 import { initCanvas, disposeCanvas, clearCanvas } from '@/lib/fabric/canvas'
 import { initializeUndoRedo } from '@/lib/fabric/undoRedo'
+import { setupCanvasDblclickToEdit } from '@/lib/fabric/textEditing'
+import { setupTextKeyboardShortcuts } from '@/lib/fabric/textKeyboard'
 import { createImageFromFile, setBackgroundImage } from '@/lib/fabric/image'
 import { autoGroupNearbyObjects } from '@/lib/fabric/bind'
 import ImageDropzone from './ImageDropzone'
@@ -48,12 +50,18 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
       autoSave: true
     })
 
+    // Keyboard shortcuts for text templates: copy, paste, delete/backspace
+    const cleanupTextShortcuts = setupTextKeyboardShortcuts(canvas)
+
     const handleObjectInteraction = () => {
       autoGroupNearbyObjects(canvas, 60)
     }
 
     canvas.on('object:modified', handleObjectInteraction)
     canvas.on('object:moving', handleObjectInteraction)
+
+    // Canvas-level double click to enter text editing (ensures caret visible)
+    const cleanupDblclick = setupCanvasDblclickToEdit(canvas)
 
     // Cleanup on unmount
     return () => {
@@ -63,6 +71,9 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
       if (fabricCanvasRef.current) {
         disposeCanvas(fabricCanvasRef.current)
       }
+      try { cleanupDblclick() } catch { /* ignore */ }
+      // Cleanup keyboard listeners
+      try { cleanupTextShortcuts() } catch { /* ignore */ }
     }
   }, [])
 

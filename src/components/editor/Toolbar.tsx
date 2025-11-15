@@ -48,7 +48,7 @@ export default function Toolbar({ canvas, imageLoaded, onCreateAnother }: Toolba
           <BubblePanel canvas={canvas} disabled={!imageLoaded} imageLoaded={imageLoaded} onCreateAnother={onCreateAnother} />
         )}
         {activeTab === 'text' && (
-          <TextPanel canvas={canvas} disabled={!imageLoaded} />
+          <TextPanel canvas={canvas} disabled={!imageLoaded} onCreateAnother={onCreateAnother} />
         )}
       </div>
     </div>
