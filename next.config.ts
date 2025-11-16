@@ -1,14 +1,19 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
-  // Configure for static export for Cloudflare Pages
+  // Static export for Cloudflare Pages
   output: 'export',
   trailingSlash: true,
+  // Security + perf headers (where applicable)
+  poweredByHeader: false,
+  compress: true,
   images: {
+    // Export mode disables the Image Optimization API; keep unoptimized
     unoptimized: true,
+    formats: ['image/avif', 'image/webp'],
   },
-  // Disable strict mode for better compatibility
+  // Disable strict mode for broader compatibility
   reactStrictMode: false,
-};
+}
 
-export default nextConfig;
+export default nextConfig

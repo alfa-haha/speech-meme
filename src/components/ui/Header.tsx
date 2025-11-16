@@ -8,9 +8,6 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   const navigation = [
-    { name: 'Gallery', href: '/gallery' },
-    { name: 'Popular', href: '/popular' },
-    { name: 'Blog', href: '/blog' },
     { name: 'About', href: '/about' },
   ]
 
@@ -37,8 +34,6 @@ export default function Header() {
                 key={item.name}
                 href={item.href}
                 className="text-gray-text hover:text-light-text transition-colors duration-200 text-sm font-medium"
-                target={item.external ? '_blank' : '_self'}
-                rel={item.external ? 'noopener noreferrer' : undefined}
               >
                 {item.name}
               </Link>
@@ -80,8 +75,6 @@ export default function Header() {
                   key={item.name}
                   href={item.href}
                   className="text-gray-text hover:text-light-text block px-3 py-2 text-base font-medium transition-colors duration-200"
-                  target={item.external ? '_blank' : '_self'}
-                  rel={item.external ? 'noopener noreferrer' : undefined}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   {item.name}

@@ -1,1 +1,4 @@
-/*    /index.html   200
+# Ensure metadata routes are served directly
+/sitemap.xml                /sitemap.xml                200
+/robots.txt                 /robots.txt                 200
+/manifest.webmanifest       /manifest.webmanifest       200

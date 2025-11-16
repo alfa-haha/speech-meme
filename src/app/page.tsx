@@ -1,11 +1,69 @@
 import MemeEditor from '@/components/editor/MemeEditor'
 import { ToastProvider } from '@/components/ui/Toast'
 import { Zap, Shield, Palette, MessageCircle, Clock, Users } from 'lucide-react'
+import JsonLd from '@/components/seo/JsonLd'
 
 export default function Home() {
   return (
     <ToastProvider>
       <div className="min-h-screen">
+        <JsonLd
+          id="ld-faq"
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: [
+              {
+                '@type': 'Question',
+                name: 'SpeechMeme 是否免费？',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: '完全免费，无需注册。',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: '我的图片会被上传到服务器吗？',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: '不会。所有编辑在浏览器本地进行，图片不会上传到服务器。',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: '支持哪些图片格式和大小？',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: '支持 JPG、PNG、JPEG、WEBP，最大 5MB；导出 PNG，最高 2048px。',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: '可以一键复制图片吗？',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: '桌面浏览器支持一键复制到剪贴板。移动端/Safari 会隐藏复制按钮，可使用下载功能。',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: '作品会被公开展示吗？',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: '带文字图片不公开展示；仅无文字图片允许展示于 gallery（如启用）。',
+                },
+              },
+              {
+                '@type': 'Question',
+                name: '需要登录吗？',
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: '创作与导出不需要登录；仅在外部 gallery 删除自己作品时需要登录（如启用）。',
+                },
+              },
+            ],
+          }}
+        />
       {/* Hero Section */}
       <section className="section-hero">
         <div className="container-site text-center">

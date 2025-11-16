@@ -1,11 +1,38 @@
-export const metadata = {
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
   title: 'About — SpeechMeme',
-  description: 'Learn more about SpeechMeme and the mission behind the meme generator.'
+  description:
+    'Learn more about SpeechMeme and the mission behind the meme generator.',
+  alternates: { canonical: '/about/' },
 }
+
+import JsonLd from '@/components/seo/JsonLd'
 
 export default function AboutPage() {
   return (
     <div className="container-site py-16">
+      <JsonLd
+        id="ld-breadcrumb-about"
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Home',
+              item: 'https://speechmeme.org/',
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'About',
+              item: 'https://speechmeme.org/about/',
+            },
+          ],
+        }}
+      />
       <div className="max-w-3xl mx-auto space-y-6">
         <h1 className="text-4xl font-bold gradient-text">About SpeechMeme</h1>
         <p className="text-gray-text leading-relaxed">

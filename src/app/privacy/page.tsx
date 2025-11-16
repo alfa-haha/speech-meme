@@ -1,11 +1,37 @@
-export const metadata = {
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
   title: 'Privacy Policy — SpeechMeme',
-  description: 'Understand how SpeechMeme handles your images and data.'
+  description: 'Understand how SpeechMeme handles your images and data.',
+  alternates: { canonical: '/privacy/' },
 }
+
+import JsonLd from '@/components/seo/JsonLd'
 
 export default function PrivacyPage() {
   return (
     <div className="container-site py-16">
+      <JsonLd
+        id="ld-breadcrumb-privacy"
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Home',
+              item: 'https://speechmeme.org/',
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Privacy',
+              item: 'https://speechmeme.org/privacy/',
+            },
+          ],
+        }}
+      />
       <div className="max-w-3xl mx-auto space-y-6">
         <h1 className="text-4xl font-bold gradient-text">Privacy Policy</h1>
         <p className="text-gray-text leading-relaxed">

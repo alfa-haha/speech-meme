@@ -3,14 +3,28 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/ui/Header'
 import Footer from '@/components/ui/Footer'
+import JsonLd from '@/components/seo/JsonLd'
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-inter',
+})
 
 export const metadata: Metadata = {
-  title: 'SpeechMeme - Free Speech Bubble Meme Generator',
-  description: 'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures. Free, fast, no registration required.',
-  keywords: 'speech bubble meme, meme generator, add text to pictures, Discord meme creator, speech meme generator',
+  metadataBase: new URL('https://speechmeme.org'),
+  title: {
+    default: 'SpeechMeme - Free Speech Bubble Meme Generator',
+    template: '%s | SpeechMeme',
+  },
+  description:
+    'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures. Free, fast, no registration required.',
+  keywords:
+    'speech bubble meme, meme generator, add text to pictures, Discord meme creator, speech meme generator',
   authors: [{ name: 'SpeechMeme' }],
+  alternates: {
+    canonical: '/',
+  },
   icons: {
     icon: [
       { url: '/brand/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
@@ -20,18 +34,40 @@ export const metadata: Metadata = {
     apple: '/brand/apple-touch-icon.png',
     shortcut: '/brand/favicon.ico',
   },
-  manifest: '/brand/site.webmanifest',
   openGraph: {
     title: 'SpeechMeme - Free Speech Bubble Meme Generator',
-    description: 'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures',
+    description:
+      'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures',
     type: 'website',
     locale: 'en_US',
     siteName: 'SpeechMeme',
+    url: 'https://speechmeme.org/',
+    images: [
+      {
+        url: 'https://speechmeme.org/brand/android-chrome-512x512.png',
+        width: 512,
+        height: 512,
+        alt: 'SpeechMeme Logo',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'SpeechMeme - Free Speech Bubble Meme Generator',
-    description: 'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures',
+    description:
+      'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures',
+    images: ['https://speechmeme.org/brand/android-chrome-512x512.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+      'max-snippet': -1,
+    },
   },
 }
 
@@ -42,6 +78,71 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <JsonLd
+          id="ld-website"
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'SpeechMeme',
+            url: 'https://speechmeme.org/',
+            description:
+              'Add speech bubbles and text dialogue to any image. Free, fast, no registration required.',
+            inLanguage: 'en',
+            publisher: {
+              '@type': 'Organization',
+              name: 'SpeechMeme',
+              url: 'https://speechmeme.org/',
+              logo: {
+                '@type': 'ImageObject',
+                url: 'https://speechmeme.org/brand/logo.png',
+              },
+            },
+          }}
+        />
+        <JsonLd
+          id="ld-webapp"
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'WebApplication',
+            name: 'SpeechMeme',
+            url: 'https://speechmeme.org/',
+            applicationCategory: 'MultimediaApplication',
+            applicationSubCategory: 'ImageEditing',
+            operatingSystem: 'Web',
+            browserRequirements: 'Modern browser. Clipboard copy best on desktop.',
+            description:
+              'Free speech bubble meme generator. Add bubbles and text to images. No signup.',
+            inLanguage: 'en',
+            softwareVersion: '0.1.0',
+            isAccessibleForFree: true,
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+            },
+            image: ['https://speechmeme.org/brand/android-chrome-512x512.png'],
+            publisher: {
+              '@type': 'Organization',
+              name: 'SpeechMeme',
+              url: 'https://speechmeme.org/',
+              logo: {
+                '@type': 'ImageObject',
+                url: 'https://speechmeme.org/brand/logo.png',
+              },
+            },
+            featureList: [
+              '15 speech bubble styles with tails',
+              'Editable text with basic fonts/colors',
+              'Copy image to clipboard (desktop)',
+              'Export PNG with transparent background',
+              'Local settings auto-save',
+            ],
+            termsOfService: 'https://speechmeme.org/terms/',
+            privacyPolicy: 'https://speechmeme.org/privacy/',
+          }}
+        />
+      </head>
       <body className={inter.className}>
         <div className="min-h-screen flex flex-col bg-dark-bg text-light-text">
           <Header />
