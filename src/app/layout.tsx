@@ -4,6 +4,9 @@ import './globals.css'
 import Header from '@/components/ui/Header'
 import Footer from '@/components/ui/Footer'
 import JsonLd from '@/components/seo/JsonLd'
+import Script from 'next/script'
+import { Suspense } from 'react'
+import GoogleAnalytics from '@/components/seo/GoogleAnalytics'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -76,9 +79,27 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const GA_ID = process.env.NEXT_PUBLIC_GA_ID
   return (
     <html lang="en">
       <head>
+        {GA_ID ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="gtag-init" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                // Disable automatic page_view and track via client listener
+                gtag('config', '${GA_ID}', { send_page_view: false });
+              `}
+            </Script>
+          </>
+        ) : null}
         <JsonLd
           id="ld-website"
           data={{
@@ -144,6 +165,12 @@ export default function RootLayout({
         />
       </head>
       <body className={inter.className}>
+        {/* GA page view tracker for App Router navigation */}
+        {GA_ID ? (
+          <Suspense fallback={null}>
+            <GoogleAnalytics />
+          </Suspense>
+        ) : null}
         <div className="min-h-screen flex flex-col bg-dark-bg text-light-text">
           <Header />
           <main className="flex-1">
