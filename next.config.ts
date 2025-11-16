@@ -7,8 +7,6 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  // Ensure the build outputs to 'out' directory for Cloudflare Pages
-  distDir: 'out',
   // Disable strict mode for better compatibility
   reactStrictMode: false,
 };

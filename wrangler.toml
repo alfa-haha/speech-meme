@@ -1,0 +1,7 @@
+name = "speech-meme"
+
+# Cloudflare Pages: output directory produced by the build
+pages_build_output_dir = "out"
+
+# Optional: set a compatibility date if you later add Pages Functions
+# compatibility_date = "2024-11-16"
