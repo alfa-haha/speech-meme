@@ -137,7 +137,6 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
         {/* Left: Preview / Canvas */}
         <div className="min-w-0 order-1 lg:order-none">
-          <div className="mb-2 text-sm font-semibold">Image</div>
           <div className="relative w-full h-[560px] rounded-xl border-2 border-dashed border-gray-600 bg-gray-900/50 overflow-hidden" style={{ padding: '1.5rem' }}>
             {/* Visual light gray background (keeps exports transparent) */}
             <div aria-hidden className="absolute inset-0 m-6 rounded-xl bg-gray-200 z-0 pointer-events-none" />
@@ -160,7 +159,6 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
               )}
             </div>
           </div>
-          <div className="mt-2 text-xs text-gray-text">Tip: Drag & drop or click inside to upload.</div>
         </div>
 
         {/* Right: Tools Panel */}

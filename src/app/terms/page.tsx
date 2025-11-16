@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'Terms of Service — SpeechMeme.org',
-  description: 'Review the usage terms for SpeechMeme.org.'
+  title: 'Terms of Service — SpeechMeme',
+  description: 'Review the usage terms for SpeechMeme.'
 }
 
 export default function TermsPage() {
@@ -9,8 +9,8 @@ export default function TermsPage() {
       <div className="max-w-3xl mx-auto space-y-6">
         <h1 className="text-4xl font-bold gradient-text">Terms of Service</h1>
         <p className="text-gray-text leading-relaxed">
-          By using SpeechMeme.org you agree to only upload images and text you have the rights to use.
-          You remain fully responsible for the content you create. SpeechMeme.org provides creative tools
+          By using SpeechMeme you agree to only upload images and text you have the rights to use.
+          You remain fully responsible for the content you create. SpeechMeme provides creative tools
           but does not host or distribute your work.
         </p>
         <p className="text-gray-text leading-relaxed">

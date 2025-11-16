@@ -1,15 +1,15 @@
 export const metadata = {
-  title: 'About — SpeechMeme.org',
-  description: 'Learn more about SpeechMeme.org and the mission behind the meme generator.'
+  title: 'About — SpeechMeme',
+  description: 'Learn more about SpeechMeme and the mission behind the meme generator.'
 }
 
 export default function AboutPage() {
   return (
     <div className="container-site py-16">
       <div className="max-w-3xl mx-auto space-y-6">
-        <h1 className="text-4xl font-bold gradient-text">About SpeechMeme.org</h1>
+        <h1 className="text-4xl font-bold gradient-text">About SpeechMeme</h1>
         <p className="text-gray-text leading-relaxed">
-          SpeechMeme.org is a lightweight meme editor focused on the classic speech bubble format.
+          SpeechMeme is a lightweight meme editor focused on the classic speech bubble format.
           The project takes inspiration from the original speechmeme.com community and aims to offer
           a faster, privacy-friendly alternative that runs entirely in the browser.
         </p>

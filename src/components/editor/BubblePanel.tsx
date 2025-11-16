@@ -190,8 +190,6 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
 
   return (
     <div className="space-y-6">
-      <h3 className="text-xl font-semibold mb-2">Bubble Advanced Settings</h3>
-
       {/* Style tabs */}
       <div className="flex flex-wrap gap-2 mb-2">
         {styleTabs.map(tab => (

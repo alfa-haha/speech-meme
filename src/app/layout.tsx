@@ -7,10 +7,10 @@ import Footer from '@/components/ui/Footer'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'SpeechMeme.org - Free Speech Bubble Meme Generator',
+  title: 'SpeechMeme - Free Speech Bubble Meme Generator',
   description: 'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures. Free, fast, no registration required.',
   keywords: 'speech bubble meme, meme generator, add text to pictures, Discord meme creator, speech meme generator',
-  authors: [{ name: 'SpeechMeme.org' }],
+  authors: [{ name: 'SpeechMeme' }],
   icons: {
     icon: [
       { url: '/brand/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
@@ -22,15 +22,15 @@ export const metadata: Metadata = {
   },
   manifest: '/brand/site.webmanifest',
   openGraph: {
-    title: 'SpeechMeme.org - Free Speech Bubble Meme Generator',
+    title: 'SpeechMeme - Free Speech Bubble Meme Generator',
     description: 'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures',
     type: 'website',
     locale: 'en_US',
-    siteName: 'SpeechMeme.org',
+    siteName: 'SpeechMeme',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'SpeechMeme.org - Free Speech Bubble Meme Generator',
+    title: 'SpeechMeme - Free Speech Bubble Meme Generator',
     description: 'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures',
   },
 }

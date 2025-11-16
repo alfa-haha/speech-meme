@@ -33,7 +33,7 @@ export default function Footer() {
         {/* 版权信息和免责声明 - 移动到底部居中对齐 */}
         <div className="mt-6 pt-6 border-t border-gray-800 text-center space-y-2">
           <p className="text-gray-text text-sm">
-            © {currentYear} SpeechMeme.org — Made with ❤️ by creators
+            © {currentYear} SpeechMeme — Made with ❤️ by creators
           </p>
           <p className="text-gray-text text-xs">
             Please ensure you have the rights to use uploaded images. We are not responsible for user-generated content.

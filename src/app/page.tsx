@@ -14,11 +14,10 @@ export default function Home() {
               <MessageCircle className="w-10 h-10 text-primary icon-glow" />
             </div>
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold gradient-text mb-6 leading-tight">
-              Your Go-To<br />Speech Meme Generator
+              Create Speech Bubble Memes in Seconds—No Design Skills Needed
             </h1>
             <p className="text-xl text-gray-text mb-8 max-w-3xl mx-auto leading-relaxed">
-              Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures.
-              Free to use, no registration required, all processing done locally.
+              The fastest speech bubble generator to turn any image into shareable memes. Choose from 15 bubble styles, add your text, and copy directly to Discord, Reddit, or anywhere you chat.
             </p>
           </div>
 
@@ -44,10 +43,46 @@ export default function Home() {
       <section className="section-standard">
         <div className="container-site">
           <div className="text-center mb-6">
-            <h2 className="text-3xl font-bold gradient-text mb-2">Create Your Meme</h2>
-            <p className="text-gray-text">Upload an image and start adding speech bubbles</p>
+            <h2 className="text-3xl font-bold gradient-text mb-2">Your Meme Studio, Ready to Go</h2>
+            <p className="text-gray-text">Upload → Style → Share. One-click copy makes posting instant.</p>
           </div>
           <MemeEditor />
+        </div>
+      </section>
+
+      {/* How It Works Section */}
+      <section className="section-standard">
+        <div className="container-site">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold gradient-text mb-3">How It Works</h2>
+            <p className="text-lg text-gray-text">Three Steps to Meme Gold</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="card-primary h-full">
+              <div className="text-sm font-semibold text-primary mb-2">Step 1</div>
+              <h3 className="text-xl font-semibold mb-2">Upload Any Image</h3>
+              <p className="text-gray-text">
+                Drag, drop, or paste. Your cat photo, screenshot, or that perfect reaction face—anything works.
+              </p>
+            </div>
+
+            <div className="card-primary h-full">
+              <div className="text-sm font-semibold text-primary mb-2">Step 2</div>
+              <h3 className="text-xl font-semibold mb-2">Choose Your Bubble & Text</h3>
+              <p className="text-gray-text">
+                Browse 15 speech bubble styles and 5 text templates. Customize what your meme says in seconds.
+              </p>
+            </div>
+
+            <div className="card-primary h-full">
+              <div className="text-sm font-semibold text-primary mb-2">Step 3</div>
+              <h3 className="text-xl font-semibold mb-2">Copy & Share Instantly</h3>
+              <p className="text-gray-text">
+                Hit copy and paste directly into Discord, Reddit, or Facebook. Desktop users get the smoothest workflow—no downloads needed.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -56,14 +91,15 @@ export default function Home() {
         <div className="container-site">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold gradient-text mb-4">
-              Why Choose SpeechMeme.org?
+              Why Choose SpeechMeme?
             </h2>
             <p className="text-lg text-gray-text max-w-2xl mx-auto">
-              Designed for Discord users and meme creators, providing the easiest speech bubble editing experience
+              Why Meme Creators Choose SpeechMeme
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* Feature 1 */}
             <div className="feature-card group">
               <div className="flex flex-col items-center text-center">
                 <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
@@ -71,7 +107,7 @@ export default function Home() {
                 </div>
                 <h3 className="text-xl font-semibold text-primary mb-3">Lightning Fast</h3>
                 <p className="text-gray-text leading-relaxed">
-                  No learning curve, create your first meme in under 30 seconds with our intuitive interface
+                  Speech bubble maker built for speed. Most memes are done before you finish your coffee. No loading screens, no lag—just create.
                 </p>
                 <div className="mt-4 flex items-center text-sm text-primary">
                   <Clock className="w-4 h-4 mr-1" />
@@ -80,34 +116,87 @@ export default function Home() {
               </div>
             </div>
 
+            {/* Feature 2 */}
             <div className="feature-card group">
               <div className="flex flex-col items-center text-center">
                 <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
                   <Shield className="w-8 h-8 text-green-400" />
                 </div>
-                <h3 className="text-xl font-semibold text-primary mb-3">Privacy First</h3>
+                <h3 className="text-xl font-semibold text-primary mb-3">Always Free, Always Clean</h3>
                 <p className="text-gray-text leading-relaxed">
-                  All image processing is done locally in your browser, never uploaded to any servers
+                  Zero cost. Zero watermarks. Zero limits. This is a true free speech meme tool that respects your creativity.
                 </p>
                 <div className="mt-4 flex items-center text-sm text-green-400">
                   <Shield className="w-4 h-4 mr-1" />
-                  100% Private
+                  No Watermarks
                 </div>
               </div>
             </div>
 
+            {/* Feature 3 */}
+            <div className="feature-card group">
+              <div className="flex flex-col items-center text-center">
+                <div className="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <MessageCircle className="w-8 h-8 text-blue-400" />
+                </div>
+                <h3 className="text-xl font-semibold text-primary mb-3">Desktop Copy Magic</h3>
+                <p className="text-gray-text leading-relaxed">
+                  One click copies your meme to clipboard. Paste it anywhere—Discord threads, Reddit comments, Facebook groups. No saving, no uploading.
+                </p>
+                <div className="mt-4 flex items-center text-sm text-blue-400">
+                  <MessageCircle className="w-4 h-4 mr-1" />
+                  One-click Copy
+                </div>
+              </div>
+            </div>
+
+            {/* Feature 4 */}
             <div className="feature-card group">
               <div className="flex flex-col items-center text-center">
                 <div className="w-16 h-16 rounded-full bg-purple-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
                   <Palette className="w-8 h-8 text-purple-400" />
                 </div>
-                <h3 className="text-xl font-semibold text-primary mb-3">Professional Quality</h3>
+                <h3 className="text-xl font-semibold text-primary mb-3">15 Bubble Styles That Fit Every Mood</h3>
                 <p className="text-gray-text leading-relaxed">
-                  High-quality PNG export with transparent background, perfect for any platform
+                  Shout, whisper, think, or scream. Our speech bubble collection covers reactions from subtle to chaotic.
                 </p>
                 <div className="mt-4 flex items-center text-sm text-purple-400">
                   <Palette className="w-4 h-4 mr-1" />
-                  HD Export
+                  15 Styles
+                </div>
+              </div>
+            </div>
+
+            {/* Feature 5 */}
+            <div className="feature-card group">
+              <div className="flex flex-col items-center text-center">
+                <div className="w-16 h-16 rounded-full bg-amber-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <Users className="w-8 h-8 text-amber-400" />
+                </div>
+                <h3 className="text-xl font-semibold text-primary mb-3">Text Templates for Instant Wit</h3>
+                <p className="text-gray-text leading-relaxed">
+                  Start with 5 proven writing memes templates. Tweak the words, keep the format, nail the joke.
+                </p>
+                <div className="mt-4 flex items-center text-sm text-amber-400">
+                  <Users className="w-4 h-4 mr-1" />
+                  5 Templates
+                </div>
+              </div>
+            </div>
+
+            {/* Feature 6 */}
+            <div className="feature-card group">
+              <div className="flex flex-col items-center text-center">
+                <div className="w-16 h-16 rounded-full bg-cyan-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <Clock className="w-8 h-8 text-cyan-400" />
+                </div>
+                <h3 className="text-xl font-semibold text-primary mb-3">No Learning Curve</h3>
+                <p className="text-gray-text leading-relaxed">
+                  {`If you can type, you can meme. No Photoshop, no tutorials, no "getting started" guides. Just open and create.`}
+                </p>
+                <div className="mt-4 flex items-center text-sm text-cyan-400">
+                  <Clock className="w-4 h-4 mr-1" />
+                  Zero Learning Curve
                 </div>
               </div>
             </div>
@@ -117,20 +206,21 @@ export default function Home() {
 
       {/* FAQ Section */}
       <section className="section-standard">
-        <div className="container-site max-w-4xl">
+        <div className="container-site">
+          <div className="mx-auto max-w-3xl">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold gradient-text mb-4">
               Frequently Asked Questions
             </h2>
             <p className="text-gray-text">
-              Everything you need to know about SpeechMeme.org
+              Everything you need to know about SpeechMeme
             </p>
           </div>
 
           <div className="space-y-4">
             {[
               {
-                question: "Is SpeechMeme.org really free?",
+                question: "Is SpeechMeme really free?",
                 answer: "Yes, completely free! No hidden costs, pay nothing to use all features.",
                 icon: "💰"
               },
@@ -153,6 +243,21 @@ export default function Home() {
                 question: "Is my data safe?",
                 answer: "Absolutely! All processing happens locally in your browser. Nothing ever leaves your device.",
                 icon: "🔒"
+              },
+              {
+                question: "Can I save my memes for later?",
+                answer: "Download your creation anytime. On desktop, copying to clipboard is instant—no saving needed unless you want to keep it.",
+                icon: "💾"
+              },
+              {
+                question: "Will you add more bubble styles?",
+                answer: "We're always improving! New styles roll out based on what meme creators actually use and request.",
+                icon: "🎨"
+              },
+              {
+                question: "Does it work with animated images or GIFs?",
+                answer: "Currently, SpeechMeme focuses on static images for the cleanest, fastest results. Upload a still frame and add your bubbles—perfect for reaction memes.",
+                icon: "🎞️"
               }
             ].map((faq, index) => (
               <div key={index} className="card-primary group cursor-pointer p-6">
@@ -170,6 +275,7 @@ export default function Home() {
               </div>
             ))}
           </div>
+          </div>
         </div>
       </section>
 
@@ -184,7 +290,7 @@ export default function Home() {
               Ready to Create Amazing Memes?
             </h2>
             <p className="text-lg text-gray-text mb-8">
-              Join thousands of users creating memes every day with SpeechMeme.org
+              Join thousands of users creating memes every day with SpeechMeme
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button className="btn-primary text-lg px-8 py-4">

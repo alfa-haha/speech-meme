@@ -151,8 +151,6 @@ export default function TextPanel({ canvas, disabled = false, onCreateAnother }:
 
   return (
     <div className="space-y-6">
-      <h3 className="text-xl font-semibold mb-2">Text Presets</h3>
-
       {/* WYSIWYG preset previews */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {presetList.map((p) => {

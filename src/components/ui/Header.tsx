@@ -9,8 +9,9 @@ export default function Header() {
 
   const navigation = [
     { name: 'Gallery', href: '/gallery' },
+    { name: 'Popular', href: '/popular' },
+    { name: 'Blog', href: '/blog' },
     { name: 'About', href: '/about' },
-    { name: 'GitHub', href: 'https://github.com/your-repo/speech-meme', external: true },
   ]
 
   return (
@@ -26,7 +27,7 @@ export default function Header() {
               height={28}
               priority
             />
-            <span className="text-xl font-semibold text-light-text">SpeechMeme.org</span>
+            <span className="text-xl font-semibold text-light-text">SpeechMeme</span>
           </Link>
 
           {/* Desktop Navigation */}
