@@ -14,7 +14,7 @@ function getTextboxFromTarget(target: fabric.Object | null | undefined): fabric.
 
 export function setupCanvasDblclickToEdit(canvas: fabric.Canvas): () => void {
   const onDblClick = (opt: fabric.TPointerEventInfo) => {
-    let target = opt.target as fabric.Object | undefined
+    const target = opt.target as fabric.Object | undefined
     let tb = getTextboxFromTarget(target)
     if (!tb) {
       // If double-clicked on bubble-text group, ungroup to reach textbox

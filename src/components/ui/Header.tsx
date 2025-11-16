@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { useState } from 'react'
 
 export default function Header() {
@@ -18,10 +19,14 @@ export default function Header() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-2">
-            <span className="text-2xl">💬</span>
-            <span className="text-xl font-semibold text-light-text">
-              SpeechMeme.org
-            </span>
+            <Image
+              src="/brand/logo.png"
+              alt="SpeechMeme Logo"
+              width={28}
+              height={28}
+              priority
+            />
+            <span className="text-xl font-semibold text-light-text">SpeechMeme.org</span>
           </Link>
 
           {/* Desktop Navigation */}

@@ -11,6 +11,16 @@ export const metadata: Metadata = {
   description: 'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures. Free, fast, no registration required.',
   keywords: 'speech bubble meme, meme generator, add text to pictures, Discord meme creator, speech meme generator',
   authors: [{ name: 'SpeechMeme.org' }],
+  icons: {
+    icon: [
+      { url: '/brand/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/brand/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/brand/favicon.ico' },
+    ],
+    apple: '/brand/apple-touch-icon.png',
+    shortcut: '/brand/favicon.ico',
+  },
+  manifest: '/brand/site.webmanifest',
   openGraph: {
     title: 'SpeechMeme.org - Free Speech Bubble Meme Generator',
     description: 'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures',

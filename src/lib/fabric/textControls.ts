@@ -57,29 +57,7 @@ function resizeRender(ctx: CanvasRenderingContext2D, left: number, top: number, 
   })
 }
 
-function dragRender(ctx: CanvasRenderingContext2D, left: number, top: number, _styleOverride: unknown, fabricObject: fabric.Object) {
-  const size = (fabricObject.cornerSize || 24)
-  drawIcon(ctx, left, top, size, (c, x, y, s) => {
-    const r = s / 2
-    // ring
-    c.beginPath()
-    c.arc(x, y, r, 0, Math.PI * 2)
-    c.fillStyle = '#2563EB' // blue-600
-    c.fill()
-    c.lineWidth = 2
-    c.strokeStyle = '#FFFFFF'
-    c.stroke()
-    // cross arrows indicating drag
-    c.beginPath()
-    c.moveTo(x, y - r * 0.55)
-    c.lineTo(x, y + r * 0.55)
-    c.moveTo(x - r * 0.55, y)
-    c.lineTo(x + r * 0.55, y)
-    c.lineWidth = 2
-    c.strokeStyle = '#FFFFFF'
-    c.stroke()
-  })
-}
+// Removed unused dragRender to satisfy lint rules
 
 function deleteHandler(_eventData: fabric.TPointerEvent, transform: fabric.Transform, x: number, y: number) {
   void x; void y

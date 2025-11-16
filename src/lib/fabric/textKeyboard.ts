@@ -4,6 +4,7 @@ import { attachTextboxControls, attachTextboxClickToEdit } from '@/lib/fabric/te
 import { isBubbleTextGroup, ungroupObjects } from '@/lib/fabric/bind'
 
 type AnyFabric = fabric.Object | fabric.Textbox | fabric.Group
+type FabricTextboxOptions = ConstructorParameters<typeof fabric.Textbox>[1]
 
 function isTextbox(obj: AnyFabric | null | undefined): obj is fabric.Textbox {
   return !!obj && obj.type === 'textbox' && obj instanceof fabric.Textbox
@@ -39,7 +40,7 @@ export function setupTextKeyboardShortcuts(canvas: fabric.Canvas): () => void {
   if (typeof window === 'undefined') return () => {}
 
   // In-memory clipboard for textboxes
-  let lastCopied: any | null = null
+  let lastCopied: unknown | null = null
   let lastCopiedAbsLT: { left: number; top: number } | null = null
 
   const getActiveObject = (): AnyFabric | null => canvas.getActiveObject() as AnyFabric | null
@@ -83,7 +84,7 @@ export function setupTextKeyboardShortcuts(canvas: fabric.Canvas): () => void {
     try {
       lastCopied = tb.toObject()
       // Record approximate absolute top-left using bounding rect
-      const br = tb.getBoundingRect(true, true)
+      const br = tb.getBoundingRect()
       lastCopiedAbsLT = { left: br.left, top: br.top }
       e.preventDefault()
       return true
@@ -96,7 +97,7 @@ export function setupTextKeyboardShortcuts(canvas: fabric.Canvas): () => void {
     if (!lastCopied) return false
     try {
       // Enliven from stored JSON
-      const objects = await (fabric.util.enlivenObjects as unknown as (objs: any[]) => Promise<any[]>)([lastCopied])
+      const objects = await (fabric.util.enlivenObjects as unknown as (objs: unknown[]) => Promise<fabric.Object[]>)([lastCopied])
       const obj = objects[0]
       if (!obj) return false
 
@@ -106,15 +107,17 @@ export function setupTextKeyboardShortcuts(canvas: fabric.Canvas): () => void {
         tb = obj as fabric.Textbox
       } else {
         // Fallback: create a new textbox from JSON props
-        const o = lastCopied
-        tb = new fabric.Textbox(o.text || 'TEXT', {
+        const o = lastCopied as Record<string, unknown>
+        const textProp = typeof o['text'] === 'string' ? (o['text'] as string) : 'TEXT'
+        const opts = {
           ...o,
           originX: 'left',
           originY: 'top',
           editable: true,
           evented: true,
           selectable: true,
-        })
+        } as unknown as FabricTextboxOptions
+        tb = new fabric.Textbox(textProp, opts)
       }
 
       // Offset relative to original absolute pos if available
@@ -150,7 +153,8 @@ export function setupTextKeyboardShortcuts(canvas: fabric.Canvas): () => void {
 
     // Paste (Cmd/Ctrl + V)
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v') {
-      if (handlePaste(e)) return
+      void handlePaste(e)
+      return
     }
   }
 
