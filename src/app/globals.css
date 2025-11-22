@@ -15,6 +15,12 @@
   --bg-level-3: #2d2d44;  /* Options, inputs */
   --bg-level-4: #363654;  /* Hover states */
 
+  /* Backward-compatible aliases */
+  --bg-primary: var(--bg-level-1);
+  --bg-secondary: var(--bg-level-2);
+  --bg-tertiary: var(--bg-level-3);
+  --bg-quaternary: var(--bg-level-4);
+
   /* Text colors - Clear hierarchy */
   --text-primary: #f5f5f5;   /* Main text */
   --text-secondary: #b8b8c2; /* Secondary text */
@@ -77,9 +83,9 @@
   --gray-text: #B8B8C2;
 }
 
-* {
+/* Do not globally reset padding — it overrides Tailwind utilities like py-*/
+*, *::before, *::after {
   box-sizing: border-box;
-  padding: 0;
 }
 
 html,
@@ -139,8 +145,15 @@ body {
 /* Section spacing utility classes */
 .section-hero {
   padding-top: 6rem;  /* 96px - avoid header */
-  padding-bottom: 5rem; /* 80px */
+  padding-bottom: 2.5rem; /* reduced to bring editor above the fold */
   text-align: center;
+}
+
+@media (max-width: 767px) {
+  .section-hero {
+    padding-top: 4rem; /* compress top space on mobile */
+    padding-bottom: 2rem; /* tighter gap to editor on mobile */
+  }
 }
 
 .section-standard {
@@ -162,6 +175,17 @@ body {
 .section-compact {
   padding-top: 4rem;  /* 64px */
   padding-bottom: 4rem; /* 64px */
+}
+
+/* Tighter top spacing for the first editor section below hero */
+.section-tight-top {
+  padding-top: 2rem !important; /* override section-standard top spacing */
+}
+
+@media (max-width: 767px) {
+  .section-tight-top {
+    padding-top: 1.5rem !important;
+  }
 }
 
 /* Font utility classes */
@@ -214,6 +238,37 @@ nav.glass-effect {
 .card-primary:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
+}
+
+/* Unified choice card for previews */
+.card-choice {
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+}
+
+/* Selection shine effect */
+.selected-shine {
+  position: relative;
+}
+.selected-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: shine-border 0.6s ease-out forwards;
+}
+
+@keyframes shine-border {
+  0% { box-shadow: 0 0 0 6px rgba(108, 99, 255, 0.25); }
+  100% { box-shadow: 0 0 0 0 rgba(108, 99, 255, 0); }
+}
+
+/* Check icon pop-in */
+.animate-pop-in { animation: pop-in 0.18s ease-out both; }
+@keyframes pop-in {
+  0% { transform: scale(0.6) rotate(-10deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
 
 .card-interactive {
@@ -276,10 +331,36 @@ nav.glass-effect {
   border-color: var(--border-primary);
 }
 
+/* Outline variant for secondary button when used as Copy */
+.btn-outline {
+  background: transparent !important;
+  border: 1px solid var(--border-secondary) !important;
+}
+
+/* Compact buttons for small screens to keep symmetry */
+@media (max-width: 639px) {
+  .btn-mobile-compact {
+    font-size: 12px !important; /* unify text size */
+    font-weight: 500 !important; /* avoid heavier primary weight */
+    min-height: 44px !important;
+    padding: var(--spacing-sm) var(--spacing-lg) !important;
+  }
+  .btn-mobile-compact svg { /* slightly smaller icons */
+    width: 14px !important;
+    height: 14px !important;
+  }
+}
+
 
 .upload-zone {
-  border: 2px dashed rgba(108, 99, 255, 0.35);
-  background: rgba(108, 99, 255, 0.06);
+  border: 2px dashed rgba(108, 99, 255, 0.5);
+  /* subtle grid background */
+  background-image:
+    linear-gradient(rgba(108, 99, 255, 0.06) 0 0),
+    linear-gradient(90deg, rgba(108, 99, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(108, 99, 255, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 16px 16px, 16px 16px;
+  background-position: 0 0, -1px -1px, -1px -1px;
   border-radius: var(--radius-xl);
   transition: all var(--transition-normal);
   position: relative;
@@ -301,7 +382,10 @@ nav.glass-effect {
 .upload-zone:hover {
   border-style: solid;
   border-color: var(--primary-color);
-  background: rgba(108, 99, 255, 0.08);
+  background-image:
+    linear-gradient(rgba(108, 99, 255, 0.08) 0 0),
+    linear-gradient(90deg, rgba(108, 99, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(108, 99, 255, 0.12) 1px, transparent 1px);
   box-shadow: inset 0 0 0 1px rgba(108, 99, 255, 0.18);
   transform: scale(1.005);
 }
@@ -492,6 +576,43 @@ nav.glass-effect {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+/* Stronger-contrast gradient for single-word emphasis */
+.gradient-key {
+  background: linear-gradient(135deg, #a78bfa, var(--primary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Hero subtle background: dots + radial glow using pseudo elements */
+.hero-bg {
+  position: relative;
+}
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 16px 16px;
+  opacity: 0.4;
+}
+.hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(600px circle at 50% -10%, rgba(108, 99, 255, 0.25), transparent 60%);
+  mix-blend-mode: screen;
+}
+
+/* Optional utility: apply only dotted grid background */
+.bg-grid-dots {
+  position: relative;
+  background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 .feature-card {

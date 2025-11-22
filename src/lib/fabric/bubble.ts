@@ -1,5 +1,5 @@
 import * as fabric from 'fabric'
-import { autoGroupNearbyObjects } from './bind'
+import { autoGroupNearbyObjects, isBubbleTextGroup, ungroupObjects } from './bind'
 
 // Maximum fraction of background image height that a bubble
 // is allowed to occupy. If the width-based scale results in
@@ -168,6 +168,27 @@ export async function addBubble(
     canvas.add(img)
     // Do not set active (locked)
     canvas.discardActiveObject()
+
+    // Ensure bubbles always render beneath any caption/text objects
+    try {
+      const objs = canvas.getObjects()
+      const textIndexes: number[] = []
+      for (let i = 0; i < objs.length; i++) {
+        const o = objs[i]
+        if (o.type === 'textbox' && o instanceof fabric.Textbox) {
+          textIndexes.push(i)
+        }
+      }
+      if (textIndexes.length > 0) {
+        const minIdx = Math.min(...textIndexes)
+        // Move bubble just below the first textbox (clamp to 0)
+        const targetIndex = Math.max(0, minIdx - 1)
+        // Fabric v6: move through canvas API
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ;(canvas as any).moveObjectTo?.(img, targetIndex)
+      }
+    } catch { /* ignore */ }
+
     canvas.renderAll()
     autoGroupNearbyObjects(canvas)
 
@@ -215,14 +236,67 @@ export function updateBubbleTransparency(bubble: BubbleImage, transparent: boole
  * Get all bubble objects from canvas
  */
 export function getBubblesFromCanvas(canvas: fabric.Canvas): BubbleImage[] {
-  return canvas.getObjects().filter(obj => {
-    // Check if the object is a bubble (image from /bubbles/)
-    if (obj.type !== 'image' || !(obj instanceof fabric.Image)) return false
-    const el = obj.getElement()
-    const src = (el as HTMLImageElement)?.src || ''
-    const bubbleObj = obj as BubbleImage
-    return bubbleObj.smKind === 'bubble' || (typeof src === 'string' && src.includes('/bubbles/'))
-  }) as BubbleImage[]
+  const result: BubbleImage[] = []
+
+  function collectFrom(obj: fabric.Object): void {
+    if (obj.type === 'image' && obj instanceof fabric.Image) {
+      const el = obj.getElement()
+      const src = (el as HTMLImageElement)?.src || ''
+      const bubbleObj = obj as BubbleImage
+      if (bubbleObj.smKind === 'bubble' || (typeof src === 'string' && src.includes('/bubbles/'))) {
+        result.push(obj as BubbleImage)
+      }
+      return
+    }
+    if (obj.type === 'group' && obj instanceof fabric.Group) {
+      obj.getObjects().forEach(child => collectFrom(child))
+      return
+    }
+  }
+
+  canvas.getObjects().forEach(obj => collectFrom(obj))
+  return result
+}
+
+/**
+ * Remove all bubbles. If a bubble is inside a bubble-text group, optionally remove the
+ * text as well or preserve it by ungrouping first and removing only the bubble image.
+ */
+export function removeAllBubbles(
+  canvas: fabric.Canvas,
+  options: { removeGroupedTexts?: boolean } = {}
+): void {
+  const { removeGroupedTexts = false } = options
+
+  // First handle groups that contain bubbles
+  canvas.getObjects().forEach(obj => {
+    if (obj.type === 'group' && obj instanceof fabric.Group) {
+      if (isBubbleTextGroup(obj)) {
+        if (removeGroupedTexts) {
+          canvas.remove(obj)
+        } else {
+          // Ungroup and remove only the bubble image
+          const { bubble, text } = ungroupObjects(canvas, obj)
+          if (bubble) canvas.remove(bubble)
+          if (text) canvas.add(text)
+        }
+      }
+    }
+  })
+
+  // Then remove any top-level bubble images
+  canvas.getObjects().forEach(obj => {
+    if (obj.type === 'image' && obj instanceof fabric.Image) {
+      const el = obj.getElement()
+      const src = (el as HTMLImageElement)?.src || ''
+      const bubbleObj = obj as BubbleImage
+      if (bubbleObj.smKind === 'bubble' || (typeof src === 'string' && src.includes('/bubbles/'))) {
+        canvas.remove(obj)
+      }
+    }
+  })
+
+  canvas.requestRenderAll()
 }
 
 /**

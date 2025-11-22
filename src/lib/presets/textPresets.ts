@@ -278,6 +278,11 @@ export function createTextboxFromPreset(
 
   // Add to canvas and select
   canvas.add(textbox)
+  // Bring textbox to the very front to ensure it stays above bubbles
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (canvas as any).bringObjectToFront?.(textbox)
+  } catch { /* ignore */ }
   canvas.setActiveObject(textbox)
   canvas.renderAll()
 

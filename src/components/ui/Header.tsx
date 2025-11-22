@@ -8,15 +8,25 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   const navigation = [
+    { name: 'Features', href: '/#features' },
     { name: 'About', href: '/about' },
   ]
 
   return (
-    <nav className="sticky top-0 w-full z-50 glass-effect border-b border-gray-800">
+    <nav
+      className="sticky top-0 w-full z-50 glass-effect border-b border-gray-800"
+      aria-label="Primary"
+      role="navigation"
+    >
       <div className="container-site">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
+          <Link
+            href="/"
+            title="Go to homepage"
+            aria-label="Go to homepage"
+            className="flex items-center space-x-2 hover:opacity-80 focus-ring rounded-md"
+          >
             <Image
               src="/brand/logo.png"
               alt="SpeechMeme Logo"
@@ -33,19 +43,31 @@ export default function Header() {
               <Link
                 key={item.name}
                 href={item.href}
-                className="text-gray-text hover:text-light-text transition-colors duration-200 text-sm font-medium"
+                className="text-gray-text hover:text-light-text transition-colors duration-200 text-sm font-medium py-2 focus-ring rounded-md"
               >
                 {item.name}
               </Link>
             ))}
           </div>
 
+          {/* Desktop CTAs */}
+          <div className="hidden md:flex items-center space-x-3">
+            <Link
+              href="/#editor"
+              className="btn-primary px-4 py-2 focus-ring"
+            >
+              Get Started →
+            </Link>
+          </div>
+
           {/* Mobile menu button */}
           <div className="md:hidden">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-gray-text hover:text-light-text p-2"
+              className="text-gray-text hover:text-light-text p-2 focus-ring rounded-md"
               aria-label="Toggle mobile menu"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-primary-menu"
             >
               <svg
                 className="h-6 w-6"
@@ -68,18 +90,25 @@ export default function Header() {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden">
+          <div className="md:hidden" id="mobile-primary-menu">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-dark-bg rounded-lg mt-2">
               {navigation.map((item) => (
                 <Link
                   key={item.name}
                   href={item.href}
-                  className="text-gray-text hover:text-light-text block px-3 py-2 text-base font-medium transition-colors duration-200"
+                  className="text-gray-text hover:text-light-text block px-3 py-3 text-base font-medium transition-colors duration-200 rounded-md focus-ring"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   {item.name}
                 </Link>
               ))}
+              <Link
+                href="/#editor"
+                className="btn-primary w-full btn-mobile-compact mt-2"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Get Started →
+              </Link>
             </div>
           </div>
         )}

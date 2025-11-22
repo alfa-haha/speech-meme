@@ -1,72 +1,60 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo } from 'react'
 import * as fabric from 'fabric'
 import { MessageCircle, Type } from 'lucide-react'
 import BubblePanel from './BubblePanel'
 import TextPanel from './TextPanel'
-import { removeAllBubblesKeepText, removeAllTextKeepBubbles } from '@/lib/fabric/cleanup'
+import Tabs from '@/components/ui/Tabs'
 
 interface ToolbarProps {
   canvas: fabric.Canvas | null
   imageLoaded: boolean
   onCreateAnother?: () => void
+  activeTab: 'bubble' | 'text'
+  onActiveTabChange: (tab: 'bubble' | 'text') => void
 }
 
-type TabType = 'bubble' | 'text'
+export default function Toolbar({ canvas, imageLoaded, onCreateAnother, activeTab, onActiveTabChange }: ToolbarProps) {
 
-export default function Toolbar({ canvas, imageLoaded, onCreateAnother }: ToolbarProps) {
-  const [activeTab, setActiveTab] = useState<TabType>('bubble')
-
-  const switchTab = (next: TabType) => {
-    if (next === activeTab) return
-    // On switching modes, clean up the opposite objects
-    if (canvas) {
-      try {
-        if (next === 'text') {
-          removeAllBubblesKeepText(canvas)
-        } else if (next === 'bubble') {
-          removeAllTextKeepBubbles(canvas)
-        }
-      } catch { /* ignore */ }
+  const tabs: Array<{ id: string; label: React.ReactNode; content: React.ReactNode }> = useMemo(() => [
+    {
+      id: 'bubble',
+      label: (
+        <span className="inline-flex items-center gap-2">
+          <MessageCircle className="w-5 h-5" /> Bubble
+        </span>
+      ),
+      content: (
+        <div className="pt-2">
+          <BubblePanel
+            canvas={canvas}
+            disabled={!imageLoaded}
+            imageLoaded={imageLoaded}
+            onCreateAnother={onCreateAnother}
+          />
+        </div>
+      )
+    },
+    {
+      id: 'text',
+      label: (
+        <span className="inline-flex items-center gap-2">
+          <Type className="w-5 h-5" /> Caption
+        </span>
+      ),
+      content: (
+        <div className="pt-2">
+          <TextPanel canvas={canvas} disabled={!imageLoaded} onCreateAnother={onCreateAnother} active={activeTab === 'text'} />
+        </div>
+      )
     }
-    setActiveTab(next)
-  }
-
-  const tabs = [
-    { id: 'bubble' as TabType, label: 'Bubble Styles', icon: MessageCircle },
-    { id: 'text' as TabType, label: 'Text Settings', icon: Type },
-  ]
+  ], [canvas, imageLoaded, onCreateAnother, activeTab])
 
   return (
     <div className="card-primary overflow-hidden h-full flex flex-col" style={{ padding: '1.5rem' }}>
-      {/* Tab Headers */}
-      <div className="border-b border-gray-700">
-        <div className="flex flex-col">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => switchTab(tab.id)}
-              className={`option-tab text-left border-b last:border-b-0 ${
-                activeTab === tab.id ? 'active' : ''
-              }`}
-            >
-              <tab.icon className="w-5 h-5 flex-shrink-0" />
-              <span className="font-medium">{tab.label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Tab Content */}
-      <div className="flex-1 overflow-y-auto">
-        {activeTab === 'bubble' && (
-          <BubblePanel canvas={canvas} disabled={!imageLoaded} imageLoaded={imageLoaded} onCreateAnother={onCreateAnother} />
-        )}
-        {activeTab === 'text' && (
-          <TextPanel canvas={canvas} disabled={!imageLoaded} onCreateAnother={onCreateAnother} />
-        )}
-      </div>
+      {/* Tabs */}
+      <Tabs tabs={tabs} activeId={activeTab} onChange={(id) => onActiveTabChange(id as 'bubble' | 'text')} />
     </div>
   )
 }

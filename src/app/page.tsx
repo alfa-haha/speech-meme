@@ -65,45 +65,43 @@ export default function Home() {
           }}
         />
       {/* Hero Section */}
-      <section className="section-hero">
+      <section className="section-hero hero-bg">
         <div className="container-site text-center">
           <div className="mb-8">
             <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary/20 mb-6 hero-icon">
               <MessageCircle className="w-10 h-10 text-primary icon-glow" />
             </div>
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold gradient-text mb-6 leading-tight">
-              Create Speech Bubble Memes in Seconds—No Design Skills Needed
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+              Create <span className="gradient-key">Speech Memes</span> in Seconds
             </h1>
-            <p className="text-xl text-gray-text mb-8 max-w-3xl mx-auto leading-relaxed">
-              The fastest speech bubble generator to turn any image into shareable memes. Choose from 15 bubble styles, add your text, and copy directly to Discord, Reddit, or anywhere you chat.
+            <p className="text-lg sm:text-xl text-gray-text mb-8 max-w-3xl mx-auto leading-relaxed">
+              Add speech bubbles or captions to any image—no design skills needed.
             </p>
           </div>
 
           {/* Quick Stats */}
-          <div className="flex justify-center gap-12 text-center">
+          <div className="grid grid-cols-3 gap-x-4 md:flex md:justify-center md:gap-12 text-center">
             <div>
-              <div className="text-2xl font-bold text-primary">30s</div>
-              <div className="text-sm text-gray-text">Create Time</div>
+              <div className="text-xl md:text-2xl font-bold text-primary">30s</div>
+              <div className="text-xs md:text-sm text-gray-text font-medium">Create Time</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-primary">100%</div>
-              <div className="text-sm text-gray-text">Private</div>
+              <div className="text-xl md:text-2xl font-bold text-primary">100%</div>
+              <div className="text-xs md:text-sm text-gray-text font-medium">Private</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-primary">PNG</div>
-              <div className="text-sm text-gray-text">High Quality</div>
+              <div className="text-xl md:text-2xl font-bold text-primary">PNG</div>
+              <div className="text-xs md:text-sm text-gray-text font-medium">High Quality</div>
             </div>
           </div>
         </div>
       </section>
 
+      
+
       {/* Editor Container */}
-      <section className="section-standard">
+      <section id="editor" className="section-standard section-tight-top">
         <div className="container-site">
-          <div className="text-center mb-6">
-            <h2 className="text-3xl font-bold gradient-text mb-2">Your Meme Studio, Ready to Go</h2>
-            <p className="text-gray-text">Upload → Style → Share. One-click copy makes posting instant.</p>
-          </div>
           <MemeEditor />
         </div>
       </section>
@@ -145,7 +143,7 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="section-prominent" style={{ background: 'linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%)' }}>
+      <section id="features" className="section-prominent" style={{ background: 'linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%)' }}>
         <div className="container-site">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold gradient-text mb-4">
@@ -263,7 +261,7 @@ export default function Home() {
       </section>
 
       {/* FAQ Section */}
-      <section className="section-standard">
+      <section id="faq" className="section-standard">
         <div className="container-site">
           <div className="mx-auto max-w-3xl">
           <div className="text-center mb-12">

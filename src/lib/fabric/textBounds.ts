@@ -34,10 +34,16 @@ export function getBackgroundBounds(canvas: fabric.Canvas): RectBounds | null {
 }
 
 /**
- * Center horizontally and place textbox around the bottom-25%-height line of image.
+ * Center horizontally and place textbox near the lower portion of the image.
+ * By default positions the textbox around the 82% height line (i.e., bottom 18%).
  * Keeps the textbox fully within image bounds.
  */
-export function placeTextboxBottomQuarter(canvas: fabric.Canvas, textbox: fabric.Textbox, margin = 12): void {
+export function placeTextboxBottomQuarter(
+  canvas: fabric.Canvas,
+  textbox: fabric.Textbox,
+  margin = 12,
+  verticalRatio = 0.82
+): void {
   const bounds = getBackgroundBounds(canvas)
   if (!bounds) return
 
@@ -48,9 +54,9 @@ export function placeTextboxBottomQuarter(canvas: fabric.Canvas, textbox: fabric
     textbox.set('width', maxAllowed)
   }
 
-  // Compute desired center point at 75% height (i.e., 25% above bottom edge)
+  // Compute desired center point at the given vertical ratio of image height
   const centerX = bounds.left + bounds.width / 2
-  const centerY = bounds.top + bounds.height * 0.75
+  const centerY = bounds.top + bounds.height * verticalRatio
 
   // Measure textbox scaled dimensions
   const w = textbox.getScaledWidth()

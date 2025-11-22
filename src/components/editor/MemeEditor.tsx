@@ -10,6 +10,8 @@ import { createImageFromFile, setBackgroundImage } from '@/lib/fabric/image'
 import { autoGroupNearbyObjects } from '@/lib/fabric/bind'
 import ImageDropzone from './ImageDropzone'
 import Toolbar from './Toolbar'
+import { Type } from 'lucide-react'
+import { useIsSmallScreen } from '@/lib/hooks/useMedia'
 
 interface MemeEditorProps {
   className?: string
@@ -20,7 +22,10 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
   const fabricCanvasRef = useRef<fabric.Canvas | null>(null)
   // const [canvasReady, setCanvasReady] = useState(false)
   const [imageLoaded, setImageLoaded] = useState(false)
-  const [isToolbarOpen, setIsToolbarOpen] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [activeTab, setActiveTab] = useState<'bubble' | 'text'>('bubble')
+  const isSmallScreen = useIsSmallScreen(true)
+  // Tools panel is always visible; no mobile auto-collapse
 
   // Initialize canvas on mount
   useEffect(() => {
@@ -87,6 +92,7 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
     }
 
     try {
+      setUploading(true)
       const canvas = fabricCanvasRef.current
       if (!canvas) return
 
@@ -106,6 +112,8 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
       console.log('Image upload completed successfully')
     } catch (error) {
       console.error('Error loading image:', error)
+    } finally {
+      setUploading(false)
     }
   }
 
@@ -121,23 +129,17 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
   
   return (
     <div className={`${className}`}>
-      {/* Mobile Toolbar Toggle */}
+      {/* Tools & Settings header (always visible) */}
       <div className="lg:hidden mb-4 flex justify-between items-center">
         <h2 className="text-lg font-semibold gradient-text">Tools & Settings</h2>
-        <button
-          onClick={() => setIsToolbarOpen(!isToolbarOpen)}
-          className="btn-primary px-4 py-2 text-sm"
-        >
-          {isToolbarOpen ? 'Hide Tools' : 'Show Tools'}
-        </button>
       </div>
 
       {/* Main Editor Grid - Two-Column Layout 4:6 (preview left, tools right) */}
       <div className="grid grid-cols-1 gap-4 lg:gap-8 items-start lg:grid-cols-[4fr_6fr]">
 
-        {/* Left: Preview / Canvas */}
-        <div className="min-w-0 order-1 lg:order-none">
-          <div className="relative w-full h-[560px] rounded-xl border-2 border-dashed border-gray-600 bg-gray-900/50 overflow-hidden" style={{ padding: '1.5rem' }}>
+        {/* Left: Preview / Canvas (always visible; shows upload overlay until image is loaded) */}
+        <div className={`min-w-0 sticky top-0 z-10 lg:static`}>
+          <div className="relative w-full h-[420px] lg:h-[560px] rounded-xl border-2 border-dashed border-gray-600 bg-gray-900/50 overflow-hidden" style={{ padding: '1.5rem' }}>
             {/* Visual light gray background (keeps exports transparent) */}
             <div aria-hidden className="absolute inset-0 m-6 rounded-xl bg-gray-200 z-0 pointer-events-none" />
 
@@ -151,22 +153,36 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
                 }`}
               />
 
-              {/* Upload overlay - Shown when no image is loaded */}
+              {/* Upload overlay - Shown when no image is loaded (mobile & desktop) */}
               {!imageLoaded && (
                 <div className="absolute inset-0 rounded-xl overflow-hidden flex items-center justify-center z-20 white-surface">
-                  <ImageDropzone onImageUpload={handleImageUpload} />
+                  <ImageDropzone onImageUpload={handleImageUpload} loading={uploading} />
                 </div>
               )}
             </div>
           </div>
+
+          {/* Hint under preview: only when Caption tab is active */}
+          {activeTab === 'text' && (
+            <div className="mt-3 text-xs sm:text-sm text-gray-200/90 flex items-center gap-3 px-3 py-2 rounded-md border border-white/10 bg-white/5">
+              <Type className="w-4 h-4 shrink-0 opacity-90" />
+              <span>
+                {isSmallScreen
+                  ? 'Caption text box: Drag to move; pinch to resize; double-tap to edit.'
+                  : 'Caption text box: Click and drag to move; drag corners to resize; double-click to edit.'}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Right: Tools Panel */}
-        <div className={`${isToolbarOpen ? 'block' : 'hidden'} lg:block`}>
+        <div className={`block`}>
           <Toolbar
             canvas={fabricCanvasRef.current}
             imageLoaded={imageLoaded}
             onCreateAnother={handleClearCanvas}
+            activeTab={activeTab}
+            onActiveTabChange={setActiveTab}
           />
         </div>
       </div>

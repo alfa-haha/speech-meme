@@ -2,14 +2,15 @@
 
 import { useState, useCallback } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { Upload } from 'lucide-react'
+import { MessageCircle } from 'lucide-react'
 
 interface ImageDropzoneProps {
   onImageUpload: (file: File) => void
   className?: string
+  loading?: boolean
 }
 
-export default function ImageDropzone({ onImageUpload, className = '' }: ImageDropzoneProps) {
+export default function ImageDropzone({ onImageUpload, className = '', loading = false }: ImageDropzoneProps) {
   const [dragActive, setDragActive] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -91,6 +92,7 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
           upload-zone text-center cursor-pointer flex flex-col items-center justify-center
           ${isDragActive || dragActive ? 'scale-[1.02]' : ''}
           ${error ? 'border-red-500 bg-red-500/10' : ''}
+          ${loading ? 'opacity-80' : ''}
         `}
       >
         <input {...getInputProps()} />
@@ -98,13 +100,13 @@ export default function ImageDropzone({ onImageUpload, className = '' }: ImageDr
         {/* Simple uploader UI (per design) */}
         <div className="flex flex-col items-center">
           <div className={`mb-4 w-16 h-16 rounded-full flex items-center justify-center ${
-            isDragActive || dragActive ? 'bg-green-200' : 'bg-green-100'
+            isDragActive || dragActive ? 'bg-primary/30' : 'bg-primary/20'
           }`}>
-            <Upload className={`w-7 h-7 ${isDragActive || dragActive ? 'text-green-700' : 'text-green-600'}`} />
+            <MessageCircle className={`w-7 h-7 ${isDragActive || dragActive ? 'text-[var(--primary-color)]' : 'text-[var(--primary-color)]'}`} />
           </div>
           <div className="text-center">
-            <div className="text-base font-semibold text-gray-900">Upload your image</div>
-            <div className="text-sm text-gray-600 mt-1">Click to browse or drag and drop</div>
+            <div className="text-base font-semibold text-gray-900">{loading ? 'Processing image…' : 'Upload your image'}</div>
+            <div className="text-sm text-gray-600 mt-1">{loading ? 'Please wait a moment' : 'Click to browse or drag and drop'}</div>
             <div className="text-xs text-gray-500 mt-2">.jpg, .jpeg, .png, .gif • Max 5 MB</div>
           </div>
         </div>

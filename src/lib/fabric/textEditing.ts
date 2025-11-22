@@ -56,3 +56,31 @@ export function setupCanvasDblclickToEdit(canvas: fabric.Canvas): () => void {
     canvas.off('mouse:dblclick', onDblClick)
   }
 }
+
+/**
+ * Programmatically enter editing mode on a textbox and ensure caret is visible.
+ */
+export function enterEditingWithCaret(textbox: fabric.Textbox, canvas?: fabric.Canvas): void {
+  try {
+    // Make caret and selection very visible
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (textbox as any).cursorColor = '#FF3B30'
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ;(textbox as any).cursorWidth = 2
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ;(textbox as any).cursorDuration = 600
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ;(textbox as any).selectionColor = 'rgba(108,99,255,0.25)'
+  } catch { /* ignore */ }
+
+  const cv = canvas || textbox.canvas
+  if (cv) cv.setActiveObject(textbox)
+  textbox.enterEditing()
+  const len = (textbox.text || '').length
+  textbox.selectionStart = len
+  textbox.selectionEnd = len
+  textbox.hiddenTextarea?.focus()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ;(textbox as any).initDelayedCursor?.(true)
+  textbox.canvas?.requestRenderAll()
+}

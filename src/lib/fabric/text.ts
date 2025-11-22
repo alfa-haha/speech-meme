@@ -104,6 +104,10 @@ export function addTextbox(
   
   // Add to canvas and set as active
   canvas.add(textbox)
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (canvas as any).bringObjectToFront?.(textbox)
+  } catch { /* ignore */ }
   canvas.setActiveObject(textbox)
   canvas.renderAll()
   autoGroupNearbyObjects(canvas)

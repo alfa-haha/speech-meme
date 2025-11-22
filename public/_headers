@@ -6,3 +6,14 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
 
+/_next/static/media/*
+  X-Robots-Tag: noindex
+
+/manifest.webmanifest
+  X-Robots-Tag: noindex
+
+/site.webmanifest
+  X-Robots-Tag: noindex
+
+/cdn-cgi/*
+  X-Robots-Tag: noindex, nofollow
