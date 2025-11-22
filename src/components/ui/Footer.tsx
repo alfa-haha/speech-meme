@@ -94,7 +94,7 @@ export default function Footer() {
                     <a
                       href={shareUrls.x}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="noopener noreferrer nofollow"
                       role="menuitem"
                       className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-white/5 transition-colors"
                       onClick={() => setOpen(false)}
@@ -104,7 +104,7 @@ export default function Footer() {
                     <a
                       href={shareUrls.reddit}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="noopener noreferrer nofollow"
                       role="menuitem"
                       className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-white/5 transition-colors"
                       onClick={() => setOpen(false)}
@@ -114,7 +114,7 @@ export default function Footer() {
                     <a
                       href={shareUrls.discord}
                       target="_blank"
-                      rel="noopener noreferrer"
+                      rel="noopener noreferrer nofollow"
                       role="menuitem"
                       className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-white/5 transition-colors"
                       onClick={async () => {

@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/ui/Header'
 import Footer from '@/components/ui/Footer'
+import BackToTop from '@/components/ui/BackToTop'
 import JsonLd from '@/components/seo/JsonLd'
 import Script from 'next/script'
 import { Suspense } from 'react'
@@ -83,6 +84,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        {/* Preconnect/DNS-prefetch for GA to improve first hit */}
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
+        <link rel="preconnect" href="https://www.google-analytics.com" />
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
         {GA_ID ? (
           <>
             <Script
@@ -177,6 +183,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <BackToTop />
         </div>
       </body>
     </html>
