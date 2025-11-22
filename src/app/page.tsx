@@ -1,4 +1,4 @@
-import MemeEditor from '@/components/editor/MemeEditor'
+import EditorLoader from '@/components/editor/EditorLoader'
 import { ToastProvider } from '@/components/ui/Toast'
 import { Zap, Shield, Palette, MessageCircle, Clock, Users } from 'lucide-react'
 import JsonLd from '@/components/seo/JsonLd'
@@ -99,10 +99,10 @@ export default function Home() {
 
       
 
-      {/* Editor Container */}
+      {/* Editor Container (lazy-loaded editor bundle) */}
       <section id="editor" className="section-standard section-tight-top">
         <div className="container-site">
-          <MemeEditor />
+          <EditorLoader />
         </div>
       </section>
 
