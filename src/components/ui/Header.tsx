@@ -14,7 +14,7 @@ export default function Header() {
 
   return (
     <nav
-      className="sticky top-0 w-full z-50 glass-effect border-b border-gray-800"
+      className="fixed top-0 left-0 right-0 w-full z-50 glass-effect border-b border-gray-800 shadow-md md:shadow-lg"
       aria-label="Primary"
       role="navigation"
     >
