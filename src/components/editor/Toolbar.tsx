@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import * as fabric from 'fabric'
 import { MessageCircle, Type } from 'lucide-react'
 import BubblePanel from './BubblePanel'
@@ -16,6 +16,7 @@ interface ToolbarProps {
 }
 
 export default function Toolbar({ canvas, imageLoaded, onCreateAnother, activeTab, onActiveTabChange }: ToolbarProps) {
+  const [hideBubbles, setHideBubbles] = useState(false)
 
   const tabs: Array<{ id: string; label: React.ReactNode; content: React.ReactNode }> = useMemo(() => [
     {
@@ -32,6 +33,8 @@ export default function Toolbar({ canvas, imageLoaded, onCreateAnother, activeTa
             disabled={!imageLoaded}
             imageLoaded={imageLoaded}
             onCreateAnother={onCreateAnother}
+            active={activeTab === 'bubble'}
+            hideBubbles={hideBubbles}
           />
         </div>
       )
@@ -45,11 +48,18 @@ export default function Toolbar({ canvas, imageLoaded, onCreateAnother, activeTa
       ),
       content: (
         <div className="pt-2">
-          <TextPanel canvas={canvas} disabled={!imageLoaded} onCreateAnother={onCreateAnother} active={activeTab === 'text'} />
+          <TextPanel
+            canvas={canvas}
+            disabled={!imageLoaded}
+            onCreateAnother={onCreateAnother}
+            active={activeTab === 'text'}
+            hideBubbles={hideBubbles}
+            onHideBubblesChange={setHideBubbles}
+          />
         </div>
       )
     }
-  ], [canvas, imageLoaded, onCreateAnother, activeTab])
+  ], [canvas, imageLoaded, onCreateAnother, activeTab, hideBubbles])
 
   return (
     <div className="card-primary overflow-hidden h-full flex flex-col" style={{ padding: '1.5rem' }}>

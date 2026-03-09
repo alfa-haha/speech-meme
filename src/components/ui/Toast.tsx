@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
+import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react'
 import { CheckCircle, XCircle, X } from 'lucide-react'
 
 export type ToastType = 'success' | 'error'
@@ -142,9 +142,12 @@ export const toast = {
 // Hook for convenience
 export function useToastActions() {
   const { showToast } = useToast()
+  const success = useCallback((message: string, duration?: number) => {
+    showToast(message, 'success', duration)
+  }, [showToast])
+  const error = useCallback((message: string, duration?: number) => {
+    showToast(message, 'error', duration)
+  }, [showToast])
 
-  return {
-    success: (message: string, duration?: number) => showToast(message, 'success', duration),
-    error: (message: string, duration?: number) => showToast(message, 'error', duration)
-  }
+  return useMemo(() => ({ success, error }), [success, error])
 }

@@ -20,6 +20,8 @@ interface BubblePanelProps {
   disabled?: boolean
   imageLoaded?: boolean
   onCreateAnother?: () => void
+  active?: boolean
+  hideBubbles?: boolean
 }
 
 type PreviewItem = {
@@ -29,7 +31,14 @@ type PreviewItem = {
   src: string
 }
 
-export default function BubblePanel({ canvas, disabled = false, imageLoaded = false, onCreateAnother }: BubblePanelProps) {
+export default function BubblePanel({
+  canvas,
+  disabled = false,
+  imageLoaded = false,
+  onCreateAnother,
+  active = false,
+  hideBubbles = false,
+}: BubblePanelProps) {
   const [selectedStyle, setSelectedStyle] = useState<BubbleStyle>('rounded')
   // Which category tab is currently viewed (does NOT auto-apply)
   const [styleTab, setStyleTab] = useState<BubbleStyle>('rounded')
@@ -69,7 +78,7 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
 
   // Remove all existing bubble images then add new ones with given style/tail/size
   const replaceBubbles = useCallback(async (style: BubbleStyle, tail: BubbleTail, size: BubbleTailSize) => {
-    if (!canvas || disabled) return
+    if (!canvas || disabled || !active || hideBubbles) return
     const effectiveSize: BubbleTailSize = style === 'rounded' || style === 'rectangle' ? size : 'regular'
 
     try {
@@ -91,7 +100,7 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
       console.error('Failed to replace bubble:', error)
       showError(error instanceof Error ? error.message : 'Failed to add bubble.')
     }
-  }, [canvas, disabled, transparent, placeBoth, placeBottom, showError])
+  }, [canvas, disabled, active, hideBubbles, transparent, placeBoth, placeBottom, showError])
 
   // Auto add a default bubble once after image upload
   useEffect(() => {
@@ -100,6 +109,7 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
       setDidAutoAdd(false)
       return
     }
+    if (!active || hideBubbles) return
     if (didAutoAdd) return
     try {
       const hasAny = getBubblesFromCanvas(canvas).length > 0
@@ -121,13 +131,13 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
     } catch {
       // noop
     }
-  }, [canvas, imageLoaded, didAutoAdd, transparent])
+  }, [canvas, imageLoaded, didAutoAdd, transparent, active, hideBubbles])
 
   // Re-render bubbles when placement toggles change
   useEffect(() => {
-    if (!canvas || !imageLoaded) return
+    if (!canvas || !imageLoaded || !active || hideBubbles) return
     void replaceBubbles(selectedStyle, selectedTail, selectedTailSize)
-  }, [placeBottom, placeBoth, canvas, imageLoaded, replaceBubbles, selectedStyle, selectedTail, selectedTailSize])
+  }, [placeBottom, placeBoth, canvas, imageLoaded, active, hideBubbles, replaceBubbles, selectedStyle, selectedTail, selectedTailSize])
 
   const isSmallScreen = useIsSmallScreen(true)
   const canCopy = platform.canClipboardPNG && !platform.isMobile

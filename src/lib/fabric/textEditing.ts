@@ -1,6 +1,94 @@
 import * as fabric from 'fabric'
 import { isBubbleTextGroup, ungroupObjects } from '@/lib/fabric/bind'
 
+interface TextboxWithCaretMeta extends fabric.Textbox {
+  smDomCaretBound?: boolean
+}
+
+type DomCaretState = {
+  el: HTMLDivElement
+  timerId: number
+}
+
+const domCaretByTextbox = new WeakMap<fabric.Textbox, DomCaretState>()
+
+function ensureDomCaretStyle(): void {
+  if (typeof document === 'undefined') return
+  if (document.getElementById('sm-dom-caret-style')) return
+  const style = document.createElement('style')
+  style.id = 'sm-dom-caret-style'
+  style.textContent = `
+@keyframes smDomCaretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}`
+  document.head.appendChild(style)
+}
+
+function cleanupDomCaret(textbox: fabric.Textbox): void {
+  const state = domCaretByTextbox.get(textbox)
+  if (!state) return
+  window.clearInterval(state.timerId)
+  state.el.remove()
+  domCaretByTextbox.delete(textbox)
+}
+
+function syncDomCaret(textbox: fabric.Textbox): void {
+  const state = domCaretByTextbox.get(textbox)
+  if (!state) return
+  const textarea = textbox.hiddenTextarea
+  if (!textarea || !textbox.isEditing) {
+    state.el.style.display = 'none'
+    return
+  }
+
+  // Cursor should only be visible when selection is collapsed.
+  if (textbox.selectionStart !== textbox.selectionEnd || textbox.inCompositionMode) {
+    state.el.style.display = 'none'
+    return
+  }
+
+  const leftPx = Number.parseFloat(textarea.style.left || '0')
+  const topPx = Number.parseFloat(textarea.style.top || '0')
+  const charH = Math.max(12, Number.parseFloat(textarea.style.paddingTop || '18'))
+
+  state.el.style.display = 'block'
+  state.el.style.left = `${Math.round(leftPx)}px`
+  // Hidden textarea top points near cursor baseline; shift up by character height.
+  state.el.style.top = `${Math.round(topPx - charH)}px`
+  state.el.style.height = `${Math.round(charH)}px`
+}
+
+function mountDomCaret(textbox: fabric.Textbox): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return
+  ensureDomCaretStyle()
+  cleanupDomCaret(textbox)
+
+  const caret = document.createElement('div')
+  caret.setAttribute('data-sm-dom-caret', '1')
+  caret.style.position = 'absolute'
+  caret.style.pointerEvents = 'none'
+  caret.style.zIndex = '2147483647'
+  caret.style.width = '2px'
+  caret.style.background = '#FF3B30'
+  caret.style.borderRadius = '1px'
+  caret.style.animation = 'smDomCaretBlink 1s step-end infinite'
+  caret.style.display = 'none'
+  document.body.appendChild(caret)
+
+  const timerId = window.setInterval(() => syncDomCaret(textbox), 50)
+  domCaretByTextbox.set(textbox, { el: caret, timerId })
+
+  const meta = textbox as TextboxWithCaretMeta
+  if (!meta.smDomCaretBound) {
+    meta.smDomCaretBound = true
+    textbox.on('editing:exited', () => cleanupDomCaret(textbox))
+    textbox.on('removed', () => cleanupDomCaret(textbox))
+  }
+
+  syncDomCaret(textbox)
+}
+
 function getTextboxFromTarget(target: fabric.Object | null | undefined): fabric.Textbox | null {
   if (!target) return null
   if (target.type === 'textbox' && target instanceof fabric.Textbox) return target
@@ -85,6 +173,7 @@ function beginTextboxEditing(
   if (typeof window !== 'undefined') {
     window.requestAnimationFrame(() => stabilizeCaret())
   }
+  mountDomCaret(textbox)
 }
 
 /**

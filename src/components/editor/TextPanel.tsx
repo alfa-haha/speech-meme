@@ -26,6 +26,8 @@ interface TextPanelProps {
   disabled?: boolean
   onCreateAnother?: () => void
   active?: boolean
+  hideBubbles?: boolean
+  onHideBubblesChange?: (hidden: boolean) => void
 }
 
 type PresetPreview = { id: TextPresetId; label: string; dataUrl: string | null }
@@ -67,7 +69,14 @@ function nearestSizeLevel(fontSize: number | undefined): SizeLevel {
   return best
 }
 
-export default function TextPanel({ canvas, disabled = false, onCreateAnother, active = false }: TextPanelProps) {
+export default function TextPanel({
+  canvas,
+  disabled = false,
+  onCreateAnother,
+  active = false,
+  hideBubbles = false,
+  onHideBubblesChange = () => {},
+}: TextPanelProps) {
   const [selectedPreset, setSelectedPreset] = useState<TextPresetId>('memeClassic')
   const [previews, setPreviews] = useState<Record<TextPresetId, string | null>>({
     memeClassic: null,
@@ -81,7 +90,6 @@ export default function TextPanel({ canvas, disabled = false, onCreateAnother, a
   const [busy, setBusy] = useState<'copy' | 'download' | null>(null)
   const [copied, setCopied] = useState(false)
   const { error: showError, success } = useToastActions()
-  const [noBubbles, setNoBubbles] = useState(false)
   const [topBottomCaptions, setTopBottomCaptions] = useState(false)
   const [activeSlot, setActiveSlot] = useState<TextSlot | null>(null)
   const [sizeLevel, setSizeLevel] = useState<SizeLevel>('M')
@@ -568,9 +576,9 @@ export default function TextPanel({ canvas, disabled = false, onCreateAnother, a
       {/* Option: hide/show bubbles */}
       <div className="flex items-center gap-3">
         <Switch
-          checked={noBubbles}
+          checked={hideBubbles}
           onCheckedChange={async (ck) => {
-            setNoBubbles(ck)
+            onHideBubblesChange(ck)
             if (!canvas || disabled) return
             if (ck) {
               // Take snapshot then remove
