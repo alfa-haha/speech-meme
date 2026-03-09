@@ -3,15 +3,14 @@ import Link from 'next/link'
 import EditorClient from './EditorClient'
 import { compactFaqItems } from '@/lib/content/siteFaq'
 import JsonLd from '@/components/seo/JsonLd'
+import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
-export const metadata: Metadata = {
-  title: {
-    absolute: 'Speech Bubble Editor — Transparent PNG, No Watermark | SpeechMeme',
-  },
+export const metadata: Metadata = createPageMetadata({
+  title: 'Speech Bubble Editor — Transparent PNG, No Watermark',
   description:
     'Add speech bubbles and captions to any image online. Export transparent PNG with no watermark. Private in-browser editing, 15 bubble styles, 5 text presets, max 2 bubbles. PNG only.',
-  alternates: { canonical: '/editor/' },
-}
+  path: '/editor/',
+})
 
 export default function EditorPage() {
   return (

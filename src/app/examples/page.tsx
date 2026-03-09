@@ -1,24 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import ExamplesGallery from '@/components/examples/ExamplesGallery'
+import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: 'Speech Bubble Meme Examples',
   description:
     'Remix speech bubble meme examples in one click. Export transparent PNG with no watermark. Private in-browser editing, 15 styles, 5 text presets (PNG only).',
-  alternates: { canonical: '/examples/' },
-  openGraph: {
-    title: 'Speech Bubble Meme Examples | SpeechMeme',
-    description:
-      'Remix speech bubble meme examples in one click. Export transparent PNG with no watermark. Private in-browser editing, 15 styles, 5 text presets (PNG only).',
-    url: 'https://speechmeme.org/examples/',
-  },
-  twitter: {
-    title: 'Speech Bubble Meme Examples | SpeechMeme',
-    description:
-      'Remix speech bubble meme examples in one click. Export transparent PNG with no watermark. Private in-browser editing, 15 styles, 5 text presets (PNG only).',
-  },
-}
+  path: '/examples/',
+})
 
 export default function ExamplesPage() {
   return (

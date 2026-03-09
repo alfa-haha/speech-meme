@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { compactFaqItems } from '@/lib/content/siteFaq'
+import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
-export const metadata: Metadata = {
-  title: {
-    absolute: 'Discord Speech Bubble Maker - Transparent PNG, No Watermark | SpeechMeme',
-  },
+export const metadata: Metadata = createPageMetadata({
+  title: 'Discord Speech Bubble Maker - Transparent PNG, No Watermark',
   description:
     'Make Discord-ready speech bubble images in seconds. Export transparent PNG with no watermark. Private in-browser editing, 15 bubble styles, 5 text presets, max 2 bubbles (PNG only). Desktop copy supported.',
-  alternates: { canonical: 'https://speechmeme.org/discord-speech-bubble-maker/' },
-}
+  path: '/discord-speech-bubble-maker/',
+})
 
 export default function DiscordSpeechBubbleMakerPage() {
   const heroChips = [

@@ -1,8 +1,17 @@
+import type { Metadata } from 'next'
 import EditorLoader from '@/components/editor/EditorLoader'
 import { ToastProvider } from '@/components/ui/Toast'
 import { Zap, Shield, Palette, MessageCircle, Clock, Users } from 'lucide-react'
 import JsonLd from '@/components/seo/JsonLd'
 import Link from 'next/link'
+import { createPageMetadata } from '@/lib/seo/pageMetadata'
+
+export const metadata: Metadata = createPageMetadata({
+  title: 'SpeechMeme - Free Speech Bubble Meme Generator',
+  description:
+    'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures. Free, fast, no registration required.',
+  path: '/',
+})
 
 export default function Home() {
   return (

@@ -26,9 +26,6 @@ export const metadata: Metadata = {
   keywords:
     'speech bubble meme, meme generator, add text to pictures, Discord meme creator, speech meme generator',
   authors: [{ name: 'SpeechMeme' }],
-  alternates: {
-    canonical: '/',
-  },
   icons: {
     icon: [
       { url: '/brand/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
@@ -37,30 +34,6 @@ export const metadata: Metadata = {
     ],
     apple: '/brand/apple-touch-icon.png',
     shortcut: '/brand/favicon.ico',
-  },
-  openGraph: {
-    title: 'SpeechMeme - Free Speech Bubble Meme Generator',
-    description:
-      'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures',
-    type: 'website',
-    locale: 'en_US',
-    siteName: 'SpeechMeme',
-    url: 'https://speechmeme.org/',
-    images: [
-      {
-        url: 'https://speechmeme.org/brand/android-chrome-512x512.png',
-        width: 512,
-        height: 512,
-        alt: 'SpeechMeme Logo',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'SpeechMeme - Free Speech Bubble Meme Generator',
-    description:
-      'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures',
-    images: ['https://speechmeme.org/brand/android-chrome-512x512.png'],
   },
   robots: {
     index: true,

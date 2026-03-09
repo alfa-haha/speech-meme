@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { compactFaqItems } from '@/lib/content/siteFaq'
+import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
-export const metadata: Metadata = {
-  title: {
-    absolute: 'Speech Bubble Generator - Transparent PNG, No Watermark | SpeechMeme',
-  },
+export const metadata: Metadata = createPageMetadata({
+  title: 'Speech Bubble Generator - Transparent PNG, No Watermark',
   description:
     'Free speech bubble generator to add dialogue bubbles to any image online. Export transparent PNG with no watermark. Private in-browser editing, 15 styles, 5 text presets, max 2 bubbles (PNG only).',
-  alternates: { canonical: '/speech-bubble-generator/' },
-}
+  path: '/speech-bubble-generator/',
+})
 
 export default function SpeechBubbleGeneratorPage() {
   return (

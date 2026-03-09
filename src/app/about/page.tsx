@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
+import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: 'About SpeechMeme',
   description:
     'SpeechMeme is a lightweight speech bubble meme editor built for short captions, transparent PNG export, and remixable templates.',
-  alternates: { canonical: '/about/' },
-}
+  path: '/about/',
+})
 
 import Link from 'next/link'
-
 import JsonLd from '@/components/seo/JsonLd'
 
 export default function AboutPage() {

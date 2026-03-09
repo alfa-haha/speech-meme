@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { compactFaqItems } from '@/lib/content/siteFaq'
+import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
-export const metadata: Metadata = {
-  title: {
-    absolute: 'Add Speech Bubble to Image Online - No Watermark | SpeechMeme',
-  },
+export const metadata: Metadata = createPageMetadata({
+  title: 'Add Speech Bubble to Image Online - No Watermark',
   description:
     'Add a speech bubble to any image online in seconds. Export transparent PNG with no watermark. Private in-browser editing, 15 bubble styles, 5 text presets, max 2 bubbles (PNG only).',
-  alternates: { canonical: '/add-speech-bubble-to-image/' },
-}
+  path: '/add-speech-bubble-to-image/',
+})
 
 export default function AddSpeechBubbleToImagePage() {
   const trustChips = [

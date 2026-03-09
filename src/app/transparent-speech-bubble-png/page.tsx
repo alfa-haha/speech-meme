@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { compactFaqItems } from '@/lib/content/siteFaq'
+import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
-export const metadata: Metadata = {
-  title: {
-    absolute: 'Transparent Speech Bubble PNG - Overlay Export | SpeechMeme',
-  },
+export const metadata: Metadata = createPageMetadata({
+  title: 'Transparent Speech Bubble PNG - Overlay Export',
   description:
     'Create transparent speech bubble PNG overlays online. Export no watermark PNG with private in-browser editing. 15 bubble styles, 5 text presets, max 2 bubbles (PNG only).',
-  alternates: { canonical: '/transparent-speech-bubble-png/' },
-}
+  path: '/transparent-speech-bubble-png/',
+})
 
 export default function TransparentSpeechBubblePngPage() {
   const trustChips = [

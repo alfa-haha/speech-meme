@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { compactFaqItems } from '@/lib/content/siteFaq'
+import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
-export const metadata: Metadata = {
-  title: {
-    absolute: 'No Watermark Speech Bubble Editor - Free PNG Export | SpeechMeme',
-  },
+export const metadata: Metadata = createPageMetadata({
+  title: 'No Watermark Speech Bubble Editor - Free PNG Export',
   description:
     'Create speech bubble memes with no watermark. Export transparent PNG with private in-browser editing. 15 bubble styles, 5 text presets, max 2 bubbles (PNG only).',
-  alternates: { canonical: '/no-watermark-speech-bubble/' },
-}
+  path: '/no-watermark-speech-bubble/',
+})
 
 export default function NoWatermarkSpeechBubblePage() {
   const trustChips = [

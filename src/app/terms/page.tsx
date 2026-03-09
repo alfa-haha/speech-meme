@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
+import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
-export const metadata: Metadata = {
-  title: 'Terms of Service — SpeechMeme',
+export const metadata: Metadata = createPageMetadata({
+  title: 'Terms of Service',
   description: 'Review the usage terms for SpeechMeme.',
-  alternates: { canonical: '/terms/' },
-}
+  path: '/terms/',
+})
 
 import JsonLd from '@/components/seo/JsonLd'
 
