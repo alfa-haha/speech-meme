@@ -1,8 +1,9 @@
 import * as fabric from 'fabric'
 import { isBubbleTextGroup, ungroupObjects } from '@/lib/fabric/bind'
 
-interface TextboxWithCaretMeta extends fabric.Textbox {
+type TextboxWithCaretMeta = {
   smDomCaretBound?: boolean
+  inCompositionMode?: boolean
 }
 
 type DomCaretState = {
@@ -37,13 +38,14 @@ function syncDomCaret(textbox: fabric.Textbox): void {
   const state = domCaretByTextbox.get(textbox)
   if (!state) return
   const textarea = textbox.hiddenTextarea
+  const meta = textbox as fabric.Textbox & TextboxWithCaretMeta
   if (!textarea || !textbox.isEditing) {
     state.el.style.display = 'none'
     return
   }
 
   // Cursor should only be visible when selection is collapsed.
-  if (textbox.selectionStart !== textbox.selectionEnd || textbox.inCompositionMode) {
+  if (textbox.selectionStart !== textbox.selectionEnd || Boolean(meta.inCompositionMode)) {
     state.el.style.display = 'none'
     return
   }
@@ -79,7 +81,7 @@ function mountDomCaret(textbox: fabric.Textbox): void {
   const timerId = window.setInterval(() => syncDomCaret(textbox), 50)
   domCaretByTextbox.set(textbox, { el: caret, timerId })
 
-  const meta = textbox as TextboxWithCaretMeta
+  const meta = textbox as fabric.Textbox & TextboxWithCaretMeta
   if (!meta.smDomCaretBound) {
     meta.smDomCaretBound = true
     textbox.on('editing:exited', () => cleanupDomCaret(textbox))
@@ -127,7 +129,7 @@ export function setupCanvasDblclickToEdit(canvas: fabric.Canvas): () => void {
 function beginTextboxEditing(
   textbox: fabric.Textbox,
   canvas?: fabric.Canvas,
-  domEvent?: Event
+  domEvent?: fabric.TPointerEvent
 ): void {
   try {
     // Make caret and selection highly visible
