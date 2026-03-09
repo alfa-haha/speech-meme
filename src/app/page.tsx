@@ -2,6 +2,7 @@ import EditorLoader from '@/components/editor/EditorLoader'
 import { ToastProvider } from '@/components/ui/Toast'
 import { Zap, Shield, Palette, MessageCircle, Clock, Users } from 'lucide-react'
 import JsonLd from '@/components/seo/JsonLd'
+import Link from 'next/link'
 
 export default function Home() {
   return (
@@ -349,13 +350,13 @@ export default function Home() {
               Join thousands of users creating memes every day with SpeechMeme
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="btn-primary text-lg px-8 py-4">
+              <Link href="/editor" className="btn-primary text-lg px-8 py-4">
                 <MessageCircle className="w-5 h-5" />
                 Start Creating Now
-              </button>
-              <button className="btn-secondary text-lg px-8 py-4">
+              </Link>
+              <Link href="/examples" className="btn-secondary text-lg px-8 py-4">
                 View Examples
-              </button>
+              </Link>
             </div>
           </div>
         </div>

@@ -3,12 +3,18 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const pathname = usePathname()
+  const startEditingHref =
+    pathname === '/editor' || pathname.startsWith('/editor/')
+      ? '#editor-workspace'
+      : '/editor#editor-workspace'
 
   const navigation = [
-    { name: 'Features', href: '/#features' },
+    { name: 'Examples', href: '/examples' },
     { name: 'About', href: '/about' },
   ]
 
@@ -53,10 +59,10 @@ export default function Header() {
           {/* Desktop CTAs */}
           <div className="hidden md:flex items-center space-x-3">
             <Link
-              href="/#editor"
+              href={startEditingHref}
               className="btn-primary px-4 py-2 focus-ring"
             >
-              Get Started →
+              Start Editing
             </Link>
           </div>
 
@@ -103,11 +109,11 @@ export default function Header() {
                 </Link>
               ))}
               <Link
-                href="/#editor"
+                href={startEditingHref}
                 className="btn-primary w-full btn-mobile-compact mt-2"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                Get Started →
+                Start Editing
               </Link>
             </div>
           </div>

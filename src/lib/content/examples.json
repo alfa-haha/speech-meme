@@ -1,0 +1,212 @@
+[
+  {
+    "example_id": "discord_surprised_cat",
+    "title": "Surprised Cat",
+    "primary_category": "discord-reactions",
+    "tag": "Animal",
+    "micro_copy": "1 bubble · bold emphasis · sticker-style",
+    "intended_use": "discord-sticker",
+    "preview_img": "/brand/android-chrome-512x512.png",
+    "editor_img": "/brand/android-chrome-512x512.png",
+    "preset": "boldEmphasis",
+    "bubble_count": 1,
+    "bubbles": [
+      {
+        "bubble_style_id": "big_tail_center",
+        "position": "top",
+        "text": "WHAT?!"
+      }
+    ]
+  },
+  {
+    "example_id": "discord_agree_dog",
+    "title": "Agreeing Dog",
+    "primary_category": "discord-reactions",
+    "tag": "Quick Reply",
+    "micro_copy": "1 bubble · clean dialogue · quick reply",
+    "intended_use": "discord-sticker",
+    "preview_img": "/brand/android-chrome-512x512.png",
+    "editor_img": "/brand/android-chrome-512x512.png",
+    "preset": "cleanDialogue",
+    "bubble_count": 1,
+    "bubbles": [
+      {
+        "bubble_style_id": "tail_center",
+        "position": "top",
+        "text": "yep."
+      }
+    ]
+  },
+  {
+    "example_id": "discord_lfg",
+    "title": "Excited LFG",
+    "primary_category": "discord-reactions",
+    "tag": "Hype",
+    "micro_copy": "1 bubble · funny cartoon · hype reaction",
+    "intended_use": "discord-sticker",
+    "preview_img": "/brand/android-chrome-512x512.png",
+    "editor_img": "/brand/android-chrome-512x512.png",
+    "preset": "funnyCartoon",
+    "bubble_count": 1,
+    "bubbles": [
+      {
+        "bubble_style_id": "big_tail_left",
+        "position": "top",
+        "text": "LFG!"
+      }
+    ]
+  },
+  {
+    "example_id": "dialogue_battery_in_my_dreams",
+    "title": "Phone vs Reality",
+    "primary_category": "dialogue-memes",
+    "tag": "Relatable",
+    "micro_copy": "2 bubbles · meme classic · classic flip",
+    "intended_use": "dialogue-meme",
+    "preview_img": "/brand/android-chrome-512x512.png",
+    "editor_img": "/brand/android-chrome-512x512.png",
+    "preset": "memeClassic",
+    "bubble_count": 2,
+    "bubbles": [
+      {
+        "bubble_style_id": "rectangle_tail_left",
+        "position": "top",
+        "text": "Battery full!"
+      },
+      {
+        "bubble_style_id": "rectangle_tail_right",
+        "position": "bottom",
+        "text": "...in my dreams."
+      }
+    ]
+  },
+  {
+    "example_id": "dialogue_gym_or_netflix",
+    "title": "Lazy Weekend",
+    "primary_category": "dialogue-memes",
+    "tag": "Relatable",
+    "micro_copy": "2 bubbles · clean dialogue · relatable",
+    "intended_use": "dialogue-meme",
+    "preview_img": "/brand/android-chrome-512x512.png",
+    "editor_img": "/brand/android-chrome-512x512.png",
+    "preset": "cleanDialogue",
+    "bubble_count": 2,
+    "bubbles": [
+      {
+        "bubble_style_id": "tail_left",
+        "position": "top",
+        "text": "Gym time!"
+      },
+      {
+        "bubble_style_id": "tail_right",
+        "position": "bottom",
+        "text": "Or Netflix?"
+      }
+    ]
+  },
+  {
+    "example_id": "dialogue_proper_vs_quick",
+    "title": "Proper vs Quick",
+    "primary_category": "dialogue-memes",
+    "tag": "Universal",
+    "micro_copy": "2 bubbles · bold emphasis · universal template",
+    "intended_use": "dialogue-meme",
+    "preview_img": "/brand/android-chrome-512x512.png",
+    "editor_img": "/brand/android-chrome-512x512.png",
+    "preset": "boldEmphasis",
+    "bubble_count": 2,
+    "bubbles": [
+      {
+        "bubble_style_id": "rectangle_big_tail_left",
+        "position": "top",
+        "text": "Let's do it properly."
+      },
+      {
+        "bubble_style_id": "rectangle_big_tail_right",
+        "position": "bottom",
+        "text": "Let's do it quickly."
+      }
+    ]
+  },
+  {
+    "example_id": "work_quick_question",
+    "title": "Quick Question",
+    "primary_category": "dialogue-memes",
+    "tag": "Team Chat",
+    "micro_copy": "2 bubbles · meme classic · team chat staple",
+    "intended_use": "team-chat",
+    "preview_img": "/brand/android-chrome-512x512.png",
+    "editor_img": "/brand/android-chrome-512x512.png",
+    "preset": "memeClassic",
+    "bubble_count": 2,
+    "bubbles": [
+      {
+        "bubble_style_id": "rectangle_tail_left",
+        "position": "top",
+        "text": "Quick question..."
+      },
+      {
+        "bubble_style_id": "rectangle_tail_right",
+        "position": "bottom",
+        "text": "It's never quick."
+      }
+    ]
+  },
+  {
+    "example_id": "animal_monday_owl",
+    "title": "Grumpy Owl Monday",
+    "primary_category": "overlay-stickers",
+    "tag": "Animal",
+    "micro_copy": "1 bubble · meme classic · evergreen mood",
+    "intended_use": "overlay-sticker",
+    "preview_img": "/brand/android-chrome-512x512.png",
+    "editor_img": "/brand/android-chrome-512x512.png",
+    "preset": "memeClassic",
+    "bubble_count": 1,
+    "bubbles": [
+      {
+        "bubble_style_id": "tail_right",
+        "position": "top",
+        "text": "Monday?"
+      }
+    ]
+  },
+  {
+    "example_id": "animal_penguin_party",
+    "title": "Dancing Penguin",
+    "primary_category": "overlay-stickers",
+    "tag": "Animal",
+    "micro_copy": "1 bubble · funny cartoon · quick fun",
+    "intended_use": "overlay-sticker",
+    "preview_img": "/brand/android-chrome-512x512.png",
+    "editor_img": "/brand/android-chrome-512x512.png",
+    "preset": "funnyCartoon",
+    "bubble_count": 1,
+    "bubbles": [
+      {
+        "bubble_style_id": "big_tail_center",
+        "position": "top",
+        "text": "party."
+      }
+    ]
+  },
+  {
+    "example_id": "overlay_side_eye_sticker",
+    "title": "Side-Eye Sticker",
+    "primary_category": "overlay-stickers",
+    "tag": "Sarcasm",
+    "micro_copy": "1 bubble · clean dialogue · overlay-ready",
+    "intended_use": "overlay-sticker",
+    "preview_img": "/brand/android-chrome-512x512.png",
+    "editor_img": "/brand/android-chrome-512x512.png",
+    "preset": "cleanDialogue",
+    "bubble_count": 1,
+    "bubbles": [
+      {
+        "bubble_style_id": "tail_center",
+        "position": "top",
+        "text": "sure..."
+      }
+    ]
+  }
+]

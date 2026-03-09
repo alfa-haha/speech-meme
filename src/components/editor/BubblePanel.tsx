@@ -13,6 +13,7 @@ import { MAX_EXPORT_PX } from '@/lib/config/export'
 import { copyPNG, getCopyLimitations } from '@/lib/fabric/clipboard'
 import { useIsSmallScreen } from '@/lib/hooks/useMedia'
 import Switch from '@/components/ui/Switch'
+import { trackEditorEvent } from '@/lib/metrics/events'
 
 interface BubblePanelProps {
   canvas: fabric.Canvas | null
@@ -176,6 +177,12 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
     setSelectedTailSize(item.size)
     // Apply style chosen from the currently viewed tab
     setSelectedStyle(styleTab)
+    trackEditorEvent('style_select', {
+      style_kind: 'bubble',
+      bubble_style: styleTab,
+      bubble_tail: item.tail,
+      bubble_tail_size: item.size,
+    })
     void replaceBubbles(styleTab, item.tail, item.size)
   }
 
@@ -185,6 +192,7 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
       setBusy('download')
       const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.9 })
       downloadImage(result)
+      trackEditorEvent('download_png', { source: 'bubble_panel' })
       success(`Image downloaded! ${(result.size / 1024).toFixed(1)}KB`)
     } catch (e) {
       showError('Failed to download image.')
@@ -205,6 +213,7 @@ export default function BubblePanel({ canvas, disabled = false, imageLoaded = fa
       setBusy('copy')
       const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.85 })
       await copyPNG(result.dataUrl)
+      trackEditorEvent('copy_png', { source: 'bubble_panel' })
       success('Copied! Paste it anywhere (Discord/Reddit)')
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)

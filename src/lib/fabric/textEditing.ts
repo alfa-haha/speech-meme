@@ -25,28 +25,7 @@ export function setupCanvasDblclickToEdit(canvas: fabric.Canvas): () => void {
     }
     if (!tb) return
 
-    try {
-      // Make sure caret is highly visible
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (tb as any).cursorColor = '#FF3B30'
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ;(tb as any).cursorWidth = 2
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ;(tb as any).cursorDuration = 600
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ;(tb as any).selectionColor = 'rgba(108,99,255,0.25)'
-    } catch { /* noop */ }
-
-    canvas.setActiveObject(tb)
-    tb.enterEditing(opt.e)
-    const len = (tb.text || '').length
-    tb.selectionStart = len
-    tb.selectionEnd = len
-    tb.hiddenTextarea?.focus()
-    // Force a cursor animation start immediately
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ;(tb as any).initDelayedCursor?.(true)
-    canvas.requestRenderAll()
+    beginTextboxEditing(tb, canvas, opt.e)
   }
 
   // Canvas-level double-click catches events even when target is a group
@@ -57,30 +36,60 @@ export function setupCanvasDblclickToEdit(canvas: fabric.Canvas): () => void {
   }
 }
 
-/**
- * Programmatically enter editing mode on a textbox and ensure caret is visible.
- */
-export function enterEditingWithCaret(textbox: fabric.Textbox, canvas?: fabric.Canvas): void {
+function beginTextboxEditing(
+  textbox: fabric.Textbox,
+  canvas?: fabric.Canvas,
+  domEvent?: Event
+): void {
   try {
-    // Make caret and selection very visible
+    // Make caret and selection highly visible
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (textbox as any).cursorColor = '#FF3B30'
+    ;(textbox as any).cursorColor = '#FF3B30'
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ;(textbox as any).cursorWidth = 2
+    ;(textbox as any).cursorWidth = 3
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ;(textbox as any).cursorDuration = 600
+    ;(textbox as any).cursorDelay = 0
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ;(textbox as any).selectionColor = 'rgba(108,99,255,0.25)'
+    ;(textbox as any).cursorDuration = 700
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ;(textbox as any).selectionColor = 'rgba(255,106,61,0.28)'
   } catch { /* ignore */ }
 
   const cv = canvas || textbox.canvas
   if (cv) cv.setActiveObject(textbox)
-  textbox.enterEditing()
-  const len = (textbox.text || '').length
-  textbox.selectionStart = len
-  textbox.selectionEnd = len
-  textbox.hiddenTextarea?.focus()
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ;(textbox as any).initDelayedCursor?.(true)
-  textbox.canvas?.requestRenderAll()
+
+  if (domEvent) {
+    textbox.enterEditing(domEvent)
+  } else {
+    textbox.enterEditing()
+  }
+
+  const stabilizeCaret = () => {
+    if (!textbox.isEditing) return
+    const len = (textbox.text || '').length
+    // Keep insertion-caret mode (no selection range), so cursor blinking remains visible.
+    // Use public setters to keep hidden textarea selection synced.
+    textbox.setSelectionStart(len)
+    textbox.setSelectionEnd(len)
+    textbox.hiddenTextarea?.focus()
+    // Force cursor animation restart now that selection is collapsed.
+    textbox.initDelayedCursor(true)
+    textbox.renderCursorOrSelection()
+    textbox.canvas?.requestRenderAll()
+  }
+
+  // Run immediately, then run again asynchronously to override Fabric's internal
+  // double-click word-selection handler that may execute in the same interaction.
+  stabilizeCaret()
+  setTimeout(stabilizeCaret, 0)
+  if (typeof window !== 'undefined') {
+    window.requestAnimationFrame(() => stabilizeCaret())
+  }
+}
+
+/**
+ * Programmatically enter editing mode on a textbox and ensure caret is visible.
+ */
+export function enterEditingWithCaret(textbox: fabric.Textbox, canvas?: fabric.Canvas): void {
+  beginTextboxEditing(textbox, canvas)
 }

@@ -1,5 +1,12 @@
 import * as fabric from 'fabric'
 
+interface TextboxEditVisualMeta extends fabric.Textbox {
+  smEditBindingsAttached?: boolean
+  smBaseBorderColor?: string
+  smBaseCornerColor?: string
+  smBaseCornerStrokeColor?: string
+}
+
 function drawIcon(ctx: CanvasRenderingContext2D, left: number, top: number, size: number, draw: (c: CanvasRenderingContext2D, x: number, y: number, s: number) => void) {
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
   ctx.save()
@@ -122,38 +129,60 @@ export function attachTextboxControls(_canvas: fabric.Canvas, textbox: fabric.Te
 }
 
 /**
- * Single-click to enter edit mode (caret at end) while allowing click-drag to move.
+ * Attach editing-state visuals. Double-click enter-edit is handled at canvas level
+ * in textEditing.ts, which avoids duplicated enterEditing events.
  */
 export function attachTextboxClickToEdit(textbox: fabric.Textbox): void {
   // Hover shows move cursor for drag
   textbox.set({ hoverCursor: 'move' })
 
-  const enterEdit = () => {
-    if (!textbox.canvas) return
-    textbox.canvas.setActiveObject(textbox)
-    // Configure visible caret + selection highlight for clear editing feedback
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (textbox as any).cursorColor = '#FF3B30' // vivid red/orange caret
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ;(textbox as any).cursorWidth = 2
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ;(textbox as any).cursorDuration = 600 // ms blink rate
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      ;(textbox as any).selectionColor = 'rgba(108,99,255,0.25)'
-    } catch { /* ignore */ }
-    textbox.enterEditing()
-    const len = (textbox.text || '').length
-    textbox.selectionStart = len
-    textbox.selectionEnd = len
-    textbox.hiddenTextarea?.focus()
-    textbox.canvas.requestRenderAll()
+  const meta = textbox as TextboxEditVisualMeta
+  if (meta.smEditBindingsAttached) return
+  meta.smEditBindingsAttached = true
+
+  // Disable Fabric's built-in object-level double/triple click word/line selection.
+  // We handle entering edit mode at canvas level to keep a stable collapsed caret.
+  try {
+    textbox.off('mousedblclick')
+    textbox.off('mousetripleclick')
+  } catch {
+    // ignore if event names are unsupported by current Fabric build
   }
 
-  // Prefer object double-click event; also attach canvas variant defensively
-  // Some Fabric versions emit 'mousedblclick' on object, others 'mouse:dblclick' on canvas
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  textbox.on('mousedblclick' as any, () => enterEdit())
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  textbox.on('mouse:dblclick' as any, () => enterEdit())
+  meta.smBaseBorderColor = typeof textbox.borderColor === 'string' ? textbox.borderColor : '#6C63FF'
+  meta.smBaseCornerColor = typeof textbox.cornerColor === 'string' ? textbox.cornerColor : '#6C63FF'
+  meta.smBaseCornerStrokeColor = typeof textbox.cornerStrokeColor === 'string' ? textbox.cornerStrokeColor : '#ffffff'
+
+  const applyEditingVisual = () => {
+    textbox.set({
+      borderColor: '#FF6A3D',
+      cornerColor: '#FF6A3D',
+      cornerStrokeColor: '#FFFFFF'
+    })
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ;(textbox as any).editingBorderColor = '#FF6A3D'
+    } catch { /* ignore */ }
+    textbox.canvas?.requestRenderAll()
+  }
+
+  const applyIdleVisual = () => {
+    textbox.set({
+      borderColor: meta.smBaseBorderColor || '#6C63FF',
+      cornerColor: meta.smBaseCornerColor || '#6C63FF',
+      cornerStrokeColor: meta.smBaseCornerStrokeColor || '#ffffff'
+    })
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ;(textbox as any).editingBorderColor = meta.smBaseBorderColor || '#6C63FF'
+    } catch { /* ignore */ }
+    textbox.canvas?.requestRenderAll()
+  }
+
+  textbox.on('editing:entered', applyEditingVisual)
+  textbox.on('editing:exited', applyIdleVisual)
+  textbox.on('deselected', () => {
+    if (!textbox.isEditing) applyIdleVisual()
+  })
+  applyIdleVisual()
 }

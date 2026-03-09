@@ -6,10 +6,10 @@ import { Download, Copy, RefreshCw, Check } from 'lucide-react'
 import { getTextSettings } from '@/lib/store/settings'
 import { applyTextPresetToTextbox, createTextboxFromPreset, TEXT_PRESETS, type TextPresetId } from '@/lib/presets'
 import { getTextboxesFromCanvas } from '@/lib/fabric/text'
-import { attachTextboxConstraints, ensureTextboxWidth, placeTextboxBottomQuarter } from '@/lib/fabric/textBounds'
+import { attachTextboxConstraints, ensureTextboxWidth, placeTextboxBottomQuarter, getBackgroundBounds, clampTextboxToBackground, shrinkToFitBackground } from '@/lib/fabric/textBounds'
 import { attachTextboxControls, attachTextboxClickToEdit } from '@/lib/fabric/textControls'
 import { enterEditingWithCaret } from '@/lib/fabric/textEditing'
-import { removeAllBubbles, addBubble, getBubblesFromCanvas, type BubbleStyle, type BubbleTail, type BubbleTailSize } from '@/lib/fabric/bubble'
+import { addBubble, getBubblesFromCanvas, type BubbleStyle, type BubbleTail, type BubbleTailSize } from '@/lib/fabric/bubble'
 import { removeAllBubblesKeepText } from '@/lib/fabric/cleanup'
 import Switch from '@/components/ui/Switch'
 
@@ -19,6 +19,7 @@ import { exportPNG, downloadImage } from '@/lib/fabric/export'
 import { MAX_EXPORT_PX } from '@/lib/config/export'
 import { copyPNG, getCopyLimitations } from '@/lib/fabric/clipboard'
 import { useIsSmallScreen } from '@/lib/hooks/useMedia'
+import { trackEditorEvent } from '@/lib/metrics/events'
 
 interface TextPanelProps {
   canvas: fabric.Canvas | null
@@ -28,6 +29,43 @@ interface TextPanelProps {
 }
 
 type PresetPreview = { id: TextPresetId; label: string; dataUrl: string | null }
+type TextSlot = 'single' | 'top' | 'bottom'
+type SizeLevel = 'S' | 'M' | 'L'
+
+interface SlotTextbox extends fabric.Textbox {
+  smTextSlot?: TextSlot
+  smSizeLevel?: SizeLevel
+  smBindingsAttached?: boolean
+}
+
+const SIZE_LEVELS: Record<SizeLevel, number> = {
+  S: 20,
+  M: 24,
+  L: 32,
+}
+
+function toSlotTextbox(tb: fabric.Textbox): SlotTextbox {
+  return tb as SlotTextbox
+}
+
+function sortByTop(tbs: SlotTextbox[]): SlotTextbox[] {
+  return [...tbs].sort((a, b) => (a.top || 0) - (b.top || 0))
+}
+
+function nearestSizeLevel(fontSize: number | undefined): SizeLevel {
+  const size = fontSize ?? SIZE_LEVELS.M
+  const levels: SizeLevel[] = ['S', 'M', 'L']
+  let best: SizeLevel = 'M'
+  let minDelta = Number.POSITIVE_INFINITY
+  for (const lv of levels) {
+    const d = Math.abs(size - SIZE_LEVELS[lv])
+    if (d < minDelta) {
+      minDelta = d
+      best = lv
+    }
+  }
+  return best
+}
 
 export default function TextPanel({ canvas, disabled = false, onCreateAnother, active = false }: TextPanelProps) {
   const [selectedPreset, setSelectedPreset] = useState<TextPresetId>('memeClassic')
@@ -44,10 +82,247 @@ export default function TextPanel({ canvas, disabled = false, onCreateAnother, a
   const [copied, setCopied] = useState(false)
   const { error: showError, success } = useToastActions()
   const [noBubbles, setNoBubbles] = useState(false)
+  const [topBottomCaptions, setTopBottomCaptions] = useState(false)
+  const [activeSlot, setActiveSlot] = useState<TextSlot | null>(null)
+  const [sizeLevel, setSizeLevel] = useState<SizeLevel>('M')
+  const [sizeEnabled, setSizeEnabled] = useState(false)
   const idNoBubbles = useId()
+  const idTopBottomCaption = useId()
   const bubblesSnapshotRef = useRef<
     Array<{ style: BubbleStyle; tail: BubbleTail; tailSize: BubbleTailSize; position: 'top' | 'bottom'; transparent: boolean }>
   | null>(null)
+
+  const getAllTextboxes = (): SlotTextbox[] => {
+    if (!canvas) return []
+    return getTextboxesFromCanvas(canvas).map(toSlotTextbox)
+  }
+
+  const ensureTextboxBindings = (tb: SlotTextbox): void => {
+    if (!canvas) return
+    if (tb.smBindingsAttached) return
+    attachTextboxConstraints(canvas, tb)
+    attachTextboxControls(canvas, tb)
+    attachTextboxClickToEdit(tb)
+    tb.smBindingsAttached = true
+  }
+
+  const placeTextboxAtRatio = (tb: SlotTextbox, ratio: number): void => {
+    if (!canvas) return
+    const bounds = getBackgroundBounds(canvas)
+    if (!bounds) return
+    ensureTextboxWidth(canvas, tb)
+    const w = tb.getScaledWidth()
+    const h = tb.getScaledHeight()
+    const centerX = bounds.left + bounds.width / 2
+    const centerY = bounds.top + bounds.height * ratio
+    const margin = 12
+    let left = Math.round(centerX - w / 2)
+    let top = Math.round(centerY - h / 2)
+    left = Math.min(Math.max(bounds.left + margin, left), bounds.right - w - margin)
+    top = Math.min(Math.max(bounds.top + margin, top), bounds.bottom - h - margin)
+    tb.set({ left, top })
+    tb.setCoords()
+    canvas.requestRenderAll()
+  }
+
+  const normalizeTextbox = (tb: SlotTextbox): void => {
+    if (!canvas) return
+    ensureTextboxBindings(tb)
+    if (!tb.smSizeLevel) tb.smSizeLevel = nearestSizeLevel(tb.fontSize)
+    ensureTextboxWidth(canvas, tb)
+    clampTextboxToBackground(canvas, tb)
+    shrinkToFitBackground(canvas, tb)
+    tb.setCoords()
+  }
+
+  const setTextboxSize = (tb: SlotTextbox, lv: SizeLevel): void => {
+    if (!canvas) return
+    tb.smSizeLevel = lv
+    tb.set('fontSize', SIZE_LEVELS[lv])
+    ensureTextboxWidth(canvas, tb)
+    clampTextboxToBackground(canvas, tb)
+    shrinkToFitBackground(canvas, tb)
+    tb.setCoords()
+    canvas.requestRenderAll()
+  }
+
+  const inferSlot = (tb: SlotTextbox, all: SlotTextbox[]): TextSlot => {
+    if (tb.smTextSlot) return tb.smTextSlot
+    if (topBottomCaptions || all.length === 2) {
+      const sorted = sortByTop(all)
+      return sorted[0] === tb ? 'top' : 'bottom'
+    }
+    return 'single'
+  }
+
+  const applyPresetPreservingTextAndSize = (tb: SlotTextbox, presetId: TextPresetId): void => {
+    const text = tb.text || ''
+    const lv = tb.smSizeLevel ?? nearestSizeLevel(tb.fontSize)
+    applyTextPresetToTextbox(tb, TEXT_PRESETS[presetId])
+    tb.set('text', text)
+    setTextboxSize(tb, lv)
+    normalizeTextbox(tb)
+  }
+
+  const getTextboxBySlot = (slot: TextSlot): SlotTextbox | null => {
+    const all = getAllTextboxes()
+    if (all.length === 0) return null
+
+    if (slot === 'single') {
+      return sortByTop(all)[all.length - 1] || all[0] || null
+    }
+
+    const direct = all.find(tb => tb.smTextSlot === slot)
+    if (direct) return direct
+
+    if (all.length >= 2) {
+      const sorted = sortByTop(all)
+      return slot === 'top' ? sorted[0] : sorted[1]
+    }
+
+    return all[0] || null
+  }
+
+  const getExplicitlySelectedTextbox = (): SlotTextbox | null => {
+    if (!canvas) return null
+    const activeObj = canvas.getActiveObject()
+    if (activeObj && activeObj.type === 'textbox' && activeObj instanceof fabric.Textbox) {
+      return toSlotTextbox(activeObj)
+    }
+    return null
+  }
+
+  const resolveSizeTarget = (): SlotTextbox | null => {
+    if (!canvas) return null
+    const activeObj = canvas.getActiveObject()
+    if (activeObj && activeObj.type === 'textbox' && activeObj instanceof fabric.Textbox) {
+      const tb = toSlotTextbox(activeObj)
+      normalizeTextbox(tb)
+      const all = getAllTextboxes()
+      tb.smTextSlot = inferSlot(tb, all)
+      return tb
+    }
+    if (!activeSlot) return null
+    const slotTarget = getTextboxBySlot(activeSlot)
+    if (!slotTarget) return null
+    normalizeTextbox(slotTarget)
+    return slotTarget
+  }
+
+  const refreshSizeControl = (): void => {
+    const target = resolveSizeTarget()
+    if (!target) {
+      setSizeEnabled(false)
+      return
+    }
+    const lv = target.smSizeLevel ?? nearestSizeLevel(target.fontSize)
+    target.smSizeLevel = lv
+    setSizeLevel(lv)
+    setSizeEnabled(true)
+  }
+
+  const enforceCaptionLimit = (): void => {
+    if (!canvas) return
+    const all = sortByTop(getAllTextboxes())
+    if (all.length <= 2) return
+    all.slice(2).forEach(tb => canvas.remove(tb))
+    canvas.requestRenderAll()
+  }
+
+  const createCaption = (
+    slot: TextSlot,
+    presetId: TextPresetId,
+    options: { enterEditing?: boolean; sizeLevel?: SizeLevel } = {}
+  ): SlotTextbox | null => {
+    if (!canvas) return null
+    const lv = options.sizeLevel ?? 'M'
+    const tb = toSlotTextbox(createTextboxFromPreset(canvas, presetId, { fontSize: SIZE_LEVELS[lv] }))
+    tb.smTextSlot = slot
+    tb.smSizeLevel = lv
+    tb.smBindingsAttached = true
+    normalizeTextbox(tb)
+    if (slot === 'top') {
+      placeTextboxAtRatio(tb, 0.18)
+    } else {
+      placeTextboxBottomQuarter(canvas, tb)
+    }
+    if (options.enterEditing) {
+      enterEditingWithCaret(tb, canvas)
+    } else {
+      tb.exitEditing()
+      canvas.discardActiveObject()
+    }
+    canvas.requestRenderAll()
+    return tb
+  }
+
+  const ensureTopBottomCaptions = (presetId: TextPresetId): { top: SlotTextbox | null; bottom: SlotTextbox | null; createdAny: boolean } => {
+    if (!canvas) return { top: null, bottom: null, createdAny: false }
+    enforceCaptionLimit()
+    const all = sortByTop(getAllTextboxes())
+    let createdAny = false
+
+    let top: SlotTextbox | null = null
+    let bottom: SlotTextbox | null = null
+
+    if (all.length === 0) {
+      top = createCaption('top', presetId, { enterEditing: false })
+      bottom = createCaption('bottom', presetId, { enterEditing: false })
+      createdAny = true
+    } else if (all.length === 1) {
+      bottom = all[0]
+      normalizeTextbox(bottom)
+      bottom.smTextSlot = 'bottom'
+      applyPresetPreservingTextAndSize(bottom, presetId)
+      placeTextboxBottomQuarter(canvas, bottom)
+      top = createCaption('top', presetId, { enterEditing: false })
+      createdAny = true
+    } else {
+      const sorted = sortByTop(all)
+      top = sorted[0]
+      bottom = sorted[1]
+      normalizeTextbox(top)
+      normalizeTextbox(bottom)
+      top.smTextSlot = 'top'
+      bottom.smTextSlot = 'bottom'
+      applyPresetPreservingTextAndSize(top, presetId)
+      applyPresetPreservingTextAndSize(bottom, presetId)
+      placeTextboxAtRatio(top, 0.18)
+      placeTextboxBottomQuarter(canvas, bottom)
+    }
+
+    if (top && bottom) {
+      top.smTextSlot = 'top'
+      bottom.smTextSlot = 'bottom'
+      canvas.discardActiveObject()
+      canvas.requestRenderAll()
+    }
+
+    return { top, bottom, createdAny }
+  }
+
+  const collapseToSingleCaption = (): SlotTextbox | null => {
+    if (!canvas) return null
+    enforceCaptionLimit()
+    const all = sortByTop(getAllTextboxes())
+    if (all.length === 0) return null
+
+    const activeObj = canvas.getActiveObject()
+    let keep: SlotTextbox | null = null
+    if (activeObj && activeObj.type === 'textbox' && activeObj instanceof fabric.Textbox) {
+      keep = toSlotTextbox(activeObj)
+    }
+    if (!keep) keep = all[all.length - 1]
+
+    all.forEach(tb => {
+      if (tb !== keep) canvas.remove(tb)
+    })
+    keep.smTextSlot = 'single'
+    normalizeTextbox(keep)
+    canvas.discardActiveObject()
+    canvas.requestRenderAll()
+    return keep
+  }
 
   // Helper: capture current bubbles as a minimal, restorable snapshot
   const snapshotBubbles = (canvas: fabric.Canvas): Array<{ style: BubbleStyle; tail: BubbleTail; tailSize: BubbleTailSize; position: 'top' | 'bottom'; transparent: boolean }> => {
@@ -93,55 +368,55 @@ export default function TextPanel({ canvas, disabled = false, onCreateAnother, a
     const onSel = (e: { selected?: fabric.Object[] }) => {
       const obj = e.selected?.[0]
       if (obj && obj.type === 'textbox' && obj instanceof fabric.Textbox) {
-        setSelectedPreset('memeClassic') // neutral; preset detection skipped for now
-        // Attach constraints if not yet
-        attachTextboxConstraints(canvas, obj)
-        attachTextboxControls(canvas, obj)
-        attachTextboxClickToEdit(obj)
+        const tb = toSlotTextbox(obj)
+        normalizeTextbox(tb)
+        const all = getAllTextboxes()
+        const slot = inferSlot(tb, all)
+        tb.smTextSlot = slot
+        setActiveSlot(slot)
       }
+      refreshSizeControl()
+    }
+    const onCleared = () => {
+      refreshSizeControl()
     }
     canvas.on('selection:created', onSel)
     canvas.on('selection:updated', onSel)
+    canvas.on('selection:cleared', onCleared)
     return () => {
       canvas.off('selection:created', onSel)
       canvas.off('selection:updated', onSel)
+      canvas.off('selection:cleared', onCleared)
     }
-  }, [canvas])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canvas, topBottomCaptions, activeSlot])
 
-  // On switching to Caption tab: remove any bubbles; auto add Preset A if no text; enter edit mode
+  // Only create text on first entry when there is no caption yet.
   useEffect(() => {
     if (!canvas || disabled || !active) return
-    // Remove all bubbles (and their grouped texts) when entering Caption
-    try {
-      removeAllBubbles(canvas, { removeGroupedTexts: true })
-    } catch { /* ignore */ }
-
-    // Enforce single caption textbox with Preset A as default
-    const all = getTextboxesFromCanvas(canvas)
-    let tb: fabric.Textbox | null = null
+    enforceCaptionLimit()
+    const all = getAllTextboxes()
     if (all.length === 0) {
-      tb = createTextboxFromPreset(canvas, 'memeClassic')
-      attachTextboxConstraints(canvas, tb)
-      attachTextboxControls(canvas, tb)
-      attachTextboxClickToEdit(tb)
+      if (topBottomCaptions) {
+        const { bottom } = ensureTopBottomCaptions(selectedPreset)
+        if (bottom) {
+          setActiveSlot('bottom')
+          // Only first text creation enters editing
+          enterEditingWithCaret(bottom, canvas)
+        }
+      } else {
+        const tb = createCaption('single', selectedPreset, { enterEditing: true })
+        if (tb) setActiveSlot('single')
+      }
     } else {
-      // Keep the first, remove others to ensure mutual exclusivity
-      tb = all[0]
-      all.slice(1).forEach(t => canvas.remove(t))
-      // Apply Preset A to the kept textbox
-      applyTextPresetToTextbox(tb, TEXT_PRESETS.memeClassic)
-      ensureTextboxWidth(canvas, tb)
-      attachTextboxConstraints(canvas, tb)
-      attachTextboxControls(canvas, tb)
-      attachTextboxClickToEdit(tb)
+      all.forEach(tb => normalizeTextbox(tb))
+      if (!activeSlot) {
+        setActiveSlot(topBottomCaptions && all.length === 2 ? 'bottom' : 'single')
+      }
+      refreshSizeControl()
     }
-
-    if (tb) {
-      // Enter editing with visible caret and keep controls
-      enterEditingWithCaret(tb, canvas)
-      setSelectedPreset('memeClassic')
-    }
-  }, [canvas, disabled, active])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canvas, disabled, active, topBottomCaptions, selectedPreset, activeSlot])
 
   // Build previews offscreen using Fabric
   useEffect(() => {
@@ -194,38 +469,61 @@ export default function TextPanel({ canvas, disabled = false, onCreateAnother, a
 
   const applyOrCreate = (id: TextPresetId) => {
     if (!canvas || disabled) return
-    const preset = TEXT_PRESETS[id]
-    const activeObj = canvas.getActiveObject()
-    const all = getTextboxesFromCanvas(canvas)
+    enforceCaptionLimit()
 
-    let target: fabric.Textbox | null = null
-    if (activeObj && activeObj.type === 'textbox' && activeObj instanceof fabric.Textbox) {
-      target = activeObj
-    } else if (all.length > 0) {
-      target = all[0]
+    const existing = sortByTop(getAllTextboxes())
+    if (existing.length === 0) {
+      if (topBottomCaptions) {
+        const { bottom } = ensureTopBottomCaptions(id)
+        if (bottom) {
+          setActiveSlot('bottom')
+          // First text creation can enter editing
+          enterEditingWithCaret(bottom, canvas)
+        }
+      } else {
+        const created = createCaption('single', id, { enterEditing: true })
+        if (created) setActiveSlot('single')
+      }
+      setSelectedPreset(id)
+      trackEditorEvent('style_select', {
+        style_kind: 'text',
+        text_preset: id,
+      })
+      return
     }
 
-    if (!target) {
-      // Create single textbox
-      target = createTextboxFromPreset(canvas, id)
-      attachTextboxConstraints(canvas, target)
-      attachTextboxControls(canvas, target)
-      attachTextboxClickToEdit(target)
-      placeTextboxBottomQuarter(canvas, target)
+    if (existing.length === 1) {
+      const target = existing[0]
+      target.smTextSlot = 'single'
+      applyPresetPreservingTextAndSize(target, id)
+      setActiveSlot('single')
+      canvas.discardActiveObject()
+      canvas.requestRenderAll()
+      refreshSizeControl()
     } else {
-      // Apply preset to existing, and remove any extras to enforce single caption
-      applyTextPresetToTextbox(target, preset)
-      ensureTextboxWidth(canvas, target)
-      attachTextboxConstraints(canvas, target)
-      attachTextboxControls(canvas, target)
-      attachTextboxClickToEdit(target)
-      all.filter(t => t !== target).forEach(t => canvas.remove(t))
-    }
+      const selected = getExplicitlySelectedTextbox()
+      const targets = selected ? [selected] : existing.slice(0, 2)
 
-    // Enter editing state for clarity
-    enterEditingWithCaret(target, canvas)
+      targets.forEach(tb => {
+        tb.smTextSlot = inferSlot(tb, existing)
+        applyPresetPreservingTextAndSize(tb, id)
+      })
+
+      if (selected) {
+        setActiveSlot(inferSlot(selected, existing))
+      } else {
+        // When none selected and 2 captions exist, preset applies to both.
+        canvas.discardActiveObject()
+      }
+      canvas.requestRenderAll()
+      refreshSizeControl()
+    }
 
     setSelectedPreset(id)
+    trackEditorEvent('style_select', {
+      style_kind: 'text',
+      text_preset: id,
+    })
   }
 
   return (
@@ -267,7 +565,7 @@ export default function TextPanel({ canvas, disabled = false, onCreateAnother, a
         })}
       </div>
 
-      {/* Option: remove all bubbles and keep caption */}
+      {/* Option: hide/show bubbles */}
       <div className="flex items-center gap-3">
         <Switch
           checked={noBubbles}
@@ -296,7 +594,67 @@ export default function TextPanel({ canvas, disabled = false, onCreateAnother, a
           aria-labelledby={`${idNoBubbles}-label`}
           disabled={!canvas || disabled}
         />
-        <span id={`${idNoBubbles}-label`} className="text-base font-semibold">No Speech Bubbles (keep caption)</span>
+        <span id={`${idNoBubbles}-label`} className="text-base font-semibold">Hide Bubbles</span>
+      </div>
+
+      {/* Option: keep 2 caption slots (top + bottom) */}
+      <div className="flex items-center gap-3">
+        <Switch
+          checked={topBottomCaptions}
+          onCheckedChange={(ck) => {
+            setTopBottomCaptions(ck)
+            if (!canvas || disabled) return
+            enforceCaptionLimit()
+            if (ck) {
+              ensureTopBottomCaptions(selectedPreset)
+              setActiveSlot('bottom')
+              canvas.discardActiveObject()
+            } else {
+              const keep = collapseToSingleCaption()
+              setActiveSlot(keep ? 'single' : null)
+            }
+            refreshSizeControl()
+          }}
+          aria-labelledby={`${idTopBottomCaption}-label`}
+          disabled={!canvas || disabled}
+        />
+        <span id={`${idTopBottomCaption}-label`} className="text-base font-semibold">Top &amp; Bottom Caption</span>
+      </div>
+
+      {/* Size controls for selected caption / active slot */}
+      <div className={`space-y-2 ${sizeEnabled ? '' : 'opacity-60'}`}>
+        <div className="text-sm font-semibold">Caption Size</div>
+        <div className="flex items-center gap-5">
+          {(['S', 'M', 'L'] as SizeLevel[]).map((lv) => (
+            <button
+              key={lv}
+              type="button"
+              disabled={!sizeEnabled || !canvas || disabled}
+              onClick={() => {
+                const target = resolveSizeTarget()
+                if (!target) return
+                setTextboxSize(target, lv)
+                setSizeLevel(lv)
+                const all = getAllTextboxes()
+                const slot = inferSlot(target, all)
+                target.smTextSlot = slot
+                setActiveSlot(slot)
+                refreshSizeControl()
+              }}
+              className={`inline-flex items-center gap-2 text-sm font-semibold transition-colors ${
+                sizeLevel === lv ? 'text-white' : 'text-gray-300 hover:text-white'
+              } ${(!sizeEnabled || !canvas || disabled) ? 'cursor-not-allowed' : ''}`}
+            >
+              <span
+                aria-hidden
+                className={`h-3 w-3 rounded-full border transition-colors ${
+                  sizeLevel === lv ? 'bg-primary border-primary' : 'border-gray-500 bg-transparent'
+                }`}
+              />
+              <span>{lv}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Actions: mobile shows Download + Create in one row; hide Copy on mobile */}
@@ -309,6 +667,7 @@ export default function TextPanel({ canvas, disabled = false, onCreateAnother, a
               setBusy('download')
               const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.9 })
               downloadImage(result)
+              trackEditorEvent('download_png', { source: 'text_panel' })
               success(`Image downloaded! ${(result.size / 1024).toFixed(1)}KB`)
             } catch (e) {
               showError('Failed to download image.')
@@ -339,6 +698,7 @@ export default function TextPanel({ canvas, disabled = false, onCreateAnother, a
                 setBusy('copy')
                 const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.85 })
                 await copyPNG(result.dataUrl)
+                trackEditorEvent('copy_png', { source: 'text_panel' })
                 success('Copied! Paste it anywhere (Discord/Reddit)')
                 setCopied(true)
                 setTimeout(() => setCopied(false), 1500)

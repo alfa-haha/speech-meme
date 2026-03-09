@@ -12,6 +12,7 @@ import ImageDropzone from './ImageDropzone'
 import Toolbar from './Toolbar'
 import { Type } from 'lucide-react'
 import { useIsSmallScreen } from '@/lib/hooks/useMedia'
+import { trackEditorEvent } from '@/lib/metrics/events'
 
 interface MemeEditorProps {
   className?: string
@@ -93,6 +94,9 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
     try {
       setUploading(true)
+      trackEditorEvent('upload_start', {
+        file_type: file.type,
+      })
       const canvas = fabricCanvasRef.current
       if (!canvas) return
 
@@ -109,6 +113,9 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
       console.log('Image set as background, rendering...')
       setImageLoaded(true)
+      trackEditorEvent('upload_success', {
+        file_type: file.type,
+      })
       console.log('Image upload completed successfully')
     } catch (error) {
       console.error('Error loading image:', error)
