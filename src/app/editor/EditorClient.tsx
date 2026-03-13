@@ -1,9 +1,11 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { ToastProvider } from '@/components/ui/Toast'
 import { trackEditorEvent } from '@/lib/metrics/events'
+import { getExampleTemplate, getExampleTrackingParams } from '@/lib/content/examples'
 
 const DynamicMemeEditor = dynamic(() => import('@/components/editor/MemeEditor'), {
   ssr: false,
@@ -20,13 +22,21 @@ const DynamicMemeEditor = dynamic(() => import('@/components/editor/MemeEditor')
 })
 
 export default function EditorClient() {
+  const searchParams = useSearchParams()
+  const exampleId = searchParams.get('example_id')
+  const initialTemplate = useMemo(
+    () => (searchParams.get('src') === 'examples' && exampleId ? getExampleTemplate(exampleId) : undefined),
+    [exampleId, searchParams]
+  )
+  const trackingParams = useMemo(() => getExampleTrackingParams(exampleId), [exampleId])
+
   useEffect(() => {
-    trackEditorEvent('editor_view')
-  }, [])
+    trackEditorEvent('editor_view', trackingParams)
+  }, [trackingParams])
 
   return (
     <ToastProvider>
-      <DynamicMemeEditor />
+      <DynamicMemeEditor initialTemplate={initialTemplate} />
     </ToastProvider>
   )
 }

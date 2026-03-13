@@ -107,7 +107,7 @@ export default function ImageDropzone({ onImageUpload, className = '', loading =
           <div className="text-center">
             <div className="text-base font-semibold text-gray-900">{loading ? 'Processing image…' : 'Upload your image'}</div>
             <div className="text-sm text-gray-600 mt-1">{loading ? 'Please wait a moment' : 'Click to browse or drag and drop'}</div>
-            <div className="text-xs text-gray-500 mt-2">.jpg, .jpeg, .png, .gif • Max 5 MB</div>
+            <div className="text-xs text-gray-500 mt-2">.jpg, .jpeg, .png, .gif, .webp • Max 5 MB</div>
           </div>
         </div>
 

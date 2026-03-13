@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Suspense } from 'react'
 import EditorClient from './EditorClient'
 import { compactFaqItems } from '@/lib/content/siteFaq'
 import JsonLd from '@/components/seo/JsonLd'
@@ -89,7 +90,20 @@ export default function EditorPage() {
       </header>
 
       <section id="editor-workspace" aria-label="Meme editor">
-        <EditorClient />
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 gap-4 lg:gap-8 items-start lg:grid-cols-[4fr_6fr]">
+              <div className="min-w-0">
+                <div className="relative h-[420px] w-full overflow-hidden rounded-xl border-2 border-dashed border-gray-600 bg-gray-900/30 lg:h-[560px]" />
+              </div>
+              <div className="block">
+                <div className="card-primary min-h-[240px] animate-pulse" />
+              </div>
+            </div>
+          }
+        >
+          <EditorClient />
+        </Suspense>
       </section>
 
       <section className="space-y-5 max-w-3xl">

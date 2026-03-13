@@ -16,7 +16,7 @@ export default function ExamplesPage() {
       <header className="max-w-4xl space-y-4">
         <h1 className="text-4xl md:text-5xl font-bold gradient-text">Examples</h1>
         <p className="text-lg text-gray-text leading-relaxed">
-          Start from a sample idea and remix it in one click - export a transparent PNG with no watermark.
+          Start from 8 ready-to-remix templates and jump straight into the editor with the default bubble and text state preloaded.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link href="/editor?src=examples" className="btn-primary">

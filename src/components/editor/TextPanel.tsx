@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState, useId, useRef } from 'react'
+import { useSearchParams } from 'next/navigation'
 import * as fabric from 'fabric'
 import { Download, Copy, RefreshCw, Check } from 'lucide-react'
 import { getTextSettings } from '@/lib/store/settings'
@@ -20,6 +21,8 @@ import { MAX_EXPORT_PX } from '@/lib/config/export'
 import { copyPNG, getCopyLimitations } from '@/lib/fabric/clipboard'
 import { useIsSmallScreen } from '@/lib/hooks/useMedia'
 import { trackEditorEvent } from '@/lib/metrics/events'
+import { getExampleTrackingParams } from '@/lib/content/examples'
+import TemplateExportActions from './TemplateExportActions'
 
 interface TextPanelProps {
   canvas: fabric.Canvas | null
@@ -38,6 +41,7 @@ interface SlotTextbox extends fabric.Textbox {
   smTextSlot?: TextSlot
   smSizeLevel?: SizeLevel
   smBindingsAttached?: boolean
+  smPresetId?: TextPresetId
 }
 
 const SIZE_LEVELS: Record<SizeLevel, number> = {
@@ -77,6 +81,7 @@ export default function TextPanel({
   hideBubbles = false,
   onHideBubblesChange = () => {},
 }: TextPanelProps) {
+  const searchParams = useSearchParams()
   const [selectedPreset, setSelectedPreset] = useState<TextPresetId>('memeClassic')
   const [previews, setPreviews] = useState<Record<TextPresetId, string | null>>({
     memeClassic: null,
@@ -96,6 +101,10 @@ export default function TextPanel({
   const [sizeEnabled, setSizeEnabled] = useState(false)
   const idNoBubbles = useId()
   const idTopBottomCaption = useId()
+  const exampleTrackingParams = useMemo(
+    () => (searchParams.get('src') === 'examples' ? getExampleTrackingParams(searchParams.get('example_id')) : undefined),
+    [searchParams]
+  )
   const bubblesSnapshotRef = useRef<
     Array<{ style: BubbleStyle; tail: BubbleTail; tailSize: BubbleTailSize; position: 'top' | 'bottom'; transparent: boolean }>
   | null>(null)
@@ -166,6 +175,7 @@ export default function TextPanel({
   const applyPresetPreservingTextAndSize = (tb: SlotTextbox, presetId: TextPresetId): void => {
     const text = tb.text || ''
     const lv = tb.smSizeLevel ?? nearestSizeLevel(tb.fontSize)
+    tb.smPresetId = presetId
     applyTextPresetToTextbox(tb, TEXT_PRESETS[presetId])
     tb.set('text', text)
     setTextboxSize(tb, lv)
@@ -247,6 +257,7 @@ export default function TextPanel({
     const tb = toSlotTextbox(createTextboxFromPreset(canvas, presetId, { fontSize: SIZE_LEVELS[lv] }))
     tb.smTextSlot = slot
     tb.smSizeLevel = lv
+    tb.smPresetId = presetId
     tb.smBindingsAttached = true
     normalizeTextbox(tb)
     if (slot === 'top') {
@@ -675,7 +686,7 @@ export default function TextPanel({
               setBusy('download')
               const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.9 })
               downloadImage(result)
-              trackEditorEvent('download_png', { source: 'text_panel' })
+              trackEditorEvent('download_png', { source: 'text_panel', ...exampleTrackingParams })
               success(`Image downloaded! ${(result.size / 1024).toFixed(1)}KB`)
             } catch (e) {
               showError('Failed to download image.')
@@ -692,6 +703,8 @@ export default function TextPanel({
           Download
         </button>
 
+        <TemplateExportActions canvas={canvas} disabled={disabled} />
+
         {/* Copy (desktop only) */}
         {platform.canClipboardPNG && !platform.isMobile && !isSmallScreen && (
           <button
@@ -706,7 +719,7 @@ export default function TextPanel({
                 setBusy('copy')
                 const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.85 })
                 await copyPNG(result.dataUrl)
-                trackEditorEvent('copy_png', { source: 'text_panel' })
+                trackEditorEvent('copy_png', { source: 'text_panel', ...exampleTrackingParams })
                 success('Copied! Paste it anywhere (Discord/Reddit)')
                 setCopied(true)
                 setTimeout(() => setCopied(false), 1500)

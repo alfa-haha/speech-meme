@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, useId, useRef } from 'react'
 import Image from 'next/image'
+import { useSearchParams } from 'next/navigation'
 import * as fabric from 'fabric'
 import { Copy, Download, RefreshCw, Check } from 'lucide-react'
 import { addBubble, BubbleStyle, BubbleTail, BubbleTailSize, getBubblesFromCanvas, removeAllBubbles } from '@/lib/fabric/bubble'
@@ -14,6 +15,8 @@ import { copyPNG, getCopyLimitations } from '@/lib/fabric/clipboard'
 import { useIsSmallScreen } from '@/lib/hooks/useMedia'
 import Switch from '@/components/ui/Switch'
 import { trackEditorEvent } from '@/lib/metrics/events'
+import { getExampleTrackingParams } from '@/lib/content/examples'
+import TemplateExportActions from './TemplateExportActions'
 
 interface BubblePanelProps {
   canvas: fabric.Canvas | null
@@ -39,6 +42,7 @@ export default function BubblePanel({
   active = false,
   hideBubbles = false,
 }: BubblePanelProps) {
+  const searchParams = useSearchParams()
   const [selectedStyle, setSelectedStyle] = useState<BubbleStyle>('rounded')
   // Which category tab is currently viewed (does NOT auto-apply)
   const [styleTab, setStyleTab] = useState<BubbleStyle>('rounded')
@@ -145,6 +149,10 @@ export default function BubblePanel({
   const idTransparent = useId()
   const idBottom = useId()
   const idBoth = useId()
+  const exampleTrackingParams = useMemo(
+    () => (searchParams.get('src') === 'examples' ? getExampleTrackingParams(searchParams.get('example_id')) : undefined),
+    [searchParams]
+  )
 
   const styleTabs: Array<{ id: BubbleStyle; label: string }> = [
     { id: 'rounded', label: 'Rounded Bubble' },
@@ -202,7 +210,7 @@ export default function BubblePanel({
       setBusy('download')
       const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.9 })
       downloadImage(result)
-      trackEditorEvent('download_png', { source: 'bubble_panel' })
+      trackEditorEvent('download_png', { source: 'bubble_panel', ...exampleTrackingParams })
       success(`Image downloaded! ${(result.size / 1024).toFixed(1)}KB`)
     } catch (e) {
       showError('Failed to download image.')
@@ -223,7 +231,7 @@ export default function BubblePanel({
       setBusy('copy')
       const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.85 })
       await copyPNG(result.dataUrl)
-      trackEditorEvent('copy_png', { source: 'bubble_panel' })
+      trackEditorEvent('copy_png', { source: 'bubble_panel', ...exampleTrackingParams })
       success('Copied! Paste it anywhere (Discord/Reddit)')
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
@@ -347,6 +355,8 @@ export default function BubblePanel({
           {busy === 'download' ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
           Download
         </button>
+
+        <TemplateExportActions canvas={canvas} disabled={!imageLoaded} />
 
         {/* Copy (desktop only) */}
         {showCopy && (

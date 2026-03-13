@@ -16,7 +16,7 @@ export default function ExamplesGallery() {
   const visibleExamples =
     activeCategory === 'all'
       ? exampleTemplates
-      : exampleTemplates.filter((example) => example.primary_category === activeCategory)
+      : exampleTemplates.filter((example) => example.category === activeCategory)
 
   return (
     <section className="space-y-5">
@@ -42,30 +42,56 @@ export default function ExamplesGallery() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {visibleExamples.map((example) => (
-          <article key={example.example_id} className="card-primary flex h-full flex-col gap-4 p-4">
-            <div className="rounded-lg border border-white/10 bg-black/10 p-3">
-              <Image
-                src={example.preview_img}
-                alt={`${example.title} example thumbnail`}
-                width={512}
-                height={512}
-                className="h-auto w-full rounded-md"
-              />
-            </div>
-            <div className="space-y-2">
-              <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                {example.tag}
-              </span>
-              <h2 className="min-h-[48px] text-base font-semibold text-light-text">{example.title}</h2>
-              <p className="text-sm leading-relaxed text-gray-text">{example.micro_copy}</p>
-            </div>
-            <Link href={buildExampleRemixHref(example.example_id)} className="btn-secondary mt-auto w-full">
-              Remix
-            </Link>
-          </article>
-        ))}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {visibleExamples.map((example) => {
+          const fallbackTag = example.primary_mode.slice(0, 1).toUpperCase() + example.primary_mode.slice(1)
+          const candidateTags = example.tags.length > 0 ? example.tags : [fallbackTag]
+          const displayTags: string[] = []
+          const seen = new Set<string>()
+
+          for (const tag of candidateTags) {
+            const normalized = tag.trim().toLowerCase()
+            if (!normalized || seen.has(normalized)) continue
+            seen.add(normalized)
+            displayTags.push(tag.trim())
+            if (displayTags.length >= 2) break
+          }
+
+          return (
+            <article key={example.example_id} className="card-primary flex h-full flex-col gap-4 p-4">
+              <div className="rounded-lg border border-white/10 bg-black/10 p-3">
+                <Image
+                  src={example.preview_img}
+                  alt={`${example.title} example thumbnail`}
+                  width={512}
+                  height={512}
+                  className="h-auto w-full rounded-md"
+                />
+              </div>
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  {displayTags.map((tag, index) => (
+                    <span
+                      key={`${example.example_id}-${tag}-${index}`}
+                      className={
+                        index === 0
+                          ? 'inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary'
+                          : 'inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-gray-text'
+                      }
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <h2 className="min-h-[48px] text-base font-semibold text-light-text">{example.title}</h2>
+                <p className="text-sm leading-relaxed text-gray-text">{example.micro_copy}</p>
+              </div>
+              <Link href={buildExampleRemixHref(example.example_id)} className="btn-secondary mt-auto w-full">
+                Remix
+              </Link>
+            </article>
+          )
+        })}
       </div>
 
       {visibleExamples.length === 0 ? (

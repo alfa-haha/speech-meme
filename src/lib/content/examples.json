@@ -1,211 +1,417 @@
 [
   {
     "example_id": "discord_surprised_cat",
-    "title": "Surprised Cat",
-    "primary_category": "discord-reactions",
-    "tag": "Animal",
-    "micro_copy": "1 bubble · bold emphasis · sticker-style",
-    "intended_use": "discord-sticker",
-    "preview_img": "/brand/android-chrome-512x512.png",
-    "editor_img": "/brand/android-chrome-512x512.png",
-    "preset": "boldEmphasis",
+    "title": "Discord Surprised Cat",
+    "category": "discord-reaction",
+    "primary_mode": "reaction",
+    "micro_copy": "Perfect for shocked replies, WTF moments, and instant Discord reactions.",
+    "tags": [
+      "Reaction",
+      "Discord"
+    ],
+    "preview_img": "/examples/preview/discord_surprised_cat_preview.png",
+    "editor_img": "/examples/editor/discord_surprised_cat_bg.webp",
     "bubble_count": 1,
-    "bubbles": [
+    "bubble_style_ids": [
+      "big_tail_left"
+    ],
+    "preset": "memeClassic",
+    "text_1": "WHAT?!",
+    "intended_use": "discord-sticker",
+    "src": "examples",
+    "bubble": {
+      "enabled": true,
+      "styleGroup": "rounded",
+      "styleId": "big_tail_left",
+      "transparent": false,
+      "top": true,
+      "bottom": false,
+      "style_ids": [
+        "big_tail_left"
+      ]
+    },
+    "captions": [
       {
-        "bubble_style_id": "big_tail_center",
-        "position": "top",
-        "text": "WHAT?!"
+        "slot": "single",
+        "text": "WHAT?!",
+        "preset": "memeClassic",
+        "sizeLevel": "l",
+        "x": 0.529,
+        "y": 0.2635,
+        "width": 0.6125
       }
     ]
   },
   {
-    "example_id": "discord_agree_dog",
+    "example_id": "discord_agreening_dog",
     "title": "Agreeing Dog",
-    "primary_category": "discord-reactions",
-    "tag": "Quick Reply",
-    "micro_copy": "1 bubble · clean dialogue · quick reply",
-    "intended_use": "discord-sticker",
-    "preview_img": "/brand/android-chrome-512x512.png",
-    "editor_img": "/brand/android-chrome-512x512.png",
-    "preset": "cleanDialogue",
+    "category": "discord-reaction",
+    "primary_mode": "reaction",
+    "micro_copy": "Use this for quick agreement, casual approval, and easy reaction replies.",
+    "tags": [
+      "Reaction",
+      "Discord"
+    ],
+    "preview_img": "/examples/preview/discord_agreening_dog_preview.png",
+    "editor_img": "/examples/editor/discord_agreening_dog_bg.webp",
     "bubble_count": 1,
-    "bubbles": [
+    "bubble_style_ids": [
+      "tail_left"
+    ],
+    "preset": "funnyCartoon",
+    "text_1": "yep!",
+    "intended_use": "discord-sticker",
+    "src": "examples",
+    "bubble": {
+      "enabled": true,
+      "styleGroup": "rounded",
+      "styleId": "tail_left",
+      "transparent": false,
+      "top": true,
+      "bottom": false,
+      "style_ids": [
+        "tail_left"
+      ]
+    },
+    "captions": [
       {
-        "bubble_style_id": "tail_center",
-        "position": "top",
-        "text": "yep."
+        "slot": "single",
+        "text": "yep!",
+        "preset": "funnyCartoon",
+        "sizeLevel": "l",
+        "x": 0.2343,
+        "y": 0.5451,
+        "width": 0.2644
       }
     ]
   },
   {
-    "example_id": "discord_lfg",
+    "example_id": "discord_excited_lfg",
     "title": "Excited LFG",
-    "primary_category": "discord-reactions",
-    "tag": "Hype",
-    "micro_copy": "1 bubble · funny cartoon · hype reaction",
+    "category": "discord-reaction",
+    "primary_mode": "reaction",
+    "micro_copy": "Great for hype moments, game wins, launches, and celebratory group chat energy.",
+    "tags": [
+      "Reaction",
+      "Discord"
+    ],
+    "preview_img": "/examples/preview/discord_excited_lfg_preview.png",
+    "editor_img": "/examples/editor/discord_excited_lfg_bg.webp",
+    "bubble_count": 1,
+    "bubble_style_ids": [
+      "rectangle_big_tail_center"
+    ],
+    "preset": "memeClassic",
+    "text_1": "LFG!!!",
     "intended_use": "discord-sticker",
-    "preview_img": "/brand/android-chrome-512x512.png",
-    "editor_img": "/brand/android-chrome-512x512.png",
-    "preset": "funnyCartoon",
-    "bubble_count": 1,
-    "bubbles": [
+    "src": "examples",
+    "bubble": {
+      "enabled": true,
+      "styleGroup": "rectangle",
+      "styleId": "rectangle_big_tail_center",
+      "transparent": false,
+      "top": true,
+      "bottom": false,
+      "style_ids": [
+        "rectangle_big_tail_center"
+      ]
+    },
+    "captions": [
       {
-        "bubble_style_id": "big_tail_left",
-        "position": "top",
-        "text": "LFG!"
+        "slot": "single",
+        "text": "LFG!!!",
+        "preset": "memeClassic",
+        "sizeLevel": "l",
+        "x": 0.4849,
+        "y": 0.0686,
+        "width": 0.6125
       }
     ]
   },
   {
-    "example_id": "dialogue_battery_in_my_dreams",
-    "title": "Phone vs Reality",
-    "primary_category": "dialogue-memes",
-    "tag": "Relatable",
-    "micro_copy": "2 bubbles · meme classic · classic flip",
-    "intended_use": "dialogue-meme",
-    "preview_img": "/brand/android-chrome-512x512.png",
-    "editor_img": "/brand/android-chrome-512x512.png",
-    "preset": "memeClassic",
-    "bubble_count": 2,
-    "bubbles": [
-      {
-        "bubble_style_id": "rectangle_tail_left",
-        "position": "top",
-        "text": "Battery full!"
-      },
-      {
-        "bubble_style_id": "rectangle_tail_right",
-        "position": "bottom",
-        "text": "...in my dreams."
-      }
-    ]
-  },
-  {
-    "example_id": "dialogue_gym_or_netflix",
-    "title": "Lazy Weekend",
-    "primary_category": "dialogue-memes",
-    "tag": "Relatable",
-    "micro_copy": "2 bubbles · clean dialogue · relatable",
-    "intended_use": "dialogue-meme",
-    "preview_img": "/brand/android-chrome-512x512.png",
-    "editor_img": "/brand/android-chrome-512x512.png",
-    "preset": "cleanDialogue",
-    "bubble_count": 2,
-    "bubbles": [
-      {
-        "bubble_style_id": "tail_left",
-        "position": "top",
-        "text": "Gym time!"
-      },
-      {
-        "bubble_style_id": "tail_right",
-        "position": "bottom",
-        "text": "Or Netflix?"
-      }
-    ]
-  },
-  {
-    "example_id": "dialogue_proper_vs_quick",
-    "title": "Proper vs Quick",
-    "primary_category": "dialogue-memes",
-    "tag": "Universal",
-    "micro_copy": "2 bubbles · bold emphasis · universal template",
-    "intended_use": "dialogue-meme",
-    "preview_img": "/brand/android-chrome-512x512.png",
-    "editor_img": "/brand/android-chrome-512x512.png",
-    "preset": "boldEmphasis",
-    "bubble_count": 2,
-    "bubbles": [
-      {
-        "bubble_style_id": "rectangle_big_tail_left",
-        "position": "top",
-        "text": "Let's do it properly."
-      },
-      {
-        "bubble_style_id": "rectangle_big_tail_right",
-        "position": "bottom",
-        "text": "Let's do it quickly."
-      }
-    ]
-  },
-  {
-    "example_id": "work_quick_question",
+    "example_id": "dialogue_quick_question",
     "title": "Quick Question",
-    "primary_category": "dialogue-memes",
-    "tag": "Team Chat",
-    "micro_copy": "2 bubbles · meme classic · team chat staple",
-    "intended_use": "team-chat",
-    "preview_img": "/brand/android-chrome-512x512.png",
-    "editor_img": "/brand/android-chrome-512x512.png",
-    "preset": "memeClassic",
+    "category": "dialogue-meme",
+    "primary_mode": "dialogue",
+    "micro_copy": "A perfect template for meetings, DMs, and every \"this will be quick\" moment.",
+    "tags": [
+      "Dialogue",
+      "Work Chat"
+    ],
+    "preview_img": "/examples/preview/dialogue_quick_question_preview.png",
+    "editor_img": "/examples/editor/dialogue_quick_question_bg.webp",
     "bubble_count": 2,
-    "bubbles": [
+    "bubble_style_ids": [
+      "tail_left",
+      "tail_left"
+    ],
+    "preset": "funnyCartoon",
+    "text_1": "It's never quick.",
+    "text_2": "Quick question...",
+    "intended_use": "dialogue",
+    "src": "examples",
+    "bubble": {
+      "enabled": true,
+      "styleGroup": [
+        "rounded",
+        "rounded"
+      ],
+      "styleId": [
+        "tail_left",
+        "tail_left"
+      ],
+      "transparent": false,
+      "top": true,
+      "bottom": true,
+      "style_ids": [
+        "tail_left",
+        "tail_left"
+      ]
+    },
+    "captions": [
       {
-        "bubble_style_id": "rectangle_tail_left",
-        "position": "top",
-        "text": "Quick question..."
+        "slot": "bottom",
+        "text": "Quick question...",
+        "preset": "animeSubtitle",
+        "sizeLevel": "m",
+        "x": 0.6253,
+        "y": 0.1266,
+        "width": 0.6102
       },
       {
-        "bubble_style_id": "rectangle_tail_right",
-        "position": "bottom",
-        "text": "It's never quick."
+        "slot": "top",
+        "text": "It's never quick.",
+        "preset": "funnyCartoon",
+        "sizeLevel": "m",
+        "x": 0.5916,
+        "y": 0.8563,
+        "width": 0.6079
       }
     ]
   },
   {
-    "example_id": "animal_monday_owl",
-    "title": "Grumpy Owl Monday",
-    "primary_category": "overlay-stickers",
-    "tag": "Animal",
-    "micro_copy": "1 bubble · meme classic · evergreen mood",
-    "intended_use": "overlay-sticker",
-    "preview_img": "/brand/android-chrome-512x512.png",
-    "editor_img": "/brand/android-chrome-512x512.png",
-    "preset": "memeClassic",
-    "bubble_count": 1,
-    "bubbles": [
-      {
-        "bubble_style_id": "tail_right",
-        "position": "top",
-        "text": "Monday?"
-      }
-    ]
-  },
-  {
-    "example_id": "animal_penguin_party",
-    "title": "Dancing Penguin",
-    "primary_category": "overlay-stickers",
-    "tag": "Animal",
-    "micro_copy": "1 bubble · funny cartoon · quick fun",
-    "intended_use": "overlay-sticker",
-    "preview_img": "/brand/android-chrome-512x512.png",
-    "editor_img": "/brand/android-chrome-512x512.png",
+    "example_id": "dialogue_phone_reality",
+    "title": "Phone vs Reality",
+    "category": "dialogue-meme",
+    "primary_mode": "dialogue",
+    "micro_copy": "Ideal for expectation-vs-reality jokes, everyday fails, and punchline remixes.",
+    "tags": [
+      "Dialogue",
+      "Relatable"
+    ],
+    "preview_img": "/examples/preview/dialogue_phone_reality_preview.png",
+    "editor_img": "/examples/editor/dialogue_phone_reality_bg.webp",
+    "bubble_count": 2,
+    "bubble_style_ids": [
+      "tail_left",
+      "tail_left"
+    ],
     "preset": "funnyCartoon",
-    "bubble_count": 1,
-    "bubbles": [
+    "text_1": "CRAZY full!",
+    "text_2": "in my dreams...",
+    "intended_use": "dialogue",
+    "src": "examples",
+    "bubble": {
+      "enabled": true,
+      "styleGroup": [
+        "rounded",
+        "rounded"
+      ],
+      "styleId": [
+        "tail_left",
+        "tail_left"
+      ],
+      "transparent": false,
+      "top": true,
+      "bottom": true,
+      "style_ids": [
+        "tail_left",
+        "tail_left"
+      ]
+    },
+    "captions": [
       {
-        "bubble_style_id": "big_tail_center",
-        "position": "top",
-        "text": "party."
+        "slot": "top",
+        "text": "CRAZY full!",
+        "preset": "funnyCartoon",
+        "sizeLevel": "l",
+        "x": 0.587,
+        "y": 0.1266,
+        "width": 0.6079
+      },
+      {
+        "slot": "bottom",
+        "text": "in my dreams...",
+        "preset": "funnyCartoon",
+        "sizeLevel": "m",
+        "x": 0.5777,
+        "y": 0.847,
+        "width": 0.6079
       }
     ]
   },
   {
-    "example_id": "overlay_side_eye_sticker",
-    "title": "Side-Eye Sticker",
-    "primary_category": "overlay-stickers",
-    "tag": "Sarcasm",
-    "micro_copy": "1 bubble · clean dialogue · overlay-ready",
-    "intended_use": "overlay-sticker",
-    "preview_img": "/brand/android-chrome-512x512.png",
-    "editor_img": "/brand/android-chrome-512x512.png",
-    "preset": "cleanDialogue",
-    "bubble_count": 1,
-    "bubbles": [
+    "example_id": "dialogue_lazy_weekend",
+    "title": "Lazy Weekend",
+    "category": "dialogue-meme",
+    "primary_mode": "dialogue",
+    "micro_copy": "Best for weekend mood swings, lazy decisions, and small relatable life jokes.",
+    "tags": [
+      "Dialogue",
+      "Relatable"
+    ],
+    "preview_img": "/examples/preview/dialogue_lazy_weekend_preview.png",
+    "editor_img": "/examples/editor/dialogue_lazy_weekend_bg.webp",
+    "bubble_count": 2,
+    "bubble_style_ids": [
+      "big_tail_center",
+      "big_tail_center"
+    ],
+    "preset": "funnyCartoon",
+    "text_1": "GYM TIME!",
+    "text_2": "...or just lie down.",
+    "intended_use": "dialogue",
+    "src": "examples",
+    "bubble": {
+      "enabled": true,
+      "styleGroup": [
+        "rounded",
+        "rounded"
+      ],
+      "styleId": [
+        "big_tail_center",
+        "big_tail_center"
+      ],
+      "transparent": false,
+      "top": true,
+      "bottom": true,
+      "style_ids": [
+        "big_tail_center",
+        "big_tail_center"
+      ]
+    },
+    "captions": [
       {
-        "bubble_style_id": "tail_center",
-        "position": "top",
-        "text": "sure..."
+        "slot": "top",
+        "text": "GYM TIME!",
+        "preset": "funnyCartoon",
+        "sizeLevel": "m",
+        "x": 0.4733,
+        "y": 0.0581,
+        "width": 0.6079
+      },
+      {
+        "slot": "bottom",
+        "text": "...or just lie down.",
+        "preset": "funnyCartoon",
+        "sizeLevel": "m",
+        "x": 0.4756,
+        "y": 0.9213,
+        "width": 0.6079
+      }
+    ]
+  },
+  {
+    "example_id": "overlay_monday_mood",
+    "title": "Monday Mood",
+    "category": "discord-reaction",
+    "primary_mode": "reaction",
+    "micro_copy": "Made for transparent mood stickers, short reactions, and simple overlay-style exports.",
+    "tags": [
+      "Sticker",
+      "Overlay"
+    ],
+    "preview_img": "/examples/preview/overlay_monday_mood_preview.png",
+    "editor_img": "/examples/editor/overlay_monday_mood_bg.webp",
+    "bubble_count": 1,
+    "bubble_style_ids": [
+      "tail_left"
+    ],
+    "preset": "funnyCartoon",
+    "text_1": "Mmm...onday!!!",
+    "intended_use": "discord-sticker",
+    "src": "examples",
+    "bubble": {
+      "enabled": false,
+      "styleGroup": "rounded",
+      "styleId": "tail_left",
+      "transparent": false,
+      "top": false,
+      "bottom": false,
+      "style_ids": [
+        "tail_left"
+      ]
+    },
+    "captions": [
+      {
+        "slot": "single",
+        "text": "Mmm...onday!!!",
+        "preset": "funnyCartoon",
+        "sizeLevel": "l",
+        "x": 0.478,
+        "y": 0.4561,
+        "width": 0.6079
+      }
+    ]
+  },
+  {
+    "example_id": "dialogue_proper_quick",
+    "title": "Proper vs Quick",
+    "category": "dialogue-meme",
+    "primary_mode": "dialogue",
+    "micro_copy": "A flexible format for workflow debates, team banter, and fast remixable punchlines.",
+    "tags": [
+      "Dialogue",
+      "Work Chat"
+    ],
+    "preview_img": "/examples/preview/dialogue_proper_quick_preview.png",
+    "editor_img": "/examples/editor/dialogue_proper_quick_bg.webp",
+    "bubble_count": 2,
+    "bubble_style_ids": [
+      "tail_right",
+      "tail_right"
+    ],
+    "preset": "memeClassic",
+    "text_1": "Let's do it properly.",
+    "text_2": "Let's do it quick.",
+    "intended_use": "dialogue",
+    "src": "examples",
+    "bubble": {
+      "enabled": true,
+      "styleGroup": [
+        "rounded",
+        "rounded"
+      ],
+      "styleId": [
+        "tail_right",
+        "tail_right"
+      ],
+      "transparent": false,
+      "top": true,
+      "bottom": true,
+      "style_ids": [
+        "tail_right",
+        "tail_right"
+      ]
+    },
+    "captions": [
+      {
+        "slot": "top",
+        "text": "Let's do it properly.",
+        "preset": "memeClassic",
+        "sizeLevel": "m",
+        "x": 0.3643,
+        "y": 0.1185,
+        "width": 0.6125
+      },
+      {
+        "slot": "bottom",
+        "text": "Let's do it quick.",
+        "preset": "memeClassic",
+        "sizeLevel": "m",
+        "x": 0.413,
+        "y": 0.8679,
+        "width": 0.6125
       }
     ]
   }

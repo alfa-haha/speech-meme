@@ -12,6 +12,24 @@ export interface ImageLoadOptions {
   fitMarginPx?: number
 }
 
+type SourcedImage = fabric.Image & {
+  smSourcePath?: string
+}
+
+function normalizeSourcePath(imageUrl: string): string | undefined {
+  const raw = imageUrl.trim()
+  if (!raw) return undefined
+  if (raw.startsWith('data:') || raw.startsWith('blob:')) return undefined
+  if (raw.startsWith('/')) return raw
+
+  try {
+    const url = new URL(raw)
+    return url.pathname || undefined
+  } catch {
+    return undefined
+  }
+}
+
 /**
  * Load and scale image to fit canvas dimensions
  */
@@ -104,6 +122,7 @@ export async function setBackgroundImage(
       selectable: false,
       evented: false,
     })
+    ;(img as SourcedImage).smSourcePath = normalizeSourcePath(imageUrl)
 
     canvas.backgroundImage = img
     // Ensure it fits the visible white frame (with margin) immediately

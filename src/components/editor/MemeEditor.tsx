@@ -13,15 +13,18 @@ import Toolbar from './Toolbar'
 import { Type } from 'lucide-react'
 import { useIsSmallScreen } from '@/lib/hooks/useMedia'
 import { trackEditorEvent } from '@/lib/metrics/events'
+import { applyExampleTemplate } from '@/lib/content/applyExampleTemplate'
+import type { ExampleTemplate } from '@/lib/content/examples'
 
 interface MemeEditorProps {
   className?: string
+  initialTemplate?: ExampleTemplate
 }
 
-export default function MemeEditor({ className = '' }: MemeEditorProps) {
+export default function MemeEditor({ className = '', initialTemplate }: MemeEditorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fabricCanvasRef = useRef<fabric.Canvas | null>(null)
-  // const [canvasReady, setCanvasReady] = useState(false)
+  const [canvasReady, setCanvasReady] = useState(false)
   const [imageLoaded, setImageLoaded] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [activeTab, setActiveTab] = useState<'bubble' | 'text'>('bubble')
@@ -47,7 +50,7 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
 
     console.log('Canvas initialized:', canvas)
     fabricCanvasRef.current = canvas
-    // setCanvasReady(true)
+    setCanvasReady(true)
 
     // Initialize undo/redo functionality
     initializeUndoRedo(canvas, {
@@ -77,6 +80,7 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
       if (fabricCanvasRef.current) {
         disposeCanvas(fabricCanvasRef.current)
       }
+      setCanvasReady(false)
       try { cleanupDblclick() } catch { /* ignore */ }
       // Cleanup keyboard listeners
       try { cleanupTextShortcuts() } catch { /* ignore */ }
@@ -132,6 +136,29 @@ export default function MemeEditor({ className = '' }: MemeEditorProps) {
     clearCanvas(fabricCanvasRef.current)
     setImageLoaded(false)
   }
+
+  useEffect(() => {
+    if (!canvasReady || !fabricCanvasRef.current || !initialTemplate) return
+
+    let cancelled = false
+
+    const loadTemplate = async () => {
+      try {
+        await applyExampleTemplate(fabricCanvasRef.current!, initialTemplate)
+        if (!cancelled) {
+          setImageLoaded(true)
+        }
+      } catch (error) {
+        console.error('Failed to apply example template:', error)
+      }
+    }
+
+    void loadTemplate()
+
+    return () => {
+      cancelled = true
+    }
+  }, [canvasReady, initialTemplate])
 
   
   return (
