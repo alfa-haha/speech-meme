@@ -23,7 +23,7 @@ export default function ExamplesPage() {
             Open Editor
           </Link>
           <Link href="/discord-speech-bubble-maker" className="btn-secondary">
-            View Discord Examples
+            Discord Speech Bubble Meme Maker
           </Link>
         </div>
       </header>

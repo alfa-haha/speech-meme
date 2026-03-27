@@ -130,7 +130,7 @@ export default function AddSpeechBubbleToImagePage() {
               Speech bubble generator overview
             </Link>
             <Link href="/discord-speech-bubble-maker" className="card-primary hover:border-primary/40 transition-colors">
-              Discord speech bubble maker
+              Discord speech bubble meme maker
             </Link>
           </div>
         </div>
