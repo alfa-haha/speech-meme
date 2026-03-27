@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'Discord Speech Bubble Maker - Transparent PNG, No Watermark',
   description:
-    'Make Discord-ready speech bubble images in seconds. Export transparent PNG with no watermark. Private in-browser editing, 15 bubble styles, 5 text presets, max 2 bubbles (PNG only). Desktop copy supported.',
+    'Make Discord-ready speech bubble images in seconds. Export transparent PNG with no watermark, or a Discord-friendly static GIF. Private in-browser editing, 15 bubble styles, 5 text presets, max 2 bubbles. Desktop copy supported.',
   path: '/discord-speech-bubble-maker/',
 })
 
@@ -79,7 +79,7 @@ export default function DiscordSpeechBubbleMakerPage() {
             <p className="text-sm font-semibold text-primary mb-2">Step 3</p>
             <h3 className="text-xl font-semibold mb-2">Export Transparent PNG</h3>
             <p className="text-gray-text">
-              Download a clean PNG for Discord sharing (PNG only, GIF not supported yet). On desktop, you can also copy
+              Download a clean PNG for Discord sharing, or export a Discord-friendly static GIF. On desktop, you can also copy
               the PNG to your clipboard.
             </p>
           </article>
@@ -129,7 +129,7 @@ export default function DiscordSpeechBubbleMakerPage() {
         </p>
         <p className="text-gray-text leading-relaxed">
           The editor includes 15 bubble styles and 5 text presets for different dialogue aesthetics. You can add up to 2
-          speech bubbles per image in the current version. Export is PNG only (GIF export is not supported yet), and
+          speech bubbles per image in the current version. Export supports PNG plus Discord-friendly static GIF, and
           custom output sizes/HD scaling are not available at the moment. If you want a fast, watermark-free way to
           create Discord-friendly speech bubble images with transparent background support, SpeechMeme keeps the workflow
           lightweight: upload -&gt; edit -&gt; export.

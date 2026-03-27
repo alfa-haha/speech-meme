@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'Transparent Speech Bubble PNG - Overlay Export',
   description:
-    'Create transparent speech bubble PNG overlays online. Export no watermark PNG with private in-browser editing. 15 bubble styles, 5 text presets, max 2 bubbles (PNG only).',
+    'Create transparent speech bubble PNG overlays online. Export no watermark PNG with private in-browser editing, or a Discord-friendly static GIF. 15 bubble styles, 5 text presets, max 2 bubbles.',
   path: '/transparent-speech-bubble-png/',
 })
 
@@ -74,7 +74,7 @@ export default function TransparentSpeechBubblePngPage() {
             <p className="text-sm font-semibold text-primary mb-2">Step 3</p>
             <h3 className="text-xl font-semibold mb-2">Export Transparent PNG</h3>
             <p className="text-gray-text">
-              Download a transparent PNG for easy layering (PNG only, GIF not supported yet).
+              Download a transparent PNG for easy layering, or export a Discord-friendly static GIF when you need reuse in chat apps.
             </p>
           </article>
         </div>
@@ -100,7 +100,7 @@ export default function TransparentSpeechBubblePngPage() {
         </p>
         <p className="text-gray-text leading-relaxed">
           You get 15 bubble styles and 5 text presets to match different dialogue aesthetics. The current version
-          supports up to 2 speech bubbles per image. Export is PNG only (GIF export is not supported yet), and custom
+          supports up to 2 speech bubbles per image. Export supports PNG plus Discord-friendly static GIF, and custom
           output sizes/HD scaling aren&apos;t available right now. For creators who want transparent bubble overlays
           without watermark restrictions, SpeechMeme provides a fast, browser-based workflow. The tool is optimized for
           static image creation where clean edges and predictable PNG output are more important than advanced animation

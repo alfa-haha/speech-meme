@@ -9,7 +9,7 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'Speech Bubble Editor — Transparent PNG, No Watermark',
   description:
-    'Add speech bubbles and captions to any image online. Export transparent PNG with no watermark. Private in-browser editing, 15 bubble styles, 5 text presets, max 2 bubbles. PNG only.',
+    'Add speech bubbles and captions to any image online. Export transparent PNG with no watermark, or a Discord-friendly static GIF. Private in-browser editing, 15 bubble styles, 5 text presets, max 2 bubbles.',
   path: '/editor/',
 })
 
@@ -44,7 +44,7 @@ export default function EditorPage() {
           isAccessibleForFree: true,
           browserRequirements: 'Modern browser. Copy PNG is available on desktop browsers.',
           description:
-            'Free speech bubble editor with private in-browser editing. Export transparent PNG with no watermark. Includes 15 bubble styles, 5 text presets, and supports up to 2 bubbles per image. PNG only.',
+            'Free speech bubble editor with private in-browser editing. Export transparent PNG with no watermark, or a Discord-friendly static GIF. Includes 15 bubble styles, 5 text presets, and supports up to 2 bubbles per image.',
           featureList: [
             'Transparent PNG export',
             'No watermark',
@@ -53,7 +53,7 @@ export default function EditorPage() {
             '5 text presets',
             'Maximum 2 bubbles per image',
             'Desktop copy PNG to clipboard',
-            'PNG only export (no GIF yet)',
+            'Discord-friendly static GIF export',
           ],
           offers: {
             '@type': 'Offer',
@@ -85,7 +85,7 @@ export default function EditorPage() {
           ))}
         </ul>
         <p className="text-sm text-gray-text">
-          PNG export only (GIF not supported yet). Copy PNG works on desktop browsers.
+          Download PNG by default, or export a Discord-friendly static GIF. Copy PNG works on desktop browsers.
         </p>
       </header>
 
@@ -128,7 +128,7 @@ export default function EditorPage() {
         <p className="text-gray-text leading-8">
           The editor includes 15 bubble styles and 5 text presets to match different meme and
           dialogue looks. You can add up to 2 speech bubbles per image in the current version.
-          Export is PNG only (GIF export is not supported yet), and custom output sizes/HD scaling
+          Export supports PNG plus Discord-friendly static GIF, and custom output sizes/HD scaling
           are not available at the moment. If you need a fast, watermark-free speech bubble
           generator for static images with transparent background support, SpeechMeme is designed to
           get you from upload to export in one clean workflow.

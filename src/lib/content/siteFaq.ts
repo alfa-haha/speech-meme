@@ -22,6 +22,6 @@ export const compactFaqItems: FaqItem[] = [
   {
     question: 'Is there a limit on how many speech bubbles I can add? Do you support GIF?',
     answer:
-      'You can add up to 2 speech bubbles per image in the current version. Export is PNG only, GIF export is not supported yet. Editing is private in-browser, and PNG exports have no watermark.',
+      'You can add up to 2 speech bubbles per image in the current version. Export supports PNG plus a Discord-friendly static GIF option. Editing is private in-browser, and PNG exports have no watermark.',
   },
 ]

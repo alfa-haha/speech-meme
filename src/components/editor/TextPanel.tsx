@@ -1,9 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState, useId, useRef } from 'react'
-import { useSearchParams } from 'next/navigation'
 import * as fabric from 'fabric'
-import { Download, Copy, RefreshCw, Check } from 'lucide-react'
+import { RefreshCw, Check } from 'lucide-react'
 import { getTextSettings } from '@/lib/store/settings'
 import { applyTextPresetToTextbox, createTextboxFromPreset, TEXT_PRESETS, type TextPresetId } from '@/lib/presets'
 import { getTextboxesFromCanvas } from '@/lib/fabric/text'
@@ -14,20 +13,11 @@ import { addBubble, getBubblesFromCanvas, type BubbleStyle, type BubbleTail, typ
 import { removeAllBubblesKeepText } from '@/lib/fabric/cleanup'
 import Switch from '@/components/ui/Switch'
 
-import { useToastActions } from '@/components/ui/Toast'
-import { detectPlatformFeatures, PLATFORM_FALLBACK_SNAPSHOT, type PlatformDetectionSnapshot } from '@/lib/compat/featureDetection'
-import { exportPNG, downloadImage } from '@/lib/fabric/export'
-import { MAX_EXPORT_PX } from '@/lib/config/export'
-import { copyPNG, getCopyLimitations } from '@/lib/fabric/clipboard'
-import { useIsSmallScreen } from '@/lib/hooks/useMedia'
 import { trackEditorEvent } from '@/lib/metrics/events'
-import { getExampleTrackingParams } from '@/lib/content/examples'
-import TemplateExportActions from './TemplateExportActions'
 
 interface TextPanelProps {
   canvas: fabric.Canvas | null
   disabled?: boolean
-  onCreateAnother?: () => void
   active?: boolean
   hideBubbles?: boolean
   onHideBubblesChange?: (hidden: boolean) => void
@@ -76,12 +66,10 @@ function nearestSizeLevel(fontSize: number | undefined): SizeLevel {
 export default function TextPanel({
   canvas,
   disabled = false,
-  onCreateAnother,
   active = false,
   hideBubbles = false,
   onHideBubblesChange = () => {},
 }: TextPanelProps) {
-  const searchParams = useSearchParams()
   const [selectedPreset, setSelectedPreset] = useState<TextPresetId>('memeClassic')
   const [previews, setPreviews] = useState<Record<TextPresetId, string | null>>({
     memeClassic: null,
@@ -90,21 +78,12 @@ export default function TextPanel({
     funnyCartoon: null,
     boldEmphasis: null
   })
-  const [platform, setPlatform] = useState<PlatformDetectionSnapshot>(PLATFORM_FALLBACK_SNAPSHOT)
-  const isSmallScreen = useIsSmallScreen(true)
-  const [busy, setBusy] = useState<'copy' | 'download' | null>(null)
-  const [copied, setCopied] = useState(false)
-  const { error: showError, success } = useToastActions()
   const [topBottomCaptions, setTopBottomCaptions] = useState(false)
   const [activeSlot, setActiveSlot] = useState<TextSlot | null>(null)
   const [sizeLevel, setSizeLevel] = useState<SizeLevel>('M')
   const [sizeEnabled, setSizeEnabled] = useState(false)
   const idNoBubbles = useId()
   const idTopBottomCaption = useId()
-  const exampleTrackingParams = useMemo(
-    () => (searchParams.get('src') === 'examples' ? getExampleTrackingParams(searchParams.get('example_id')) : undefined),
-    [searchParams]
-  )
   const bubblesSnapshotRef = useRef<
     Array<{ style: BubbleStyle; tail: BubbleTail; tailSize: BubbleTailSize; position: 'top' | 'bottom'; transparent: boolean }>
   | null>(null)
@@ -378,7 +357,6 @@ export default function TextPanel({
   useEffect(() => {
     const settings = getTextSettings()
     void settings // reserved for future persistence of preset id
-    setPlatform(detectPlatformFeatures())
   }, [])
 
   // Monitor canvas selection changes
@@ -676,80 +654,6 @@ export default function TextPanel({
         </div>
       </div>
 
-      {/* Actions: mobile shows Download + Create in one row; hide Copy on mobile */}
-      <div className="flex flex-row gap-3 pt-2">
-        {/* Download */}
-        <button
-          onClick={async () => {
-            if (!canvas || disabled) return
-            try {
-              setBusy('download')
-              const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.9 })
-              downloadImage(result)
-              trackEditorEvent('download_png', { source: 'text_panel', ...exampleTrackingParams })
-              success(`Image downloaded! ${(result.size / 1024).toFixed(1)}KB`)
-            } catch (e) {
-              showError('Failed to download image.')
-              console.error(e)
-            } finally {
-              setBusy(null)
-            }
-          }}
-          disabled={!canvas || disabled || busy === 'download'}
-          className={`btn-primary btn-mobile-compact flex-1 sm:flex-none text-xs sm:text-sm whitespace-nowrap tracking-tight ${(!canvas || disabled) ? 'opacity-50 cursor-not-allowed' : ''}`}
-          style={{ minWidth: 0 }}
-        >
-          {busy === 'download' ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
-          Download
-        </button>
-
-        <TemplateExportActions canvas={canvas} disabled={disabled} />
-
-        {/* Copy (desktop only) */}
-        {platform.canClipboardPNG && !platform.isMobile && !isSmallScreen && (
-          <button
-            onClick={async () => {
-              if (!canvas || disabled) return
-              const limitations = getCopyLimitations()
-              if (!limitations.supported) {
-                showError(limitations.reason || 'Copy not supported')
-                return
-              }
-              try {
-                setBusy('copy')
-                const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.85 })
-                await copyPNG(result.dataUrl)
-                trackEditorEvent('copy_png', { source: 'text_panel', ...exampleTrackingParams })
-                success('Copied! Paste it anywhere (Discord/Reddit)')
-                setCopied(true)
-                setTimeout(() => setCopied(false), 1500)
-              } catch (e) {
-                showError('Failed to copy image. Use Download instead.')
-                console.error(e)
-              } finally {
-                setBusy(null)
-              }
-            }}
-            disabled={!canvas || disabled || busy === 'copy'}
-            className={`btn-secondary btn-outline btn-mobile-compact text-xs sm:text-sm whitespace-nowrap tracking-tight ${(!canvas || disabled) ? 'opacity-50 cursor-not-allowed' : ''}`}
-            style={{ minWidth: 0 }}
-          >
-            {busy === 'copy' ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" /> : <Copy className="w-4 h-4 mr-2" />}
-            {copied ? 'Copied!' : 'Copy'}
-          </button>
-        )}
-
-        {/* Create Another */}
-        {!disabled && (
-          <button
-            onClick={() => onCreateAnother?.()}
-            className="btn-secondary btn-mobile-compact flex-1 sm:flex-none text-xs sm:text-sm whitespace-nowrap tracking-tight"
-            style={{ minWidth: 0 }}
-          >
-            Create Another
-          </button>
-        )}
-      </div>
     </div>
   )
 }

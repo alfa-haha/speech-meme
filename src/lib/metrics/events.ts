@@ -8,6 +8,7 @@ export type EditorEventName =
   | 'upload_success'
   | 'style_select'
   | 'download_png'
+  | 'download_gif'
   | 'copy_png'
 
 function sanitizeParams(params?: Record<string, EventParamValue>): Record<string, EventParamValue> {

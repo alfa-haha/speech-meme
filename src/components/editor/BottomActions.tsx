@@ -236,7 +236,7 @@ export default function BottomActions({
       <div className="mt-4 text-center text-xs text-gray-text space-y-1">
         <p>💡 <strong>Desktop users:</strong> Generate → Copy to paste directly into Discord/Reddit</p>
         <p>📱 <strong>Mobile users:</strong> Generate → Download to save to your device</p>
-        <p>⚡ Export format: PNG only, optimized for sharing (max 768px)</p>
+        <p>⚡ Export formats: PNG by default, plus Discord-friendly static GIF (max 768px)</p>
       </div>
     </div>
   )

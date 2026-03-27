@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'Speech Bubble Generator - Transparent PNG, No Watermark',
   description:
-    'Free speech bubble generator to add dialogue bubbles to any image online. Export transparent PNG with no watermark. Private in-browser editing, 15 styles, 5 text presets, max 2 bubbles (PNG only).',
+    'Free speech bubble generator to add dialogue bubbles to any image online. Export transparent PNG with no watermark, or a Discord-friendly static GIF. Private in-browser editing, 15 styles, 5 text presets, max 2 bubbles.',
   path: '/speech-bubble-generator/',
 })
 
@@ -49,7 +49,7 @@ export default function SpeechBubbleGeneratorPage() {
             <p className="text-sm font-semibold text-primary mb-2">Step 3</p>
             <h3 className="text-xl font-semibold mb-2">Export Transparent PNG</h3>
             <p className="text-gray-text">
-              Download your result as a clean PNG ready for sharing. Export is PNG only (GIF is not supported yet).
+              Download your result as a clean PNG ready for sharing, or export a Discord-friendly static GIF when you need Discord reuse.
             </p>
           </article>
         </div>
@@ -73,7 +73,7 @@ export default function SpeechBubbleGeneratorPage() {
         </p>
         <p className="text-gray-text leading-relaxed">
           This version includes 15 bubble styles and 5 text presets, and you can add up to 2 speech bubbles per image.
-          Export is PNG only (GIF export is not supported yet), and custom output sizes/HD scaling are not available at
+          Export supports PNG plus Discord-friendly static GIF, and custom output sizes/HD scaling are not available at
           the moment. If you need a lightweight, watermark-free speech bubble generator for static images, especially
           with transparent background support, SpeechMeme is designed to help you create and share quickly.
         </p>

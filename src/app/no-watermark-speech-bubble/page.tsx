@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'No Watermark Speech Bubble Editor - Free PNG Export',
   description:
-    'Create speech bubble memes with no watermark. Export transparent PNG with private in-browser editing. 15 bubble styles, 5 text presets, max 2 bubbles (PNG only).',
+    'Create speech bubble memes with no watermark. Export transparent PNG with private in-browser editing, or a Discord-friendly static GIF. 15 bubble styles, 5 text presets, max 2 bubbles.',
   path: '/no-watermark-speech-bubble/',
 })
 
@@ -74,7 +74,7 @@ export default function NoWatermarkSpeechBubblePage() {
             <p className="text-sm font-semibold text-primary mb-2">Step 3</p>
             <h3 className="text-xl font-semibold mb-2">Export Clean PNG (No Watermark)</h3>
             <p className="text-gray-text">
-              Download a clean PNG ready for sharing (PNG only, GIF not supported yet).
+              Download a clean PNG ready for sharing, or export a Discord-friendly static GIF for chat reuse.
             </p>
           </article>
         </div>
@@ -100,8 +100,8 @@ export default function NoWatermarkSpeechBubblePage() {
         </p>
         <p className="text-gray-text leading-relaxed">
           The editor includes 15 bubble styles and 5 text presets for different meme and dialogue aesthetics. You can
-          add up to 2 speech bubbles per image in the current version. Export is PNG only (GIF export is not supported
-          yet), and custom output sizes/HD scaling are not available at the moment. If you need a fast, watermark-free
+          add up to 2 speech bubbles per image in the current version. Export supports PNG plus Discord-friendly static
+          GIF, and custom output sizes/HD scaling are not available at the moment. If you need a fast, watermark-free
           speech bubble workflow for static images, SpeechMeme is designed to get you from upload to export with minimal
           friction. It is intentionally focused on clarity and output consistency rather than feature sprawl, so you can
           complete common meme and dialogue tasks with fewer decisions. For static image creators, that usually means

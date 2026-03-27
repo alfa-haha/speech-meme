@@ -5,17 +5,17 @@ import * as fabric from 'fabric'
 import { MessageCircle, Type } from 'lucide-react'
 import BubblePanel from './BubblePanel'
 import TextPanel from './TextPanel'
+import EditorExportActions from './EditorExportActions'
 import Tabs from '@/components/ui/Tabs'
 
 interface ToolbarProps {
   canvas: fabric.Canvas | null
   imageLoaded: boolean
-  onCreateAnother?: () => void
   activeTab: 'bubble' | 'text'
   onActiveTabChange: (tab: 'bubble' | 'text') => void
 }
 
-export default function Toolbar({ canvas, imageLoaded, onCreateAnother, activeTab, onActiveTabChange }: ToolbarProps) {
+export default function Toolbar({ canvas, imageLoaded, activeTab, onActiveTabChange }: ToolbarProps) {
   const [hideBubbles, setHideBubbles] = useState(false)
 
   const tabs: Array<{ id: string; label: React.ReactNode; content: React.ReactNode }> = useMemo(() => [
@@ -32,7 +32,6 @@ export default function Toolbar({ canvas, imageLoaded, onCreateAnother, activeTa
             canvas={canvas}
             disabled={!imageLoaded}
             imageLoaded={imageLoaded}
-            onCreateAnother={onCreateAnother}
             active={activeTab === 'bubble'}
             hideBubbles={hideBubbles}
           />
@@ -51,7 +50,6 @@ export default function Toolbar({ canvas, imageLoaded, onCreateAnother, activeTa
           <TextPanel
             canvas={canvas}
             disabled={!imageLoaded}
-            onCreateAnother={onCreateAnother}
             active={activeTab === 'text'}
             hideBubbles={hideBubbles}
             onHideBubblesChange={setHideBubbles}
@@ -59,12 +57,14 @@ export default function Toolbar({ canvas, imageLoaded, onCreateAnother, activeTa
         </div>
       )
     }
-  ], [canvas, imageLoaded, onCreateAnother, activeTab, hideBubbles])
+  ], [canvas, imageLoaded, activeTab, hideBubbles])
 
   return (
     <div className="card-primary overflow-hidden h-full flex flex-col" style={{ padding: '1.5rem' }}>
-      {/* Tabs */}
-      <Tabs tabs={tabs} activeId={activeTab} onChange={(id) => onActiveTabChange(id as 'bubble' | 'text')} />
+      <div className="flex-1">
+        <Tabs tabs={tabs} activeId={activeTab} onChange={(id) => onActiveTabChange(id as 'bubble' | 'text')} />
+      </div>
+      <EditorExportActions canvas={canvas} disabled={!imageLoaded} activeTab={activeTab} />
     </div>
   )
 }

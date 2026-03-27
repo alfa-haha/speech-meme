@@ -2,27 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState, useId, useRef } from 'react'
 import Image from 'next/image'
-import { useSearchParams } from 'next/navigation'
 import * as fabric from 'fabric'
-import { Copy, Download, RefreshCw, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { addBubble, BubbleStyle, BubbleTail, BubbleTailSize, getBubblesFromCanvas, removeAllBubbles } from '@/lib/fabric/bubble'
 import { useToastActions } from '@/components/ui/Toast'
 import { getBubbleSettings, saveBubbleSettings } from '@/lib/store/settings'
-import { detectPlatformFeatures, PLATFORM_FALLBACK_SNAPSHOT, type PlatformDetectionSnapshot } from '@/lib/compat/featureDetection'
-import { exportPNG, downloadImage } from '@/lib/fabric/export'
-import { MAX_EXPORT_PX } from '@/lib/config/export'
-import { copyPNG, getCopyLimitations } from '@/lib/fabric/clipboard'
-import { useIsSmallScreen } from '@/lib/hooks/useMedia'
 import Switch from '@/components/ui/Switch'
 import { trackEditorEvent } from '@/lib/metrics/events'
-import { getExampleTrackingParams } from '@/lib/content/examples'
-import TemplateExportActions from './TemplateExportActions'
 
 interface BubblePanelProps {
   canvas: fabric.Canvas | null
   disabled?: boolean
   imageLoaded?: boolean
-  onCreateAnother?: () => void
   active?: boolean
   hideBubbles?: boolean
 }
@@ -38,11 +29,9 @@ export default function BubblePanel({
   canvas,
   disabled = false,
   imageLoaded = false,
-  onCreateAnother,
   active = false,
   hideBubbles = false,
 }: BubblePanelProps) {
-  const searchParams = useSearchParams()
   const [selectedStyle, setSelectedStyle] = useState<BubbleStyle>('rounded')
   // Which category tab is currently viewed (does NOT auto-apply)
   const [styleTab, setStyleTab] = useState<BubbleStyle>('rounded')
@@ -52,11 +41,8 @@ export default function BubblePanel({
   const [placeBottom, setPlaceBottom] = useState(false)
   const [placeBoth, setPlaceBoth] = useState(false)
   const [initialized, setInitialized] = useState(false)
-  const [platform, setPlatform] = useState<PlatformDetectionSnapshot>(PLATFORM_FALLBACK_SNAPSHOT)
-  const [busy, setBusy] = useState<'copy' | 'download' | null>(null)
-  const [copied, setCopied] = useState(false)
   const [didAutoAdd, setDidAutoAdd] = useState(false)
-  const { error: showError, success } = useToastActions()
+  const { error: showError } = useToastActions()
   const opQueueRef = useRef<Promise<void>>(Promise.resolve())
 
   useEffect(() => {
@@ -67,7 +53,6 @@ export default function BubblePanel({
     setTransparent(settings.transparent)
     setSelectedTailSize(settings.tailSize)
     setInitialized(true)
-    setPlatform(detectPlatformFeatures())
   }, [])
 
   useEffect(() => {
@@ -143,16 +128,9 @@ export default function BubblePanel({
     void replaceBubbles(selectedStyle, selectedTail, selectedTailSize)
   }, [placeBottom, placeBoth, canvas, imageLoaded, active, hideBubbles, replaceBubbles, selectedStyle, selectedTail, selectedTailSize])
 
-  const isSmallScreen = useIsSmallScreen(true)
-  const canCopy = platform.canClipboardPNG && !platform.isMobile
-  const showCopy = canCopy && !isSmallScreen
   const idTransparent = useId()
   const idBottom = useId()
   const idBoth = useId()
-  const exampleTrackingParams = useMemo(
-    () => (searchParams.get('src') === 'examples' ? getExampleTrackingParams(searchParams.get('example_id')) : undefined),
-    [searchParams]
-  )
 
   const styleTabs: Array<{ id: BubbleStyle; label: string }> = [
     { id: 'rounded', label: 'Rounded Bubble' },
@@ -202,45 +180,6 @@ export default function BubblePanel({
       bubble_tail_size: item.size,
     })
     void replaceBubbles(styleTab, item.tail, item.size)
-  }
-
-  const handleDownload = async () => {
-    if (!canvas || !imageLoaded) return
-    try {
-      setBusy('download')
-      const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.9 })
-      downloadImage(result)
-      trackEditorEvent('download_png', { source: 'bubble_panel', ...exampleTrackingParams })
-      success(`Image downloaded! ${(result.size / 1024).toFixed(1)}KB`)
-    } catch (e) {
-      showError('Failed to download image.')
-      console.error(e)
-    } finally {
-      setBusy(null)
-    }
-  }
-
-  const handleCopy = async () => {
-    if (!canvas || !imageLoaded || !canCopy) return
-    const limitations = getCopyLimitations()
-    if (!limitations.supported) {
-      showError(limitations.reason || 'Copy not supported')
-      return
-    }
-    try {
-      setBusy('copy')
-      const result = await exportPNG(canvas, { format: 'png', multiplier: 2, maxWidth: MAX_EXPORT_PX, maxHeight: MAX_EXPORT_PX, quality: 0.85 })
-      await copyPNG(result.dataUrl)
-      trackEditorEvent('copy_png', { source: 'bubble_panel', ...exampleTrackingParams })
-      success('Copied! Paste it anywhere (Discord/Reddit)')
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch (e) {
-      showError('Failed to copy image. Use Download instead.')
-      console.error(e)
-    } finally {
-      setBusy(null)
-    }
   }
 
   return (
@@ -341,46 +280,6 @@ export default function BubblePanel({
           />
           <span id={`${idBoth}-label`} className="text-base font-semibold text-white">Top & Bottom Speech Bubble</span>
         </div>
-      </div>
-
-      {/* Actions: on mobile show Download + Create in one row; hide Copy */}
-      <div className="flex flex-row gap-3 pt-2">
-        {/* Download */}
-        <button
-          onClick={handleDownload}
-          disabled={!canvas || !imageLoaded || busy === 'download'}
-          className={`btn-primary btn-mobile-compact flex-1 sm:flex-none text-xs sm:text-sm whitespace-nowrap tracking-tight ${(!canvas || !imageLoaded) ? 'opacity-50 cursor-not-allowed' : ''}`}
-          style={{ minWidth: 0 }}
-        >
-          {busy === 'download' ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
-          Download
-        </button>
-
-        <TemplateExportActions canvas={canvas} disabled={!imageLoaded} />
-
-        {/* Copy (desktop only) */}
-        {showCopy && (
-          <button
-            onClick={handleCopy}
-            disabled={!canvas || !imageLoaded || busy === 'copy'}
-            className={`btn-secondary btn-outline btn-mobile-compact text-xs sm:text-sm whitespace-nowrap tracking-tight ${(!canvas || !imageLoaded) ? 'opacity-50 cursor-not-allowed' : ''}`}
-            style={{ minWidth: 0 }}
-          >
-            {busy === 'copy' ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" /> : <Copy className="w-4 h-4 mr-2" />}
-            {copied ? 'Copied!' : 'Copy'}
-          </button>
-        )}
-
-        {/* Create Another */}
-        {imageLoaded && (
-          <button
-            onClick={() => onCreateAnother?.()}
-            className="btn-secondary btn-mobile-compact flex-1 sm:flex-none text-xs sm:text-sm whitespace-nowrap tracking-tight"
-            style={{ minWidth: 0 }}
-          >
-            Create Another
-          </button>
-        )}
       </div>
     </div>
   )

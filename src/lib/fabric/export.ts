@@ -1,4 +1,5 @@
 import * as fabric from 'fabric'
+import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 import { getBaseDimensions } from './canvas'
 import { MAX_EXPORT_PX, AVOID_UPSCALE } from '@/lib/config/export'
 
@@ -10,6 +11,10 @@ export interface ExportOptions {
   quality?: number
 }
 
+export interface GIFExportOptions extends Omit<ExportOptions, 'format'> {
+  maxColors?: number
+}
+
 export interface ExportResult {
   dataUrl: string
   width: number
@@ -18,23 +23,26 @@ export interface ExportResult {
   filename: string
 }
 
-/**
- * Export canvas as PNG with size constraints and quality optimization
- */
-export async function exportPNG(
+interface ExportRegion {
+  left: number
+  top: number
+  width: number
+  height: number
+  finalMultiplier: number
+}
+
+function getTimestamp(): string {
+  return new Date().toISOString().slice(0, 19).replace(/[:.]/g, '-')
+}
+
+function getExportRegion(
   canvas: fabric.Canvas,
-  options: ExportOptions = {}
-): Promise<ExportResult> {
-  const {
-    format = 'png',
+  {
     multiplier = 2,
     maxWidth = MAX_EXPORT_PX,
     maxHeight = MAX_EXPORT_PX,
-    quality = 0.9
-  } = options
-
-  // Determine crop area: strictly the visible background image bounds (Plan A)
-  // Fallback to the whole canvas when no background image exists
+  }: Pick<ExportOptions, 'multiplier' | 'maxWidth' | 'maxHeight'> = {}
+): ExportRegion {
   const bg = canvas.backgroundImage
   const cw = canvas.width || 0
   const ch = canvas.height || 0
@@ -44,7 +52,6 @@ export async function exportPNG(
   let cropWidth = cw
   let cropHeight = ch
 
-  // Capture original (intrinsic) image size to avoid upscaling beyond source
   let intrinsicW = cw
   let intrinsicH = ch
 
@@ -59,11 +66,9 @@ export async function exportPNG(
     cropLeft = Math.round(cx - w / 2)
     cropTop = Math.round(cy - h / 2)
 
-    // Intrinsic dimensions (natural image size in pixels)
     intrinsicW = Math.max(1, bg.width || w)
     intrinsicH = Math.max(1, bg.height || h)
 
-    // Clamp crop window within the canvas extents just in case
     if (cw > 0 && ch > 0) {
       if (cropLeft < 0) cropLeft = 0
       if (cropTop < 0) cropTop = 0
@@ -74,9 +79,6 @@ export async function exportPNG(
     }
   }
 
-  // Compute the maximum allowed multiplier so final export respects
-  // - max dimension caps
-  // - no upscaling beyond source image (if enabled)
   const capFromMax = Math.min(maxWidth / cropWidth, maxHeight / cropHeight)
   const capFromNoUpscale = AVOID_UPSCALE
     ? Math.min(intrinsicW / cropWidth, intrinsicH / cropHeight)
@@ -87,39 +89,123 @@ export async function exportPNG(
     `Export: crop ${cropWidth}x${cropHeight} at (${cropLeft},${cropTop}), source ${intrinsicW}x${intrinsicH}, finalMultiplier=${finalMultiplier.toFixed(2)}`
   )
 
+  return {
+    left: cropLeft,
+    top: cropTop,
+    width: cropWidth,
+    height: cropHeight,
+    finalMultiplier,
+  }
+}
+
+function renderCanvasForExport(
+  canvas: fabric.Canvas,
+  region: ExportRegion
+): HTMLCanvasElement {
+  return canvas.toCanvasElement(region.finalMultiplier, {
+    left: region.left,
+    top: region.top,
+    width: region.width,
+    height: region.height,
+  })
+}
+
+/**
+ * Export canvas as PNG with size constraints and quality optimization
+ */
+export async function exportPNG(
+  canvas: fabric.Canvas,
+  options: ExportOptions = {}
+): Promise<ExportResult> {
+  const {
+    multiplier = 2,
+    maxWidth = MAX_EXPORT_PX,
+    maxHeight = MAX_EXPORT_PX,
+    quality = 0.9
+  } = options
+  const region = getExportRegion(canvas, { multiplier, maxWidth, maxHeight })
+
   try {
-    // Export with optimized settings using crop window (background bounds)
     const dataUrl = canvas.toDataURL({
-      format,
-      multiplier: finalMultiplier,
+      format: 'png',
+      multiplier: region.finalMultiplier,
       quality,
-      left: cropLeft,
-      top: cropTop,
-      width: cropWidth,
-      height: cropHeight
+      left: region.left,
+      top: region.top,
+      width: region.width,
+      height: region.height
     })
 
-    // Calculate final dimensions
-    const finalWidth = Math.round(cropWidth * finalMultiplier)
-    const finalHeight = Math.round(cropHeight * finalMultiplier)
-
-    // Estimate file size (base64 string length * 0.75)
+    const finalWidth = Math.round(region.width * region.finalMultiplier)
+    const finalHeight = Math.round(region.height * region.finalMultiplier)
     const base64Length = dataUrl.length - dataUrl.indexOf(',') - 1
     const size = Math.round(base64Length * 0.75)
-
-    // Generate filename
-    const timestamp = new Date().toISOString().slice(0, 19).replace(/[:.]/g, '-')
-    const filename = `speechmeme-${timestamp}.png`
 
     return {
       dataUrl,
       width: finalWidth,
       height: finalHeight,
       size,
-      filename
+      filename: `speechmeme-${getTimestamp()}.png`
     }
   } catch (error) {
     throw new Error(`Failed to export canvas: ${error}`)
+  }
+}
+
+export async function exportGIFSingleFrame(
+  canvas: fabric.Canvas,
+  options: GIFExportOptions = {}
+): Promise<ExportResult> {
+  const {
+    multiplier = 2,
+    maxWidth = MAX_EXPORT_PX,
+    maxHeight = MAX_EXPORT_PX,
+    maxColors = 256,
+  } = options
+
+  const region = getExportRegion(canvas, { multiplier, maxWidth, maxHeight })
+
+  try {
+    const exportCanvas = renderCanvasForExport(canvas, region)
+    const ctx = exportCanvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx) {
+      throw new Error('Failed to create export context')
+    }
+
+    const { width, height } = exportCanvas
+    const imageData = ctx.getImageData(0, 0, width, height)
+    const palette = quantize(imageData.data, Math.min(maxColors, 256), {
+      format: 'rgba4444',
+      oneBitAlpha: true,
+      clearAlpha: true,
+      clearAlphaThreshold: 0,
+      clearAlphaColor: 0,
+    })
+    const index = applyPalette(imageData.data, palette, 'rgba4444')
+    const transparentIndex = palette.findIndex((color) => color[3] === 0)
+
+    const gif = GIFEncoder()
+    gif.writeFrame(index, width, height, {
+      palette,
+      transparent: transparentIndex >= 0,
+      transparentIndex,
+    })
+    gif.finish()
+
+    const bytes = gif.bytesView()
+    const blob = new Blob([Uint8Array.from(bytes)], { type: 'image/gif' })
+    const dataUrl = URL.createObjectURL(blob)
+
+    return {
+      dataUrl,
+      width,
+      height,
+      size: blob.size,
+      filename: `speechmeme-${getTimestamp()}.gif`
+    }
+  } catch (error) {
+    throw new Error(`Failed to export GIF: ${error}`)
   }
 }
 
@@ -196,15 +282,16 @@ export async function optimizedExport(
  */
 export function downloadImage(result: ExportResult): void {
   try {
-    // Create download link
     const link = document.createElement('a')
     link.href = result.dataUrl
     link.download = result.filename
-
-    // Trigger download
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
+
+    if (result.dataUrl.startsWith('blob:')) {
+      window.setTimeout(() => URL.revokeObjectURL(result.dataUrl), 1000)
+    }
 
     console.log(`Downloaded: ${result.filename} (${(result.size / 1024).toFixed(1)}KB)`)
   } catch (error) {

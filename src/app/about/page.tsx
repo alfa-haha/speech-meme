@@ -69,7 +69,7 @@ export default function AboutPage() {
         </p>
         <p className="text-gray-text leading-relaxed">
           The current version includes 15 bubble styles, 5 text presets, and supports up to 2 speech
-          bubbles per image. Export is PNG only in this version. SpeechMeme is intentionally narrow
+          bubbles per image. Export supports PNG plus Discord-friendly static GIF in this version. SpeechMeme is intentionally narrow
           by design: it focuses on the classic speech bubble format and tries to do that one job
           well.
         </p>

@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'Add Speech Bubble to Image Online - No Watermark',
   description:
-    'Add a speech bubble to any image online in seconds. Export transparent PNG with no watermark. Private in-browser editing, 15 bubble styles, 5 text presets, max 2 bubbles (PNG only).',
+    'Add a speech bubble to any image online in seconds. Export transparent PNG with no watermark, or a Discord-friendly static GIF. Private in-browser editing, 15 bubble styles, 5 text presets, max 2 bubbles.',
   path: '/add-speech-bubble-to-image/',
 })
 
@@ -76,7 +76,7 @@ export default function AddSpeechBubbleToImagePage() {
             <p className="text-sm font-semibold text-primary mb-2">Step 3</p>
             <h3 className="text-xl font-semibold mb-2">Export Transparent PNG</h3>
             <p className="text-gray-text">
-              Download a clean PNG ready for sharing (PNG only, GIF not supported yet).
+              Download a clean PNG ready for sharing, or export a Discord-friendly static GIF for quick Discord reuse.
             </p>
           </article>
         </div>
@@ -102,7 +102,7 @@ export default function AddSpeechBubbleToImagePage() {
         </p>
         <p className="text-gray-text leading-relaxed">
           This editor includes 15 bubble styles and 5 text presets to match different dialogue looks. You can add up
-          to 2 speech bubbles per image in the current version. Export is PNG only (GIF export is not supported yet),
+          to 2 speech bubbles per image in the current version. Export supports PNG plus Discord-friendly static GIF,
           and custom output sizes/HD scaling aren&apos;t available at the moment. If you want a fast way to add speech
           bubbles to photos with transparent background support, SpeechMeme keeps the workflow simple: upload -&gt; edit
           -&gt; export. These limits are intentional for speed and clarity, especially when making static meme images for

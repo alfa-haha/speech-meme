@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState } from 'react'
 import * as fabric from 'fabric'
-import { initCanvas, disposeCanvas, clearCanvas } from '@/lib/fabric/canvas'
+import { initCanvas, disposeCanvas } from '@/lib/fabric/canvas'
 import { initializeUndoRedo } from '@/lib/fabric/undoRedo'
 import { setupCanvasDblclickToEdit } from '@/lib/fabric/textEditing'
 import { setupTextKeyboardShortcuts } from '@/lib/fabric/textKeyboard'
@@ -128,15 +128,6 @@ export default function MemeEditor({ className = '', initialTemplate }: MemeEdit
     }
   }
 
-  // Handle canvas operations
-  const handleClearCanvas = () => {
-    if (!fabricCanvasRef.current) return
-
-    // Clear canvas and reset image loaded state
-    clearCanvas(fabricCanvasRef.current)
-    setImageLoaded(false)
-  }
-
   useEffect(() => {
     if (!canvasReady || !fabricCanvasRef.current || !initialTemplate) return
 
@@ -214,7 +205,6 @@ export default function MemeEditor({ className = '', initialTemplate }: MemeEdit
           <Toolbar
             canvas={fabricCanvasRef.current}
             imageLoaded={imageLoaded}
-            onCreateAnother={handleClearCanvas}
             activeTab={activeTab}
             onActiveTabChange={setActiveTab}
           />

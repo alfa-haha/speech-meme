@@ -122,7 +122,7 @@ export default function RootLayout({
             operatingSystem: 'Web',
             browserRequirements: 'Modern browser. Clipboard copy best on desktop.',
             description:
-              'Free speech bubble editor with private in-browser editing. Export transparent PNG with no watermark. Includes 15 bubble styles, 5 text presets, and supports up to 2 bubbles per image. PNG only.',
+              'Free speech bubble editor with private in-browser editing. Export transparent PNG with no watermark, or a Discord-friendly static GIF. Includes 15 bubble styles, 5 text presets, and supports up to 2 bubbles per image.',
             inLanguage: 'en',
             softwareVersion: '0.1.0',
             isAccessibleForFree: true,
@@ -146,7 +146,7 @@ export default function RootLayout({
               '5 text presets',
               'Maximum 2 bubbles per image',
               'Copy PNG to clipboard on desktop browsers',
-              'PNG only export (no GIF yet)',
+              'Discord-friendly static GIF export',
               'Private in-browser editing',
               'No watermark',
               'Transparent PNG export',

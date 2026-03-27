@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'Speech Bubble Meme Examples',
   description:
-    'Remix speech bubble meme examples in one click. Export transparent PNG with no watermark. Private in-browser editing, 15 styles, 5 text presets (PNG only).',
+    'Remix speech bubble meme examples in one click. Export transparent PNG with no watermark, or a Discord-friendly static GIF. Private in-browser editing, 15 styles, 5 text presets.',
   path: '/examples/',
 })
 
@@ -46,7 +46,7 @@ export default function ExamplesPage() {
         </p>
         <p className="leading-relaxed text-gray-text">
           The current version includes 15 bubble styles and 5 text presets, and each image supports up to 2 speech
-          bubbles. Export is PNG only, and GIF export is not supported yet. If you want to explore more tools, open the
+          bubbles. Export supports PNG plus Discord-friendly static GIF. If you want to explore more tools, open the
           editor directly or browse topic pages focused on transparent PNG output and speech bubble generator workflows.
         </p>
         <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-3">
