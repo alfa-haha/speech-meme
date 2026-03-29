@@ -9,7 +9,7 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'SpeechMeme - Free Speech Bubble Meme Generator',
   description:
-    'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures. Free, fast, no registration required.',
+    'Add speech bubbles and captions to any image, then export as PNG or static GIF. Free, fast, private in-browser, and no watermark.',
   path: '/',
 })
 
@@ -44,7 +44,7 @@ export default function Home() {
                 name: '支持哪些图片格式和大小？',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: '支持 JPG、PNG、JPEG、WEBP，最大 5MB；导出 PNG，最高 2048px。',
+                  text: '支持 JPG、PNG、JPEG、WEBP 上传，最大 5MB；导出支持透明 PNG 和 static GIF。static GIF 为单帧，不支持多帧动画 GIF 编辑。',
                 },
               },
               {
@@ -85,7 +85,7 @@ export default function Home() {
               Create <span className="gradient-key">Speech Memes</span> in Seconds
             </h1>
             <p className="text-lg sm:text-xl text-gray-text mb-8 max-w-3xl mx-auto leading-relaxed">
-              Add speech bubbles or captions to any image—no design skills needed.
+              Add speech bubbles or captions to any image, then export as PNG or static GIF.
             </p>
           </div>
 
@@ -100,8 +100,8 @@ export default function Home() {
               <div className="text-xs md:text-sm text-gray-text font-medium">Private</div>
             </div>
             <div>
-              <div className="text-xl md:text-2xl font-bold text-primary">PNG</div>
-              <div className="text-xs md:text-sm text-gray-text font-medium">High Quality</div>
+              <div className="text-xl md:text-2xl font-bold text-primary">PNG + GIF</div>
+              <div className="text-xs md:text-sm text-gray-text font-medium">Easy Export</div>
             </div>
           </div>
         </div>
@@ -143,9 +143,9 @@ export default function Home() {
 
             <div className="card-primary h-full">
               <div className="text-sm font-semibold text-primary mb-2">Step 3</div>
-              <h3 className="text-xl font-semibold mb-2">Copy & Share Instantly</h3>
+              <h3 className="text-xl font-semibold mb-2">Export & Share Instantly</h3>
               <p className="text-gray-text">
-                Hit copy and paste directly into Discord, Reddit, or Facebook. Desktop users get the smoothest workflow—no downloads needed.
+                Export as PNG or static GIF. Desktop users can also copy PNG for instant pasting into Discord, Reddit, or docs.
               </p>
             </div>
           </div>
@@ -297,7 +297,7 @@ export default function Home() {
               },
               {
                 question: "What image formats are supported?",
-                answer: "Supports JPG, PNG, WEBP formats, recommended file size under 5MB.",
+                answer: "Upload JPG, JPEG, PNG, and WEBP files under 5MB. Export as transparent PNG or static GIF. Static GIF is single-frame only.",
                 icon: "📁"
               },
               {
@@ -321,8 +321,8 @@ export default function Home() {
                 icon: "🎨"
               },
               {
-                question: "Does it work with animated images or GIFs?",
-                answer: "Currently, SpeechMeme focuses on static images for the cleanest, fastest results. Upload a still frame and add your bubbles—perfect for reaction memes.",
+                question: "Can I export GIFs or animated images?",
+                answer: "Yes, you can export a static GIF. It is single-frame only, which makes it useful for Discord saving, favorites, and quick chat reuse. Multi-frame animated GIF editing is not supported.",
                 icon: "🎞️"
               }
             ].map((faq, index) => (

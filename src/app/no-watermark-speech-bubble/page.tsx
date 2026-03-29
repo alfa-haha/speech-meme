@@ -4,9 +4,9 @@ import { compactFaqItems } from '@/lib/content/siteFaq'
 import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'No Watermark Speech Bubble Editor - Free PNG Export',
+  title: 'No Watermark Speech Bubble Editor - PNG & Static GIF Export',
   description:
-    'Create speech bubble memes with no watermark. Export transparent PNG with private in-browser editing, or a Discord-friendly static GIF. 15 bubble styles, 5 text presets, max 2 bubbles.',
+    'Create speech bubble memes with no watermark. Export as transparent PNG or static GIF with private in-browser editing. 15 bubble styles, 5 text presets, and up to 2 bubbles.',
   path: '/no-watermark-speech-bubble/',
 })
 
@@ -14,10 +14,10 @@ export default function NoWatermarkSpeechBubblePage() {
   const trustChips = [
     'No watermark',
     'Transparent PNG',
+    'Static GIF',
     'Private in-browser',
     '15 bubble styles',
-    '5 text presets',
-    'Max 2 bubbles',
+    'Up to 2 bubbles',
   ]
 
   const faqItems = compactFaqItems.map((faq, index) =>
@@ -25,7 +25,7 @@ export default function NoWatermarkSpeechBubblePage() {
       ? {
           ...faq,
           answer:
-            'Yes. SpeechMeme exports transparent PNG images with no watermark. You can upload an image, add speech bubbles and captions, and download a clean PNG without creating an account.',
+            'Yes. SpeechMeme exports both transparent PNG and static GIF with no watermark. Upload an image, add your speech bubbles, and download the result without creating an account.',
         }
       : faq
   )
@@ -35,7 +35,7 @@ export default function NoWatermarkSpeechBubblePage() {
       <header className="max-w-4xl space-y-4">
         <h1 className="text-4xl md:text-5xl font-bold gradient-text">No Watermark Speech Bubble</h1>
         <p className="text-lg text-gray-text leading-relaxed">
-          Create speech bubble memes and export clean PNGs with no watermark - fast, private, and ready to share.
+          Create speech bubble memes and export as PNG or static GIF with no watermark - fast, private, and ready to share.
         </p>
         <div className="flex flex-wrap gap-3">
           {trustChips.map((chip) => (
@@ -72,9 +72,9 @@ export default function NoWatermarkSpeechBubblePage() {
           </article>
           <article className="card-primary h-full">
             <p className="text-sm font-semibold text-primary mb-2">Step 3</p>
-            <h3 className="text-xl font-semibold mb-2">Export Clean PNG (No Watermark)</h3>
+            <h3 className="text-xl font-semibold mb-2">Export PNG or Static GIF</h3>
             <p className="text-gray-text">
-              Download a clean PNG ready for sharing, or export a Discord-friendly static GIF for chat reuse.
+              Download a clean PNG for overlays and reuse, or export a static GIF when you want something easy to save and reuse in Discord.
             </p>
           </article>
         </div>
@@ -85,28 +85,23 @@ export default function NoWatermarkSpeechBubblePage() {
         <p className="text-gray-text leading-relaxed">
           Looking for a no watermark speech bubble editor for memes and dialogue images? SpeechMeme helps you create
           clean results without watermark restrictions. Upload a JPG, JPEG, PNG, or WEBP, add a speech bubble and short
-          caption, and export a ready-to-share PNG. It is ideal when you want quick meme dialogue, reaction captions, or
+          caption, and export as PNG or static GIF. It is ideal when you want quick meme dialogue, reaction captions, or
           comic-style speech without extra branding on the output. The no-watermark promise is simple: your final image
-          is yours to post, send, or repurpose without platform-style overlays from the editor. That makes it practical
-          for creators who need clean assets for communities, clients, or personal projects.
+          is yours to post, send, or repurpose without platform-style overlays from the editor.
         </p>
         <p className="text-gray-text leading-relaxed">
           SpeechMeme keeps editing simple and privacy-friendly. It uses private in-browser editing, which means your
-          image is processed locally and not uploaded to our servers. You can export a transparent PNG when you want an
-          overlay look, and on desktop browsers you can also copy the exported PNG to your clipboard for quick paste
-          into chats and tools. This browser-first flow helps when you need quick revisions without waiting on remote
-          processing. You can test alternate lines, swap tone, and publish the best version faster while keeping source
-          images in your own local environment.
+          image is processed locally and not uploaded to our servers. PNG is best when you want clean quality,
+          transparent overlays, and design reuse. Static GIF is better when you want something easy to save, favorite,
+          and reuse in Discord chat. On desktop browsers, you can also copy the exported PNG to your clipboard for
+          quick paste into chats and tools.
         </p>
         <p className="text-gray-text leading-relaxed">
           The editor includes 15 bubble styles and 5 text presets for different meme and dialogue aesthetics. You can
-          add up to 2 speech bubbles per image in the current version. Export supports PNG plus Discord-friendly static
-          GIF, and custom output sizes/HD scaling are not available at the moment. If you need a fast, watermark-free
-          speech bubble workflow for static images, SpeechMeme is designed to get you from upload to export with minimal
-          friction. It is intentionally focused on clarity and output consistency rather than feature sprawl, so you can
-          complete common meme and dialogue tasks with fewer decisions. For static image creators, that usually means
-          less time editing and more time posting. The result is a straightforward no-watermark workflow you can rely on
-          for everyday meme and content production.
+          add up to 2 speech bubbles per image in the current version. Static GIF export is single-frame only, and
+          multi-frame animated GIF editing is not supported. Custom output sizes and HD scaling are not available at the
+          moment. If you need a fast, watermark-free speech bubble workflow for static images, SpeechMeme is designed
+          to get you from upload to export with minimal friction.
         </p>
 
         <div className="space-y-4 pt-2">

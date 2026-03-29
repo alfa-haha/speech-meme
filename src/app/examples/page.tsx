@@ -6,7 +6,7 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'Speech Bubble Meme Examples',
   description:
-    'Remix speech bubble meme examples in one click. Export transparent PNG with no watermark, or a Discord-friendly static GIF. Private in-browser editing, 15 styles, 5 text presets.',
+    'Remix speech bubble meme examples in one click. Export as transparent PNG or static GIF. Private in-browser editing, no watermark, 15 styles, and 5 text presets.',
   path: '/examples/',
 })
 
@@ -16,7 +16,7 @@ export default function ExamplesPage() {
       <header className="max-w-4xl space-y-4">
         <h1 className="text-4xl md:text-5xl font-bold gradient-text">Examples</h1>
         <p className="text-lg text-gray-text leading-relaxed">
-          Start from 8 ready-to-remix templates and jump straight into the editor with the default bubble and text state preloaded.
+          Start from 8 ready-to-remix templates, jump into the editor, and export the result as PNG or static GIF.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link href="/editor?src=examples" className="btn-primary">
@@ -40,14 +40,15 @@ export default function ExamplesPage() {
         </p>
         <p className="leading-relaxed text-gray-text">
           All edits happen with private in-browser editing, so your images are processed locally and are not uploaded to
-          our servers. Exports are transparent PNG when you need an overlay look, and the output is always no
-          watermark. On desktop browsers, you can also copy the exported PNG to your clipboard for fast pasting into
-          chats, documents, or design tools.
+          our servers. PNG is best when you want a clean overlay look, and the output is always no watermark. On
+          desktop browsers, you can also copy the exported PNG to your clipboard for fast pasting into chats, documents,
+          or design tools.
         </p>
         <p className="leading-relaxed text-gray-text">
           The current version includes 15 bubble styles and 5 text presets, and each image supports up to 2 speech
-          bubbles. Export supports PNG plus Discord-friendly static GIF. If you want to explore more tools, open the
-          editor directly or browse topic pages focused on transparent PNG output and speech bubble generator workflows.
+          bubbles. You can export as PNG or static GIF. Static GIF is single-frame only, so it works best when you want
+          something easy to save and reuse in Discord. If you want to explore more tools, open the editor directly or
+          browse topic pages focused on transparent PNG output and speech bubble generator workflows.
         </p>
         <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-3">
           <Link href="/editor" className="card-primary hover:border-primary/40 transition-colors">

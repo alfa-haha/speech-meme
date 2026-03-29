@@ -4,7 +4,7 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'About SpeechMeme',
   description:
-    'SpeechMeme is a lightweight speech bubble meme editor built for short captions, transparent PNG export, and remixable templates.',
+    'SpeechMeme is a lightweight speech bubble meme editor built for fast captions, transparent PNG export, static GIF export, and remixable templates.',
   path: '/about/',
 })
 
@@ -40,7 +40,7 @@ export default function AboutPage() {
         <p className="text-gray-text leading-relaxed">
           SpeechMeme is a lightweight speech bubble meme editor built for one focused job: helping
           you turn images into fast, shareable speech-bubble memes with short captions and clean
-          transparent PNG output.
+          PNG or static GIF export.
         </p>
         <p className="text-gray-text leading-relaxed">
           Instead of trying to be a full design tool, SpeechMeme is designed around a smaller,
@@ -58,8 +58,8 @@ export default function AboutPage() {
         </ul>
         <p className="text-gray-text leading-relaxed">
           That means the product is optimized for speech bubbles, short captions, transparent PNG
-          export, remixable examples, and lightweight editing—not for complex layouts or full-scale
-          image composition.
+          export, static GIF export, remixable examples, and lightweight editing - not for complex
+          layouts or full-scale image composition.
         </p>
         <p className="text-gray-text leading-relaxed">
           Privacy and speed are core parts of the product. Editing happens in your browser, so your
@@ -69,9 +69,10 @@ export default function AboutPage() {
         </p>
         <p className="text-gray-text leading-relaxed">
           The current version includes 15 bubble styles, 5 text presets, and supports up to 2 speech
-          bubbles per image. Export supports PNG plus Discord-friendly static GIF in this version. SpeechMeme is intentionally narrow
-          by design: it focuses on the classic speech bubble format and tries to do that one job
-          well.
+          bubbles per image. PNG is best when you want clean quality, transparent overlays, and
+          design reuse. Static GIF is best when you want something easy to save and reuse in Discord
+          chat. Static GIF export is single-frame only, and multi-frame animated GIF editing is not
+          supported.
         </p>
         <p className="text-gray-text leading-relaxed">
           If you want a fast way to make reaction images, short dialogue memes, or transparent

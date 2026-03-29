@@ -8,14 +8,14 @@ const socialImage = `${SITE_URL}/brand/android-chrome-512x512.png`
 export const metadata: Metadata = {
   title: 'Discord Speech Bubble Maker | PNG + Static GIF Export | SpeechMeme',
   description:
-    'Make Discord speech bubble memes and export as transparent PNG or static GIF for favorites and quick reuse. No watermark, private in-browser. 15 styles, 5 text presets, up to 2 bubbles.',
+    'Make Discord speech bubble memes and export as transparent PNG or static GIF for Discord saving, favorites, and quick chat reuse. No watermark, private in-browser. 15 styles, 5 text presets, up to 2 bubbles.',
   alternates: {
     canonical: pagePath,
   },
   openGraph: {
     title: 'Discord Speech Bubble Maker | PNG + Static GIF Export | SpeechMeme',
     description:
-      'Make Discord speech bubble memes and export as transparent PNG or static GIF for favorites and quick reuse. No watermark, private in-browser. 15 styles, 5 text presets, up to 2 bubbles.',
+      'Make Discord speech bubble memes and export as transparent PNG or static GIF for Discord saving, favorites, and quick chat reuse. No watermark, private in-browser. 15 styles, 5 text presets, up to 2 bubbles.',
     url: `${SITE_URL}${pagePath}`,
     siteName: 'SpeechMeme',
     locale: 'en_US',
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Discord Speech Bubble Maker | PNG + Static GIF Export | SpeechMeme',
     description:
-      'Make Discord speech bubble memes and export as transparent PNG or static GIF for favorites and quick reuse. No watermark, private in-browser. 15 styles, 5 text presets, up to 2 bubbles.',
+      'Make Discord speech bubble memes and export as transparent PNG or static GIF for Discord saving, favorites, and quick chat reuse. No watermark, private in-browser. 15 styles, 5 text presets, up to 2 bubbles.',
     images: [socialImage],
   },
 }
@@ -53,11 +53,11 @@ export default function DiscordSpeechBubbleMakerPage() {
   const exportTips = [
     {
       title: 'Use PNG',
-      description: 'for clean image quality and transparent exports',
+      description: 'for clean quality, transparent overlays, and design reuse',
     },
     {
       title: 'Use static GIF',
-      description: 'for Discord-focused favorites and quick reuse',
+      description: 'for Discord saving, favorites, and quick chat reuse',
     },
     {
       title: 'Keep text short',
@@ -83,17 +83,17 @@ export default function DiscordSpeechBubbleMakerPage() {
     {
       question: 'Is this Discord speech bubble meme maker free and watermark-free?',
       answer:
-        'Yes. SpeechMeme is free to use and exports both PNG and GIF without any watermark. Upload an image, add a speech bubble, and download your meme - no account or sign-up required.',
+        'Yes. SpeechMeme is free to use and exports both transparent PNG and static GIF without any watermark. Upload an image, add a speech bubble, and download your meme - no account or sign-up required.',
     },
     {
       question: 'Why export as GIF instead of PNG for Discord?',
       answer:
-        'PNG is the best choice when you want the cleanest image quality and full transparency. Static GIF can be useful when you want a Discord-friendly format for favorites and quick reuse.',
+        'PNG is best when you want clean quality, transparent overlays, and design reuse. Static GIF works better when you want something easy to save, favorite, and reuse in Discord chat.',
     },
     {
       question: 'What is a "static GIF" and how is it different from an animated GIF?',
       answer:
-        'A static GIF is a single-frame GIF - it looks like a regular image, with no animation. SpeechMeme supports this format for users who want a Discord-friendly export option without using a full animated GIF workflow.',
+        'A static GIF is a single-frame GIF - it looks like a regular image, with no animation. Multi-frame animated GIF editing is not supported.',
     },
     {
       question: 'Are my images uploaded to your servers?',
@@ -118,7 +118,7 @@ export default function DiscordSpeechBubbleMakerPage() {
         <h1 className="text-4xl md:text-5xl font-bold gradient-text">Discord Speech Bubble Meme Maker</h1>
         <p className="text-lg text-gray-text leading-relaxed">
           Turn any image into a Discord-ready speech bubble meme. Export as transparent PNG for clean quality - or as a
-          static GIF for favorites and quick reuse in Discord.
+          static GIF for Discord saving, favorites, and quick chat reuse.
         </p>
         <div className="flex flex-wrap gap-3">
           {heroChips.map((chip) => (
@@ -157,10 +157,10 @@ export default function DiscordSpeechBubbleMakerPage() {
           </article>
           <article className="card-primary h-full">
             <p className="text-sm font-semibold text-primary mb-2">Step 3</p>
-            <h3 className="text-xl font-semibold mb-2">Export PNG or GIF - Discord-Ready</h3>
+            <h3 className="text-xl font-semibold mb-2">Export PNG or Static GIF</h3>
             <p className="text-gray-text">
-              Download a transparent PNG for overlays and stickers, or export a static GIF for favorites and quick reuse
-              in Discord.
+              Download a transparent PNG for overlays and stickers, or export a static GIF for Discord saving,
+              favorites, and quick chat reuse.
             </p>
           </article>
         </div>
@@ -178,7 +178,7 @@ export default function DiscordSpeechBubbleMakerPage() {
         <h2 className="text-2xl font-bold text-light-text">Why Discord Users Choose SpeechMeme</h2>
         <p className="text-gray-text">
           Fast, clean speech bubble memes built for Discord chat. Export a transparent PNG for quality, or a static GIF
-          when you want a Discord-friendly format for favorites and quick reuse.
+          when you want something easy to save, favorite, and reuse in Discord.
         </p>
         <div className="flex flex-wrap gap-3">
           {whyChips.map((chip) => (
@@ -196,13 +196,13 @@ export default function DiscordSpeechBubbleMakerPage() {
         <h2 className="text-2xl font-bold text-light-text">Why export a static GIF for Discord?</h2>
         <p className="text-gray-text leading-relaxed">
           For many Discord users, the goal is not long animation - it is quick reuse. A static GIF can be a practical
-          format when you want a speech bubble meme that feels ready for Discord reactions, favorites, and repeated
-          posting.
+          format when you want a speech bubble meme that feels ready for Discord saving, favorites, and repeated
+          posting in chat.
         </p>
         <p className="text-gray-text leading-relaxed">
           SpeechMeme keeps the workflow simple: upload an image, add bubbles and captions, then export either a
-          transparent PNG or a single-frame GIF. PNG is still the best choice for image quality and transparency. GIF is
-          the better option when your priority is Discord-friendly reuse.
+          transparent PNG or static GIF. PNG is still the best choice for image quality and transparency. Static GIF
+          export is single-frame only, and it works best when your priority is quick Discord reuse.
         </p>
         <ul className="space-y-3">
           {exportTips.map((tip) => (
@@ -222,8 +222,7 @@ export default function DiscordSpeechBubbleMakerPage() {
           SpeechMeme is a Discord speech bubble meme maker that lets you turn any image into a dialogue-style reaction
           in seconds. Upload a JPG, PNG, or WEBP, choose a bubble style, type a caption, and export a clean
           Discord-ready image. What makes it especially useful for Discord users: you can export your meme as a static
-          GIF - a single-frame GIF that looks like a normal image but works well for Discord-focused favorites and quick
-          reuse.
+          GIF that works well for Discord saving, favorites, and quick chat reuse.
         </p>
         <p className="text-gray-text leading-relaxed">
           If you have ever made a great speech bubble meme and wished you could pull it up quickly again in chat, that
@@ -234,10 +233,11 @@ export default function DiscordSpeechBubbleMakerPage() {
         </p>
         <p className="text-gray-text leading-relaxed">
           The export options are simple and honest: transparent PNG for clean overlays, stickers, and high-quality
-          sharing; static GIF for Discord-friendly reuse. No watermark on either format. Editing is fully private
-          in-browser - your image is processed locally and never uploaded to our servers. On desktop, you can also copy
-          the PNG directly to your clipboard for even faster pasting into Discord. The editor includes 15 bubble styles
-          and 5 text presets, and you can add up to 2 bubbles per image in the current version.
+          sharing; static GIF for Discord reuse. No watermark on either format. Editing is fully private in-browser -
+          your image is processed locally and never uploaded to our servers. On desktop, you can also copy the PNG
+          directly to your clipboard for even faster pasting into Discord. The editor includes 15 bubble styles and 5
+          text presets, and you can add up to 2 bubbles per image in the current version. Static GIF export is
+          single-frame only, and multi-frame animated GIF editing is not supported.
         </p>
         <p className="text-gray-text leading-relaxed">
           If you&apos;re looking for a discord gif meme maker that keeps things lightweight - no sign-up, no complicated
@@ -281,8 +281,8 @@ export default function DiscordSpeechBubbleMakerPage() {
         </p>
         <p className="text-gray-text leading-relaxed">
           For most creators, transparent PNG is still the best format for clean quality and transparency. But some
-          Discord users also want a Discord-friendly static GIF export for favorites and repeated reuse. That is why
-          SpeechMeme supports both a clean PNG workflow and a single-frame GIF option for Discord-style reuse
+          Discord users also want a static GIF they can save, favorite, and reuse in chat. That is why SpeechMeme
+          supports both a clean PNG workflow and static GIF export for Discord-style reuse
           scenarios.
         </p>
         <p className="text-gray-text leading-relaxed">

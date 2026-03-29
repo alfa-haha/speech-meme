@@ -7,7 +7,7 @@ export const compactFaqItems: FaqItem[] = [
   {
     question: 'Is this speech bubble editor free and watermark-free?',
     answer:
-      'Yes. SpeechMeme is free to use and exports transparent PNG images with no watermark. You can upload an image, add speech bubbles and captions, and download a clean PNG without creating an account.',
+      'Yes. SpeechMeme is free to use and exports both transparent PNG and static GIF with no watermark. Upload an image, add your speech bubbles, and download the result without creating an account.',
   },
   {
     question: 'Are my images uploaded to your servers?',
@@ -17,11 +17,11 @@ export const compactFaqItems: FaqItem[] = [
   {
     question: 'How many bubble styles and text options are available?',
     answer:
-      'The editor includes 15 bubble styles and 5 text presets. Pick a style, add a short caption, and export as a transparent PNG when needed, always watermark-free.',
+      'You get 15 bubble styles, 5 text presets, and up to 2 speech bubbles per image. It is built for quick, readable meme edits rather than complex layouts.',
   },
   {
-    question: 'Is there a limit on how many speech bubbles I can add? Do you support GIF?',
+    question: 'What export formats do you support? Is GIF animated?',
     answer:
-      'You can add up to 2 speech bubbles per image in the current version. Export supports PNG plus a Discord-friendly static GIF option. Editing is private in-browser, and PNG exports have no watermark.',
+      'SpeechMeme supports transparent PNG export and static GIF export. PNG is best for clean quality, transparent overlays, and design reuse. Static GIF is single-frame only, so it works well for Discord saving, favorites, and quick chat reuse. Multi-frame animated GIF editing is not supported.',
   },
 ]

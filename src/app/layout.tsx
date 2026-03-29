@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: '%s | SpeechMeme',
   },
   description:
-    'Add speech bubbles and text dialogue to any image, quickly create shareable Meme PNG pictures. Free, fast, no registration required.',
+    'Add speech bubbles and captions to any image, then export as transparent PNG or static GIF. Free, fast, private in-browser, and no watermark.',
   keywords:
     'speech bubble meme, meme generator, add text to pictures, Discord meme creator, speech meme generator',
   authors: [{ name: 'SpeechMeme' }],
@@ -97,7 +97,7 @@ export default function RootLayout({
             name: 'SpeechMeme',
             url: 'https://speechmeme.org/',
             description:
-              'Add speech bubbles and text dialogue to any image. Free, fast, no registration required.',
+              'Add speech bubbles and captions to any image. Export as transparent PNG or static GIF. Free, fast, no registration required.',
             inLanguage: 'en',
             publisher: {
               '@type': 'Organization',
@@ -122,7 +122,7 @@ export default function RootLayout({
             operatingSystem: 'Web',
             browserRequirements: 'Modern browser. Clipboard copy best on desktop.',
             description:
-              'Free speech bubble editor with private in-browser editing. Export transparent PNG with no watermark, or a Discord-friendly static GIF. Includes 15 bubble styles, 5 text presets, and supports up to 2 bubbles per image.',
+              'Free speech bubble editor with private in-browser editing. Export as transparent PNG or static GIF with no watermark. Static GIF export is single-frame only, and multi-frame animated GIF editing is not supported.',
             inLanguage: 'en',
             softwareVersion: '0.1.0',
             isAccessibleForFree: true,
@@ -146,7 +146,8 @@ export default function RootLayout({
               '5 text presets',
               'Maximum 2 bubbles per image',
               'Copy PNG to clipboard on desktop browsers',
-              'Discord-friendly static GIF export',
+              'Static GIF export for Discord reuse',
+              'Single-frame static GIF only',
               'Private in-browser editing',
               'No watermark',
               'Transparent PNG export',

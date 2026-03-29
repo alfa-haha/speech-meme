@@ -6,18 +6,18 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'Transparent Speech Bubble PNG - Overlay Export',
   description:
-    'Create transparent speech bubble PNG overlays online. Export no watermark PNG with private in-browser editing, or a Discord-friendly static GIF. 15 bubble styles, 5 text presets, max 2 bubbles.',
+    'Create transparent speech bubble PNG overlays online. Export as transparent PNG for overlays, or static GIF for Discord reuse. No watermark, private in-browser, 15 bubble styles, 5 text presets, and up to 2 bubbles.',
   path: '/transparent-speech-bubble-png/',
 })
 
 export default function TransparentSpeechBubblePngPage() {
   const trustChips = [
     'Transparent PNG',
+    'Static GIF',
     'No watermark',
     'Private in-browser',
     '15 bubble styles',
-    '5 text presets',
-    'Max 2 bubbles',
+    'Up to 2 bubbles',
   ]
 
   const faqItems = compactFaqItems.map((faq, index) =>
@@ -25,7 +25,7 @@ export default function TransparentSpeechBubblePngPage() {
       ? {
           ...faq,
           answer:
-            'Yes. SpeechMeme exports transparent PNG images with no watermark. You can upload an image, add speech bubbles and captions, and download a clean PNG without creating an account.',
+            'Yes. SpeechMeme exports transparent PNG and static GIF with no watermark. PNG is still the best choice when you want a clean transparent overlay.',
         }
       : faq
   )
@@ -35,7 +35,7 @@ export default function TransparentSpeechBubblePngPage() {
       <header className="max-w-4xl space-y-4">
         <h1 className="text-4xl md:text-5xl font-bold gradient-text">Transparent Speech Bubble PNG</h1>
         <p className="text-lg text-gray-text leading-relaxed">
-          Create transparent speech bubble overlays and export clean PNGs for stickers, memes, and layered designs.
+          Create transparent speech bubble overlays and export as PNG for clean layering, or static GIF for easy Discord reuse.
         </p>
         <div className="flex flex-wrap gap-3">
           {trustChips.map((chip) => (
@@ -74,7 +74,7 @@ export default function TransparentSpeechBubblePngPage() {
             <p className="text-sm font-semibold text-primary mb-2">Step 3</p>
             <h3 className="text-xl font-semibold mb-2">Export Transparent PNG</h3>
             <p className="text-gray-text">
-              Download a transparent PNG for easy layering, or export a Discord-friendly static GIF when you need reuse in chat apps.
+              Download a transparent PNG for easy layering. You can also export a static GIF when you want something easy to save and reuse in Discord.
             </p>
           </article>
         </div>
@@ -100,13 +100,10 @@ export default function TransparentSpeechBubblePngPage() {
         </p>
         <p className="text-gray-text leading-relaxed">
           You get 15 bubble styles and 5 text presets to match different dialogue aesthetics. The current version
-          supports up to 2 speech bubbles per image. Export supports PNG plus Discord-friendly static GIF, and custom
-          output sizes/HD scaling aren&apos;t available right now. For creators who want transparent bubble overlays
-          without watermark restrictions, SpeechMeme provides a fast, browser-based workflow. The tool is optimized for
-          static image creation where clean edges and predictable PNG output are more important than advanced animation
-          pipelines. If you want transparent speech bubbles you can export quickly and layer anywhere, this page is built
-          for exactly that use case. It is a practical option when your design stack needs fast, reusable transparent
-          dialogue assets.
+          supports up to 2 speech bubbles per image. PNG is still the best format for clean quality, transparent
+          overlays, and design reuse. Static GIF is there when you want something simple for Discord saving, favorites,
+          and quick chat reuse. Static GIF export is single-frame only, and multi-frame animated GIF editing is not
+          supported.
         </p>
 
         <div className="space-y-4 pt-2">

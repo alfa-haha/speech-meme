@@ -81,10 +81,10 @@ export default function EditorExportActions({
       })
       downloadImage(result)
       trackEditorEvent('download_gif', { source: metricSource, ...exampleTrackingParams })
-      success(`GIF exported! ${(result.size / 1024).toFixed(1)}KB`)
+      success(`Static GIF exported! ${(result.size / 1024).toFixed(1)}KB`)
     } catch (err) {
       console.error(err)
-      error('Failed to export GIF.')
+      error('Failed to export static GIF.')
     } finally {
       setBusy(null)
     }
@@ -135,9 +135,10 @@ export default function EditorExportActions({
           onClick={handleGIFExport}
           disabled={isDisabled || busy !== null}
           className={`btn-secondary btn-outline btn-mobile-compact text-sm whitespace-nowrap tracking-tight md:min-w-0 md:px-3 ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+          title="Static GIF is single-frame only."
         >
           {busy === 'gif' ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
-          Export GIF (Discord-friendly)
+          Export Static GIF
         </button>
 
         <button
@@ -150,6 +151,11 @@ export default function EditorExportActions({
           Copy PNG
         </button>
       </div>
+
+      <p className="text-xs text-gray-text">
+        PNG is best for clean quality and transparent overlays. Static GIF is single-frame only and works well for
+        Discord saving, favorites, and quick chat reuse.
+      </p>
 
       <TemplateExportActions canvas={canvas} disabled={disabled} />
     </div>

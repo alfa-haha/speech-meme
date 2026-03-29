@@ -6,18 +6,18 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'Add Speech Bubble to Image Online - No Watermark',
   description:
-    'Add a speech bubble to any image online in seconds. Export transparent PNG with no watermark, or a Discord-friendly static GIF. Private in-browser editing, 15 bubble styles, 5 text presets, max 2 bubbles.',
+    'Add a speech bubble to any image online in seconds. Export as transparent PNG or static GIF with no watermark. Private in-browser editing, 15 bubble styles, 5 text presets, and up to 2 bubbles.',
   path: '/add-speech-bubble-to-image/',
 })
 
 export default function AddSpeechBubbleToImagePage() {
   const trustChips = [
     'Transparent PNG',
+    'Static GIF',
     'No watermark',
     'Private in-browser',
     '15 bubble styles',
-    '5 text presets',
-    'Max 2 bubbles',
+    'Up to 2 bubbles',
   ]
 
   const faqItems = compactFaqItems.map((faq, index) =>
@@ -25,7 +25,7 @@ export default function AddSpeechBubbleToImagePage() {
       ? {
           ...faq,
           answer:
-            'Yes. You can add speech bubbles to images for free and export transparent PNG with no watermark. You can upload an image, add speech bubbles and captions, and download a clean PNG without creating an account.',
+            'Yes. You can add speech bubbles to images for free and export both transparent PNG and static GIF with no watermark. Upload your image, add your bubbles, and download the result without creating an account.',
         }
       : faq
   )
@@ -35,7 +35,7 @@ export default function AddSpeechBubbleToImagePage() {
       <header className="max-w-4xl space-y-4">
         <h1 className="text-4xl md:text-5xl font-bold gradient-text">Add Speech Bubble to Image</h1>
         <p className="text-lg text-gray-text leading-relaxed">
-          Upload a photo, add speech bubbles and captions, then export a clean PNG in seconds.
+          Upload a photo, add speech bubbles and captions, then export as PNG or static GIF in seconds.
         </p>
         <div className="flex flex-wrap gap-3">
           {trustChips.map((chip) => (
@@ -74,9 +74,9 @@ export default function AddSpeechBubbleToImagePage() {
           </article>
           <article className="card-primary h-full">
             <p className="text-sm font-semibold text-primary mb-2">Step 3</p>
-            <h3 className="text-xl font-semibold mb-2">Export Transparent PNG</h3>
+            <h3 className="text-xl font-semibold mb-2">Export PNG or Static GIF</h3>
             <p className="text-gray-text">
-              Download a clean PNG ready for sharing, or export a Discord-friendly static GIF for quick Discord reuse.
+              Download a clean PNG for overlays and reuse, or export a static GIF when you want something easy to save and reuse in Discord.
             </p>
           </article>
         </div>
@@ -87,28 +87,25 @@ export default function AddSpeechBubbleToImagePage() {
         <p className="text-gray-text leading-relaxed">
           Need to add a speech bubble to an image without installing software? SpeechMeme is a lightweight online
           editor for turning any photo into a dialogue-style meme. Upload a JPG, JPEG, PNG, or WEBP, pick a bubble
-          style, type a short caption, and export a clean PNG. It&apos;s designed for quick edits, perfect for reaction
-          images, chat screenshots, and simple comic-style overlays. The interface is intentionally minimal, so you can
-          focus on the message, not on learning complicated design controls. If your goal is to add speech bubble text
-          to a photo quickly, this workflow removes extra clicks and gets you from raw image to finished output fast.
+          style, type a short caption, and export as PNG or static GIF. It&apos;s designed for quick edits, perfect for
+          reaction images, chat screenshots, and simple comic-style overlays. The interface is intentionally minimal, so
+          you can focus on the message, not on learning complicated design controls. If your goal is to add speech
+          bubble text to a photo quickly, this workflow removes extra clicks and gets you from raw image to finished
+          output fast.
         </p>
         <p className="text-gray-text leading-relaxed">
-          SpeechMeme is built for clean sharing: exports have no watermark, and editing is private in-browser. Your
-          image is processed locally in your browser and is not uploaded to our servers. On desktop browsers, you can
-          also copy the exported PNG to your clipboard, making it easy to paste into chat apps, documents, or design
-          tools without extra steps. This is helpful for creators who move between messaging apps, docs, and lightweight
-          visual workflows all day. Because editing stays in your browser session, you can iterate quickly without
-          waiting for uploads or account steps before each adjustment.
+          SpeechMeme is built for clean sharing: exports have no watermark, and editing is private in-browser. PNG is
+          best when you want clean quality, transparent overlays, and design reuse. Static GIF is better when you want
+          something easy to save, favorite, and reuse in Discord chat. On desktop browsers, you can also copy the
+          exported PNG to your clipboard, making it easy to paste into chat apps, documents, or design tools without
+          extra steps.
         </p>
         <p className="text-gray-text leading-relaxed">
           This editor includes 15 bubble styles and 5 text presets to match different dialogue looks. You can add up
-          to 2 speech bubbles per image in the current version. Export supports PNG plus Discord-friendly static GIF,
-          and custom output sizes/HD scaling aren&apos;t available at the moment. If you want a fast way to add speech
-          bubbles to photos with transparent background support, SpeechMeme keeps the workflow simple: upload -&gt; edit
-          -&gt; export. These limits are intentional for speed and clarity, especially when making static meme images for
-          social posts, comments, and quick community updates. For most day-to-day dialogue edits, the tool gives you
-          enough style range while keeping the output predictable and clean. It works especially well when speed and
-          clean output matter more than advanced composition controls.
+          to 2 speech bubbles per image in the current version. Static GIF export is single-frame only, and multi-frame
+          animated GIF editing is not supported. Custom output sizes and HD scaling aren&apos;t available at the moment.
+          If you want a fast way to add speech bubbles to photos with transparent background support, SpeechMeme keeps
+          the workflow simple: upload -&gt; edit -&gt; export.
         </p>
 
         <div className="space-y-4 pt-2">
