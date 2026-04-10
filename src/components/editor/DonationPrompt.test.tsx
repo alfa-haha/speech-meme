@@ -24,9 +24,36 @@ describe('DonationPrompt', () => {
   it('renders the approved copy', () => {
     render(<DonationPrompt {...baseProps} />)
 
-    expect(screen.getByText('Made something you like?')).toBeInTheDocument()
+    expect(screen.getByText('🍰 Made something you like?')).toBeInTheDocument()
     expect(screen.getByText(/SpeechMeme is free to use\./)).toBeInTheDocument()
     expect(screen.getByText('No paywall. No ads. Just optional support.')).toBeInTheDocument()
+  })
+
+  it('renders the refined title and helper copy', () => {
+    render(<DonationPrompt {...baseProps} />)
+
+    expect(
+      screen.getByRole('heading', { name: '🍰 Made something you like?' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('No paywall. No ads. Just optional support.')).toBeInTheDocument()
+    expect(screen.queryByText('NO PAYWALL. NO ADS. JUST OPTIONAL SUPPORT.')).not.toBeInTheDocument()
+  })
+
+  it('uses the stronger blurred backdrop treatment', () => {
+    render(<DonationPrompt {...baseProps} />)
+
+    expect(screen.getByTestId('donation-prompt-backdrop')).toHaveClass('bg-black/55')
+    expect(screen.getByTestId('donation-prompt-backdrop')).toHaveClass('backdrop-blur-[6px]')
+  })
+
+  it('renders the primary CTA with the refreshed emphasis classes', () => {
+    render(<DonationPrompt {...baseProps} />)
+
+    expect(screen.getByRole('button', { name: 'Support with a tiny cake 🍰' })).toHaveClass('h-11')
+    expect(screen.getByRole('button', { name: 'Support with a tiny cake 🍰' })).toHaveClass('rounded-[10px]')
+    expect(screen.getByRole('button', { name: 'Support with a tiny cake 🍰' })).toHaveClass(
+      'bg-[linear-gradient(135deg,#6C63FF,#8A7DFF)]',
+    )
   })
 
   it('renders outside the local container so parent transforms cannot reposition it', () => {
