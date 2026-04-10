@@ -50,6 +50,25 @@ export default function EditorExportActions({
   )
 
   const isDisabled = disabled || !canvas
+  const secondaryExportButtonClass = [
+    'group',
+    'btn-secondary',
+    'btn-outline',
+    'btn-mobile-compact',
+    'text-sm',
+    'whitespace-nowrap',
+    'tracking-tight',
+    'md:min-w-0',
+    'md:px-3',
+    'transition-all',
+    'duration-200',
+    'ease-out',
+    'hover:-translate-y-px',
+    'hover:!border-primary/50',
+    'hover:!bg-primary/10',
+    'hover:text-white',
+    'hover:shadow-[0_8px_24px_rgba(108,99,255,0.16)]',
+  ].join(' ')
 
   const handlePNGDownload = async () => {
     if (!canvas || isDisabled || busy) return
@@ -141,10 +160,14 @@ export default function EditorExportActions({
         <button
           onClick={handleGIFExport}
           disabled={isDisabled || busy !== null}
-          className={`btn-secondary btn-outline btn-mobile-compact text-sm whitespace-nowrap tracking-tight md:min-w-0 md:px-3 ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+          className={`${secondaryExportButtonClass} ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
           title="Static GIF is single-frame only."
         >
-          {busy === 'gif' ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+          {busy === 'gif' ? (
+            <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Download className="mr-2 h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
+          )}
           Export Static GIF
         </button>
 
@@ -152,9 +175,13 @@ export default function EditorExportActions({
           onClick={handlePNGCopy}
           disabled={isDisabled || busy !== null || !canCopy}
           title={canCopy ? undefined : 'Copy PNG is only available on supported desktop browsers.'}
-          className={`btn-secondary btn-outline btn-mobile-compact text-sm whitespace-nowrap tracking-tight md:min-w-0 md:px-3 ${(isDisabled || !canCopy) ? 'opacity-50 cursor-not-allowed' : ''}`}
+          className={`${secondaryExportButtonClass} ${(isDisabled || !canCopy) ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
-          {busy === 'copy' ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <Copy className="mr-2 h-4 w-4" />}
+          {busy === 'copy' ? (
+            <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Copy className="mr-2 h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
+          )}
           Copy PNG
         </button>
       </div>

@@ -132,4 +132,25 @@ describe('EditorExportActions donation prompt integration', () => {
 
     expect(screen.getByText('🍰 Made something you like?')).toBeInTheDocument()
   })
+
+  it('adds local hover motion styling only to the secondary export buttons', () => {
+    render(<EditorExportActions canvas={{} as never} disabled={false} activeTab="bubble" />)
+
+    const downloadButton = screen.getByRole('button', { name: 'Download PNG' })
+    const gifButton = screen.getByRole('button', { name: 'Export Static GIF' })
+    const copyButton = screen.getByRole('button', { name: 'Copy PNG' })
+
+    expect(gifButton.className).toContain('hover:-translate-y-px')
+    expect(gifButton.className).toContain('hover:!border-primary/50')
+    expect(gifButton.className).toContain('hover:!bg-primary/10')
+    expect(gifButton.className).toContain('hover:shadow-[0_8px_24px_rgba(108,99,255,0.16)]')
+
+    expect(copyButton.className).toContain('hover:-translate-y-px')
+    expect(copyButton.className).toContain('hover:!border-primary/50')
+    expect(copyButton.className).toContain('hover:!bg-primary/10')
+    expect(copyButton.className).toContain('hover:shadow-[0_8px_24px_rgba(108,99,255,0.16)]')
+
+    expect(downloadButton.className).not.toContain('hover:-translate-y-px')
+    expect(downloadButton.className).not.toContain('hover:!bg-primary/10')
+  })
 })

@@ -1,0 +1,549 @@
+
+# 🧩 SpeechMeme.org — MVP阶段产品开发需求文档（PRD v1.0）
+
+**版本日期：** 2025-10
+**编写目标：** 基于 speechmeme.com 的现有产品架构，
+在保留核心“气泡贴图”功能的前提下，增加 **文字编辑** 与 **复制图片** 等功能，
+形成可上线测试的最小可行产品（MVP）。
+
+---
+
+## 1. 🎯 产品定位与目标
+
+**产品定位：**
+SpeechMeme.org 是一个轻量级的梗图创作工具，
+让用户可以在任意图片上添加语音气泡和文字对白，快速生成可分享的 Meme 图片或 GIF。
+
+**核心目标：**
+
+1. 保留 speechmeme.com 的核心用户群（Discord 表情制作者）；
+2. 扩展支持添加文字的 Meme 创作用户；
+3. 维持前端纯静态架构（无服务器端依赖）；
+4. 控制内容风险（带文字图片不公开展示）。
+
+---
+
+## 2. 👥 目标用户与使用场景
+
+| 用户类型                   | 使用场景                  | 主要需求               |
+| ---------------------- | --------------------- | ------------------ |
+| **Discord 用户 / 表情创作者** | 制作有气泡的贴纸/GIF 供收藏或聊天使用 | 快速添加气泡、透明背景、导出PNG  |
+| **Meme 创作者 / 社交媒体玩家**  | 制作带对白或反转梗的对话图         | 可输入文字、导出高质量图片、复制即发 |
+| **轻度访客 / 玩梗用户**        | 尝试、玩乐                 | 简单操作、无需注册、5秒内出图    |
+
+---
+
+## 3. 🧱 功能范围（MVP阶段）
+
+### 3.1 图片导入
+
+* ✅ 支持用户上传图片（拖拽或点击上传）
+* 支持格式：JPG / PNG / JPEG / WEBP
+* 最大文件大小：5MB
+* 图片上传后自动缩放至画布范围内显示
+
+---
+
+### 3.2 气泡添加（保留speechmeme.com原功能）
+
+| 功能项    | 描述                         | 备注        |
+| ------ | -------------------------- | --------- |
+| 气泡样式   | Rounded / Rectangle / Bruh | 与原站一致     |
+| 尾巴方向   | Left / Center / Right      | 与原站一致     |
+| 透明气泡   | 开启后移除底色                    | 与原站一致     |
+| 气泡位置   | 用户可拖拽调整                    | 拖拽吸附、边界检测 |
+| 气泡层级   | 最多允许2个气泡                   | 确保画布简洁    |
+| 设置自动保存 | localStorage 保存上次使用样式      | 无需登录      |
+
+---
+
+### 3.3 文字添加（新增功能）
+
+| 功能项     | 描述                  | 备注                                  |
+| ------- | ------------------- | ----------------------------------- |
+| 文字输入框   | 选中气泡后自动出现           | 即点即编辑                               |
+| 字体样式    | 选择字体、大小、颜色（基础版）     | 系统字体为主（Arial / Impact / Comic Sans） |
+| 自动换行    | 根据气泡大小自动换行          | 保持气泡边距                              |
+| 文字居中    | 默认水平居中              | 可拖动微调                               |
+| 删除文字    | Backspace清空         | 清空后不导出文字层                           |
+| 文字与气泡绑定 | 拖动气泡文字跟随移动          | 绑定逻辑一体化                             |
+| 输入限制    | 最多120字符             | 防止溢出                                |
+| 多语言支持   | 英文 + UTF-8 通用字符     | 支持中文日文韩文输入                          |
+| 字体渲染    | Canvas 绘制文字（非HTML层） | 保持纯画布导出一致性                          |
+
+---
+
+### 3.4 导出与下载
+
+| 功能项    | 描述                      | 技术实现            | 备注   |
+| ------ | ----------------------- | --------------- | ---- |
+| 图片导出   | 导出PNG（透明背景）             | Canvas.toBlob() | 默认格式 |
+| 导出尺寸   | 原图尺寸 / 最高 2048px        | 自动调整            |      |
+| 文件命名   | speechmeme-YYYYMMDD.png | 防重名             |      |
+
+---
+
+### 3.5 一键复制图片（新增）
+
+| 功能项   | 描述                                                          | 技术                            | 备注    |
+| ----- | ----------------------------------------------------------- | ----------------------------- | ----- |
+| 复制按钮  | 生成完成后展示“Copy Image”按钮                                   | `navigator.clipboard.write()` | PC端优先 |
+| 兼容性检测 | 移动端/Safari隐藏该按钮                                         | userAgent检测                   |       |
+| 成功提示  | “Copied! You can paste it anywhere (Discord, X, Reddit...)” | Toast提示                       |       |
+| 失败降级  | 提示用户使用“Download Image”                                      | 文字提示                          |       |
+| 剪贴板格式 | image/png                                                   | 保证兼容Discord/Twitter           |       |
+
+---
+
+### 3.6 Gallery（保留原有基础逻辑）
+
+| 功能项      | 描述                  | 规则                |
+| -------- | ------------------- | ----------------- |
+| 展示用户上传作品 | 与 speechmeme.com 一致 | 调用原 API 或保留静态加载逻辑 |
+| 发布规则     | 仅允许无文字图片上传到 gallery | 带文字作品禁止上传         |
+| 用户登录     | Google 登录（与原站一致）    | 登录仅用于删除自己的作品      |
+| 审查策略     | 默认信任机制，后台可人工删除违规内容  | 暂不开放举报功能          |
+
+---
+
+### 3.7 界面结构（页面架构）
+
+```
+/ (Home)
+ ├── Hero section（介绍 + CTA）
+ ├── Upload Zone（上传图片区）
+ ├── Editor Canvas（画布区）
+ │    ├── 气泡设置栏（左侧）
+ │    ├── 文字编辑工具（悬浮式）
+ │    ├── 结果预览弹窗（下载/复制）
+ ├── Advanced Settings（右上角齿轮图标）
+ │    ├── 气泡类型
+ │    ├── 尾巴方向
+ │    ├── 透明模式
+ │    ├── 导出格式
+ │    ├── （自动保存提示）
+ ├── Footer（版权 + 链接）
+/gallery
+ ├── 用户作品展示（无文字图）
+ ├── 登录/删除按钮
+ ├── 加载动画（Loading user posts…）
+```
+
+---
+
+## 4. 🧭 交互流程（关键UX路径）
+
+### 用户路径 1：制作并保存图片（最常用）
+
+```
+上传图片 → 添加气泡 → 输入文字 → 点击生成 → 弹窗：
+[Download Image] [Copy Image] [Start New]
+```
+
+→ 用户下载或复制后离开 / 再次创作
+
+### 用户路径 2：仅添加气泡（Discord场景）
+
+```
+上传图片 → 添加气泡（无文字） → 生成 PNG → 上传到 Discord
+```
+
+### 用户路径 3：浏览 Gallery
+
+```
+访问 /gallery → 查看他人作品（仅无文字） → 登录删除自己作品
+```
+
+---
+
+## 5. 💡 设计与UI要点
+
+| 区域         | 要求                                          |
+| ---------- | ------------------------------------------- |
+| 整体风格       | 保持 speechmeme.com 的简洁黑白基调；添加轻微卡通元素（圆角、柔光阴影） |
+| 编辑画布       | 中心对齐，留足上下空间给工具栏                             |
+| 字体选择       | Sans-serif 默认字体，保证多语言兼容                     |
+| 提示机制       | 所有交互成功/失败需有Toast提示                          |
+| Loading 动画 | 延续“Loading user posts…”样式                   |
+| 响应式        | PC优先，移动端适配（按钮堆叠，Copy功能隐藏）                   |
+
+---
+
+## 6. 🧩 技术栈与架构约束
+
+| 项目      | 技术选型                                     |
+| ------- | ---------------------------------------- |
+| 框架      | Next.js + Tailwind CSS（同 speechmeme.com） |
+| 渲染      | Canvas 2D API                            |
+| 状态管理    | useState + useRef（轻量）                    |
+| 存储      | localStorage（保存设置）                       |
+| 登录      | Google OAuth（现有逻辑）                       |
+| 图片处理    | client-side（前端纯导出）                       |
+| Gallery | 调用原API或静态数据源（仅展示）                        |
+| 部署      | 静态网站（Vercel）                   |
+
+---
+
+## 7. 🚀 非功能性目标
+
+| 项目     | 指标                                   |
+| ------ | ------------------------------------ |
+| 加载时间   | 首页 < 3s                              |
+| 图片处理延迟 | < 2s（2048px以下图片）                     |
+| 兼容浏览器  | Chrome, Edge, Firefox, Safari（移动端降级） |
+| 访问稳定性  | 99% uptime                           |
+| 本地缓存   | 上次编辑配置自动恢复                           |
+
+---
+
+## 8. 📆 MVP 里程碑（建议4–5周）
+
+| 周数  | 目标                   | 核心任务            |
+| --- | -------------------- | --------------- |
+| 第1周 | 基础框架搭建               | 上传、画布显示、气泡编辑    |
+| 第2周 | Advanced Settings 实现 | 样式切换、透明模式、导出格式  |
+| 第3周 | 新增文字编辑模块             | 文字渲染、换行、气泡绑定    |
+| 第4周 | 下载 & 复制功能            | 复制API + 弹窗UI完成  |
+| 第5周 | Gallery接入 & 测试       | 仅展示无文字图 + Bug修复 |
+
+---
+
+## 9. ⚠️ 内容合规与风控策略
+
+| 项目     | 策略                     |
+| ------ | ---------------------- |
+| 带文字图片  | 不允许上传到 Gallery（仅本地导出）  |
+| 无文字图片  | 可公开展示                  |
+| UGC 审查 | 被动删除（用户登录后可自行删除）       |
+| 敏感词检测  | 不在 MVP 实现，可后续加入（Pro阶段） |
+| 隐私     | 不收集文字数据，图片仅本地处理        |
+
+---
+
+## ✅ 总结：MVP版本的核心特征
+
+> **SpeechMeme.org = SpeechMeme.com + “Editable Text” + “Copy Image”**
+>
+> 在保持原有简洁与速度的前提下，
+> 实现更强的创作能力和更顺畅的传播体验。
+>
+> 🔹 支持添加文字的语音气泡
+> 🔹 一键复制图片到剪贴板
+> 🔹 Gallery 仅展示无文字作品
+> 🔹 前端纯静态架构，无服务器依赖
+> 🔹 兼顾 Discord 表情制作者与 meme 创作者两类用户
+
+---
+
+
+
+
+
+
+
+---
+
+
+
+
+
+## 🎨 SpeechMeme.org MVP 线框图方案（设计蓝图）
+
+
+---
+
+# 🧩 页面总览
+
+### 页面类型：单页应用（SPA）
+
+**路径结构：**
+
+```
+/
+├── Header（LOGO + 右上角导航）
+├── Hero Section: H1 + tagline
+├── Main Editor（核心创作区）
+│    ├── 左侧工具栏（气泡设置）
+│    ├── 中心画布（上传图 + 编辑）
+│    ├── 底部操作区（导出按钮 + 复制提示）
+├── Feature Overview
+├── How It Works
+├── Example Gallery
+├── FAQ Section
+├── Footer（about / 版权 / 免责声明 / 链接）
+```
+
+---
+
+## 🖤 一、全局主题（Dark Discord 风格）
+
+| 元素       | 配色                                     |
+| -------- | -------------------------------------- |
+| 背景       | `#1E1E2F` （暗紫灰）                        |
+| 高亮主色     | `#6C63FF` （亮紫蓝）                        |
+| Hover 状态 | `#8E83FF`                              |
+| 按钮激活色    | `#FFD166` （柔和黄）                        |
+| 文字       | 主体白 `#F5F5F5`，次要灰 `#B8B8C2`            |
+| 阴影       | 柔光扩散 `0 4px 20px rgba(108,99,255,0.2)` |
+| 圆角       | `16px`，统一语言感                           |
+
+---
+
+## 🧭 二、页面结构与布局细节
+
+### 1️⃣ Header 顶部导航（固定顶部）
+
+```
++---------------------------------------------------------+
+| 💬 SpeechMeme.org         Gallery  About  language [☰]  |
++---------------------------------------------------------+
+```
+
+* LOGO 左侧使用一个小对话气泡图标（💬）+ “SpeechMeme.org”
+* 右侧为简单文字链接，不用花哨按钮
+* 悬停时按钮亮紫色阴影
+* 背景半透明模糊（dark glass effect）
+
+---
+
+### 2️⃣ Main Editor 核心区（首屏可见）
+
+两栏结构，中间画布为中心焦点。
+
+```
+╔════════════════════════════════════════════════╗
+║  [Bubble Styles]      [Canvas Zone]           ║
+║  (左栏)              (中央区域)              ║
+╚════════════════════════════════════════════════╝
+```
+
+#### 🔹 左侧工具栏（固定宽度 240px）
+
+风格：浅灰半透明背景，卡片浮层感。
+
+内容结构：
+
+```
+BUBBLE STYLE
+ ├─ Rounded
+ ├─ Rectangle
+ ├─ Bruh
+ ├─ Tail Direction: [Left] [Center] [Right]
+ ├─ Transparency:  [○] On  [●] Off
+ ├─ + Add Bubble
+-----------------------------------
+TEXT STYLE
+ ├─ Font: [Dropdown]
+ ├─ Size: [12–48]
+ ├─ Color: [picker]
+-----------------------------------
+EXPORT SETTINGS
+ ├─ Format: [PNG] [GIF]
+```
+
+🧠 UX原则：
+
+* 每一项切换都有轻微 Glow 动画；
+* 不出现复杂弹窗，全部 inline 控制；
+* 保持操作逻辑“从上到下”流动。
+
+---
+
+#### 🔹 中央画布（核心创作区）
+
+```
+┌───────────────────────────────┐
+│           Drop image          │
+│        or click to upload     │
+│           (icon📤)            │
+│───────────────────────────────│
+│        [Uploaded image]       │
+│  💬 Speech bubble layer(s)    │
+│  ✏️ Editable text inside      │
+└───────────────────────────────┘
+```
+
+特征：
+
+* 居中自适应（水平+垂直居中）
+* 上传后自动放大至适合尺寸（最长边 ≤ 80% 容器）
+* 拖拽气泡与文字组可移动
+* 点击气泡直接编辑文字（弹出小文本框）
+* 空白状态下提供提示动画（气泡轻轻漂浮💬）
+
+---
+
+#### 🔹 底部操作区（固定浮动）
+
+```
+[ Generate ]   [ Copy Image ]   [ Download ]   [ Start New ]
+```
+
+* 位于画布下方中间（固定位置）
+* 按钮风格：
+
+  * Generate：主按钮（亮紫色，阴影发光）
+  * Copy Image：次按钮（灰紫）
+  * Download：次按钮
+  * Start New：灰边白字
+* 点击 Copy 时浮现提示气泡：
+
+  > ✅ Copied! You can paste it anywhere (Discord, X, Reddit…)
+
+---
+
+
+### 3️⃣ SEO 内容区块
+
+🎯 Hero Section
+H1: Your Go-To Speech Meme Generator for Discord & Beyond
+Subheading: Join thousands creating custom memes with speech bubbles. Free, fast, and ridiculously easy—no signup required.
+CTA: Try It Now →
+
+💎 Value Proposition Section
+H2: Create Memes with Speech Bubbles for Every Occasion
+🎮 For Gaming Communities Turn that clutch moment screenshot into a legendary meme your squad will quote for weeks.
+💬 For Discord Servers Build your server's personality with custom reaction images and inside-joke stickers.
+📱 For Social Media Boost engagement with relatable dialogue-driven content that stops the scroll.
+
+
+🔧 How It Works
+H2: From Idea to Meme in Under 60 Seconds
+0:10 - Upload Select your image and watch it load instantly.
+0:40 - Design Add bubbles, write dialogue, tweak the details until it's perfect.
+0:60 - Done Export or copy. Your speech bubble meme is ready to make people laugh.
+
+
+🖼️ User Gallery Section
+H2: Get Inspired, Get Creating
+Subheading: Not sure where to start? Browse these examples to see how easy it is to create memes with speech bubbles that actually land.
+Gallery with Captions: Each meme includes a short caption like: "Made in 30 seconds for a Discord server" "Twitter thread that went viral" "Inside joke for my gaming clan"
+
+
+ℹ️ About Section (Footer)
+Who We Are
+Born from Discord channels and late-night meme sessions, SpeechMeme.org is our gift to the internet's creative chaos. Whether you're crafting the perfect reaction image or just having fun, we're here to make it effortless.
+
+❓ FAQ Section
+Option 1: Comprehensive Coverage
+H2: Frequently Asked Questions
+Q1: Is this speech bubble meme generator really free? Yes, completely free with no hidden costs. We don't charge for features, exports, or unlimited use. No watermarks, no premium tiers—ever.
+Q2: Do I need to create an account to use this meme maker? Nope! Start creating immediately without signing up. We designed it to be as frictionless as possible.
+Q3: Where are my images stored? Nowhere. All processing happens in your browser. Your images never get uploaded to our servers, ensuring complete privacy.
+Q4: Can I use the memes I create commercially? You own the output. However, make sure you have rights to the original images you upload. We're not responsible for copyright issues with source materials.
+Q5: What image formats can I upload? We support JPG, PNG, and GIF files. There's no strict file size limit, but very large images may take longer to process in your browser.
+Q6: How do I add speech bubbles to images for Discord? Create your meme, then click "Copy to Clipboard." Switch to Discord and paste (Ctrl+V or Cmd+V). It's that simple—no downloading required.
+Q7: How quickly can I create memes with speech bubbles? Most users create their first meme in under a minute. Once you're familiar with the interface, you'll be cranking them out in 20-30 seconds.
+Q8: Can I save my work and come back later? Currently, we don't offer cloud saving (by design, for privacy). We recommend exporting your finished memes. A "save project" feature for local browser storage is on our roadmap.
+Q9: Why won't my meme copy to Discord? Make sure you're using a modern browser (Chrome, Firefox, Edge, or Safari). The clipboard feature requires certain browser permissions that older browsers don't support.
+Q10: Can I add text to pictures online in different languages? Yes! Our text editor supports Unicode, so you can type in any language your keyboard supports—English, Spanish, Japanese, Arabic, and more.
+Q11: "Will there be a watermark on my speech memes?" Never. Your creations are yours, unmarked and ready to share anywhere.
+Q12: "Can I use this as a Discord meme creator tool?" That's exactly what many users do! We've optimized the export process specifically for Discord's requirements.
+Q13: "What if I'm not creative enough for this?" The tool is designed for everyone, from seasoned meme lords to first-timers. Start with simple text, and you'll be surprised how funny context + timing can be.
+Q14: "Can I make animated memes?" Yes! Upload a GIF, add your speech bubbles, and export—the animation stays intact.
+
+
+📊 SEO Keyword Integration Summary
+Primary Keywords Density:
+	•	"speech bubble meme" - 8 instances
+	•	"speech meme generator" - 6 instances
+	•	"add speech bubbles to images" - 5 instances
+	•	"online meme generator" - 4 instances
+	•	"meme maker" - 7 instances
+Secondary Keywords:
+	•	"Discord meme creator" - 3 instances
+	•	"add text to pictures online" - 2 instances
+	•	"create memes with speech bubbles" - 3 instances
+Natural Variations Used:
+	•	speech bubble meme maker
+	•	funny meme maker free
+	•	speech meme generator
+	•	meme creator tool
+
+SEO 技术层补充（Next.js 配置）
+1. 每页meta；
+2. 结构化数据（JSON-LD）
+FAQ（见上）
+Website schema：@type: Website + searchAction 模板
+3. 语义化标签
+全文使用 <main>, <section>, <article>, <footer>
+不使用无意义 <div> 堆叠
+4. 图片 alt 文本
+每个示例图都有 alt + title 属性
+
+### 4️⃣ Footer 底部
+
+```
+──────────────────────────────────────────────
+© 2025 SpeechMeme.org — Made with ❤️ by creators.
+Disclaimer: Only images without text are eligible for gallery display.
+──────────────────────────────────────────────
+```
+
+风格：
+
+* 字体小、对齐居中；
+* 采用 `#B8B8C2` 灰色；
+* Hover 有轻微变亮。
+
+
+💡 视觉实现策略
+所有 SEO 文本区块默认隐藏在首屏下方（需滚动才见）；
+保持统一暗色主题、轻微发光分区；
+使用较小字号，与主编辑器视觉区分；
+可在移动端折叠为 “Learn More ▼” 交互，减少滚动。
+
+---
+
+## 💬 三、交互动画与动效风格
+
+| 动效类型         | 描述                         |
+| ------------ | -------------------------- |
+| **气泡出现动画**   | 轻微放大 + 淡入（scale 0.9 → 1.0） |
+| **按钮 hover** | 发光阴影 + 高亮边框                |
+| **生成后提示**    | 浮出文字“Generated!” + 小震动动画   |
+| **加载状态**     | 一个漂浮的 💬 动画，模拟对话加载感        |
+| **复制成功提示**   | 下方出现浮动 Toast（自动消失）         |
+
+---
+
+## 🔤 四、排版体系
+
+| 层级    | 字体                | 大小   | 粗细      |
+| ----- | ----------------- | ---- | ------- |
+| Logo  | Outfit / Poppins  | 22px | 700     |
+| 工具栏标题 | Inter             | 14px | 600     |
+| 按钮文字  | Inter             | 14px | 500，全大写 |
+| 正文字体  | Inter / Noto Sans | 16px | 400     |
+
+---
+
+## 🧠 五、体验哲学总结（“简洁稳定”落地体现）
+
+| 原则       | 实现方式                    |
+| -------- | ----------------------- |
+| **功能专注** | 编辑器即首页，不多页面跳转           |
+| **操作轻**  | 无复杂菜单、即时反馈              |
+| **视觉干净** | 保持暗背景 + 发光按钮，减少分散注意力元素  |
+| **交互稳定** | 不闪烁、不自动刷新画布             |
+| **容错性强** | 支持 Undo / Reset，错误操作可恢复 |
+| **无压感**  | 画布居中 + 留白足 + 柔光 UI      |
+
+---
+
+## 🔮 最终效果关键词（UX 感受）
+
+> * “有点像在 Discord 里画梗图”
+> * “几秒就能上手”
+> * “界面安静但有生命力”
+> * “不教你怎么做梗，只给你一个空间”
+
+---
+
+
+
+
+
+
+
+
