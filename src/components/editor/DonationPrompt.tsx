@@ -92,7 +92,7 @@ export default function DonationPrompt({
             className="text-sm text-gray-300 underline underline-offset-4"
             onClick={onDismiss}
           >
-            Don't show again
+            Don&apos;t show again
           </button>
         </div>
       </section>

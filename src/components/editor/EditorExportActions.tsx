@@ -15,6 +15,9 @@ import { downloadImage, exportGIFSingleFrame, exportPNG } from '@/lib/fabric/exp
 import { MAX_EXPORT_PX } from '@/lib/config/export'
 import { trackEditorEvent } from '@/lib/metrics/events'
 import { getExampleTrackingParams } from '@/lib/content/examples'
+import { useIsSmallScreen } from '@/lib/hooks/useMedia'
+import { useDonationPrompt } from '@/lib/hooks/useDonationPrompt'
+import DonationPrompt from './DonationPrompt'
 import TemplateExportActions from './TemplateExportActions'
 
 interface EditorExportActionsProps {
@@ -32,6 +35,8 @@ export default function EditorExportActions({
   const { error, success } = useToastActions()
   const [platform, setPlatform] = useState<PlatformDetectionSnapshot>(PLATFORM_FALLBACK_SNAPSHOT)
   const [busy, setBusy] = useState<'png' | 'gif' | 'copy' | null>(null)
+  const donationPrompt = useDonationPrompt()
+  const isMobilePrompt = useIsSmallScreen(true)
 
   useEffect(() => {
     setPlatform(detectPlatformFeatures())
@@ -59,6 +64,7 @@ export default function EditorExportActions({
         quality: 0.9,
       })
       downloadImage(result)
+      donationPrompt.notifySuccessfulExport()
       trackEditorEvent('download_png', { source: metricSource, ...exampleTrackingParams })
       success(`PNG downloaded! ${(result.size / 1024).toFixed(1)}KB`)
     } catch (err) {
@@ -80,6 +86,7 @@ export default function EditorExportActions({
         maxHeight: MAX_EXPORT_PX,
       })
       downloadImage(result)
+      donationPrompt.notifySuccessfulExport()
       trackEditorEvent('download_gif', { source: metricSource, ...exampleTrackingParams })
       success(`Static GIF exported! ${(result.size / 1024).toFixed(1)}KB`)
     } catch (err) {
@@ -158,6 +165,17 @@ export default function EditorExportActions({
       </p>
 
       <TemplateExportActions canvas={canvas} disabled={disabled} />
+
+      <DonationPrompt
+        isOpen={donationPrompt.isOpen}
+        isMobile={isMobilePrompt}
+        onSupport={() => {
+          window.open('https://ko-fi.com/alfahaha', '_blank', 'noopener,noreferrer')
+          donationPrompt.markDonated()
+        }}
+        onNotNow={donationPrompt.dismissNotNow}
+        onDismiss={donationPrompt.dismissFor60Days}
+      />
     </div>
   )
 }
