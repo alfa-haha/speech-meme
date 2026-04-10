@@ -232,12 +232,96 @@ Ko-fi URL:
 
 `https://ko-fi.com/alfahaha`
 
+### Visual refinement addendum
+
+The prompt should keep the existing dark + purple brand direction, but increase separation from the editor background and improve reading comfort.
+
+Design intent:
+
+- preserve the lightweight, optional tone
+- make the prompt visually legible in one glance
+- improve CTA clarity without making the modal feel aggressive
+- avoid changing any surrounding editor styles
+
+### Overlay treatment
+
+The backdrop should create a clear focus shift.
+
+- overlay target: approximately `rgba(0, 0, 0, 0.55)`
+- add subtle background blur: about `6px`
+- keep overlay click behavior unchanged
+
+This backdrop is not decorative. It must visibly suppress the busy editor UI behind it.
+
+### Modal surface
+
+The card should be visually brighter and denser than the editor background.
+
+- use a dark solid surface with a very subtle gradient bias, for example from `#1a1a2e` to `#22223b`, or a close equivalent
+- add a low-contrast border around `rgba(255,255,255,0.08)`
+- use a deep shadow around `0 20px 60px rgba(0,0,0,0.6)`
+- retain rounded corners, but favor a clean, stable modal rather than a glass effect
+
+### Typography and spacing
+
+The prompt should read in three clear layers: title, explanation, action.
+
+Title:
+
+- prefix with a small `🍰`
+- desktop target around `20px`, weight `600`, line height `1.3`
+
+Body:
+
+- target around `14px`
+- line height around `1.6`
+- use slightly softened white text, roughly 80% opacity
+
+Helper text:
+
+- sentence case only, not all caps
+- keep the text as `No paywall. No ads. Just optional support.`
+- target around `12px`
+- use lighter emphasis, roughly 50% opacity
+
+Spacing rhythm:
+
+- card padding around `20px 20px 18px` on desktop
+- title to body: `8px`
+- body to helper: `6px`
+- helper to primary CTA: `16px`
+- primary CTA to secondary CTA: `10px`
+- secondary CTA to dismiss link: `6px`
+
+### CTA styling
+
+The primary CTA should feel clearly clickable, but not like a monetization trap.
+
+- use a brighter purple gradient, for example `linear-gradient(135deg, #6C63FF, #8A7DFF)`
+- button height around `44px`
+- border radius around `10px`
+- add a short motion transition around `0.2s ease`
+- on hover, allow only subtle lift and glow:
+  - `translateY(-1px)`
+  - purple glow around `0 6px 20px rgba(108,99,255,0.4)`
+- keep label text unchanged: `Support with a tiny cake 🍰`
+
+### Secondary actions
+
+Action hierarchy must remain clear:
+
+- primary CTA: strongest visual weight
+- `Not now`: weaker filled or outlined button with full width alignment
+- `Don't show again`: lowest-emphasis text link
+
+The dismiss link should remain easy to find, but it must not compete visually with the primary CTA.
+
 ### Desktop behavior
 
 - centered modal card
 - max width `420px`
 - rounded corners `16px`
-- light backdrop
+- stronger darkened backdrop with blur
 - clicking backdrop closes as `Not now`
 
 ### Mobile behavior
@@ -246,6 +330,7 @@ Ko-fi URL:
 - roughly 35% to 45% viewport height
 - not full-screen
 - backdrop tap closes as `Not now`
+- reuse the same content hierarchy, spacing rhythm, and CTA treatment as desktop
 
 ### Accessibility behavior
 
