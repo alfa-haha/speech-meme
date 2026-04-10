@@ -130,6 +130,6 @@ describe('EditorExportActions donation prompt integration', () => {
       vi.advanceTimersByTime(1)
     })
 
-    expect(screen.getByText('Made something you like?')).toBeInTheDocument()
+    expect(screen.getByText('🍰 Made something you like?')).toBeInTheDocument()
   })
 })
