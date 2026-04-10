@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 interface DonationPromptProps {
   isOpen: boolean
@@ -18,9 +19,15 @@ export default function DonationPrompt({
   onDismiss,
 }: DonationPromptProps) {
   const primaryButtonRef = useRef<HTMLButtonElement>(null)
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    if (!isOpen) return
+    setMounted(true)
+    return () => setMounted(false)
+  }, [])
+
+  useEffect(() => {
+    if (!mounted || !isOpen) return
 
     primaryButtonRef.current?.focus()
 
@@ -32,11 +39,11 @@ export default function DonationPrompt({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onNotNow])
+  }, [mounted, isOpen, onNotNow])
 
-  if (!isOpen) return null
+  if (!mounted || !isOpen) return null
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center">
       <button
         type="button"
@@ -96,6 +103,7 @@ export default function DonationPrompt({
           </button>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   )
 }

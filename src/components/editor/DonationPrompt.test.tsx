@@ -29,6 +29,17 @@ describe('DonationPrompt', () => {
     expect(screen.getByText('No paywall. No ads. Just optional support.')).toBeInTheDocument()
   })
 
+  it('renders outside the local container so parent transforms cannot reposition it', () => {
+    render(
+      <div data-testid="toolbar-shell">
+        <DonationPrompt {...baseProps} />
+      </div>,
+    )
+
+    expect(screen.getByTestId('toolbar-shell')).not.toContainElement(screen.getByRole('dialog'))
+    expect(document.body).toContainElement(screen.getByRole('dialog'))
+  })
+
   it('calls support handler from the CTA', () => {
     render(<DonationPrompt {...baseProps} />)
     fireEvent.click(screen.getByRole('button', { name: 'Support with a tiny cake 🍰' }))
