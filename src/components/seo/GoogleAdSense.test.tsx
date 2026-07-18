@@ -4,7 +4,7 @@ import GoogleAdSense from './GoogleAdSense'
 
 vi.mock('next/script', () => ({
   default: ({ src, id }: { src?: string; id?: string }) => (
-    <script data-testid="next-script" data-script-id={id} src={src} />
+    <span data-testid="next-script" data-script-id={id} data-src={src} />
   ),
 }))
 
@@ -23,7 +23,7 @@ describe('GoogleAdSense', () => {
     const script = getByTestId('next-script')
 
     expect(script).toHaveAttribute(
-      'src',
+      'data-src',
       'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1795894285291235',
     )
     expect(script).toHaveAttribute('data-script-id', 'google-adsense')

@@ -8,6 +8,7 @@ import JsonLd from '@/components/seo/JsonLd'
 import Script from 'next/script'
 import { Suspense } from 'react'
 import GoogleAnalytics from '@/components/seo/GoogleAnalytics'
+import GoogleAdSense from '@/components/seo/GoogleAdSense'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -54,6 +55,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   const GA_ID = process.env.NEXT_PUBLIC_GA_ID
+  const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? ''
   return (
     <html lang="en">
       <head>
@@ -62,6 +64,10 @@ export default function RootLayout({
         <link rel="preconnect" href="https://www.google-analytics.com" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+        {ADSENSE_CLIENT ? (
+          <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
+        ) : null}
+        <GoogleAdSense client={ADSENSE_CLIENT} />
         <script
           type="text/javascript"
           dangerouslySetInnerHTML={{
