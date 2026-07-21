@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
-import './globals.css'
 import Header from '@/components/ui/Header'
 import Footer from '@/components/ui/Footer'
 import BackToTop from '@/components/ui/BackToTop'
@@ -16,7 +15,7 @@ const inter = Inter({
   variable: '--font-inter',
 })
 
-export const metadata: Metadata = {
+export const siteMetadata: Metadata = {
   metadataBase: new URL('https://speechmeme.org'),
   title: {
     default: 'SpeechMeme - Free Speech Bubble Meme Generator',
@@ -49,13 +48,14 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default function SiteDocument({
   children,
+  adsenseClient = '',
 }: {
   children: React.ReactNode
+  adsenseClient?: string
 }) {
   const GA_ID = process.env.NEXT_PUBLIC_GA_ID
-  const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? ''
   return (
     <html lang="en">
       <head>
@@ -64,10 +64,10 @@ export default function RootLayout({
         <link rel="preconnect" href="https://www.google-analytics.com" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-        {ADSENSE_CLIENT ? (
-          <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
+        {adsenseClient ? (
+          <meta name="google-adsense-account" content={adsenseClient} />
         ) : null}
-        <GoogleAdSense client={ADSENSE_CLIENT} />
+        <GoogleAdSense client={adsenseClient} />
         <script
           type="text/javascript"
           dangerouslySetInnerHTML={{
