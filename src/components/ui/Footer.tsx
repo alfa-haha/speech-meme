@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useMemo, useState } from 'react'
 import { Share2, Twitter, Megaphone, Link as LinkIcon, MessageCircle } from 'lucide-react'
+import PrivacyChoices from '@/components/privacy/PrivacyChoices'
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
@@ -71,6 +72,8 @@ export default function Footer() {
                 <Link href="/privacy" className="text-[rgba(255,255,255,0.85)] hover:text-[#8B7FFF] underline-offset-4 hover:underline transition-colors">Privacy</Link>
                 <span className="text-[rgba(255,255,255,0.3)] hidden md:inline">·</span>
                 <Link href="/terms" className="text-[rgba(255,255,255,0.85)] hover:text-[#8B7FFF] underline-offset-4 hover:underline transition-colors">Terms</Link>
+                <span className="text-[rgba(255,255,255,0.3)] hidden md:inline">·</span>
+                <PrivacyChoices />
               </div>
 
               {/* Share button with menu */}
