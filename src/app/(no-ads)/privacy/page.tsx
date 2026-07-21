@@ -35,29 +35,51 @@ export default function PrivacyPage() {
       />
       <div className="max-w-3xl mx-auto space-y-6">
         <h1 className="text-4xl font-bold gradient-text">Privacy Policy</h1>
-        <p className="text-gray-text leading-relaxed">
-          SpeechMeme processes image editing and caption content locally in your browser. Images and the
-          text you add to speech bubbles are not uploaded to SpeechMeme servers during the editing
-          workflow. If you download or copy a generated image, it is saved only to your device or
-          clipboard.
-        </p>
-        <p className="text-gray-text leading-relaxed">
-          SpeechMeme uses browser storage to remember editor preferences and limited interface state. We
-          also use analytics services to understand visits and product usage. These services may process
-          device, browser, approximate location, referral, and interaction information according to their
-          own policies.
-        </p>
-        <p className="text-gray-text leading-relaxed">
-          We use Google AdSense to fund the free service. Google and its advertising partners may use
-          cookies, local storage, or similar technologies to deliver, measure, and personalize ads where
-          permitted. Visitors in regions where consent is required will be offered advertising and privacy
-          choices through a consent message. You can revisit available privacy choices through that
-          message and your browser settings.
-        </p>
-        <p className="text-gray-text leading-relaxed">
-          External gallery or support links are governed by the policies of their respective services. For
-          privacy-related questions, contact us at contact@speechmeme.org.
-        </p>
+        <p className="text-sm text-gray-text">Effective date: July 21, 2026</p>
+
+        <section className="space-y-2">
+          <h2 className="text-2xl font-semibold">What we process locally</h2>
+          <p className="text-gray-text leading-relaxed">
+            Your uploaded images and the text you add to speech bubbles are processed locally in your browser and are not uploaded to or stored on SpeechMeme servers. Generated results remain in your browser until you download or copy them to your device or clipboard.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-2xl font-semibold">Local storage</h2>
+          <p className="text-gray-text leading-relaxed">
+            SpeechMeme uses browser storage only to remember editor preferences such as bubble styles, text settings, and limited interface state. You can remove these preferences by clearing site data in your browser.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-2xl font-semibold">Analytics</h2>
+          <p className="text-gray-text leading-relaxed">
+            We may use Google Analytics, Microsoft Clarity, and—when ads are enabled—Google AdSense. These services may process device, browser, usage, cookie, IP address, and similar identifiers as described in their respective privacy policies. Google Analytics and Microsoft Clarity help us understand visits, device types, and interactions so we can improve SpeechMeme.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-2xl font-semibold">Advertising</h2>
+          <p className="text-gray-text leading-relaxed">
+            Google and its partners may use cookies to serve and measure ads, including ads based on prior visits where permitted by law and your consent choices. AdSense advertising is not loaded on this Privacy Policy or in the editor workflow.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-2xl font-semibold">Your choices</h2>
+          <p className="text-gray-text leading-relaxed">
+            Where required, you can accept, refuse, or manage consent through Google&apos;s consent message and revisit those settings through the Privacy Choices control in our Footer. You can also manage personalized advertising through{' '}
+            <a className="text-primary underline underline-offset-4" href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>
+            {' '}and control cookies through your browser.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-2xl font-semibold">Contact and updates</h2>
+          <p className="text-gray-text leading-relaxed">
+            For privacy questions, email <a className="text-primary underline underline-offset-4" href="mailto:hello@speechmeme.org">hello@speechmeme.org</a>. We may update this policy as the service or applicable requirements change. Material updates will be posted here with a revised effective date.
+          </p>
+        </section>
       </div>
     </div>
   )
