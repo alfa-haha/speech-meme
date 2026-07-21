@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-head-element -- this component is the shared App Router root document */
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import Header from '@/components/ui/Header'
@@ -51,33 +52,40 @@ export const siteMetadata: Metadata = {
 export default function SiteDocument({
   children,
   adsenseClient = '',
+  enableTracking = true,
 }: {
   children: React.ReactNode
   adsenseClient?: string
+  enableTracking?: boolean
 }) {
-  const GA_ID = process.env.NEXT_PUBLIC_GA_ID
+  const GA_ID = enableTracking ? process.env.NEXT_PUBLIC_GA_ID : undefined
   return (
     <html lang="en">
       <head>
-        {/* Preconnect/DNS-prefetch for GA to improve first hit */}
-        <link rel="preconnect" href="https://www.googletagmanager.com" />
-        <link rel="preconnect" href="https://www.google-analytics.com" />
-        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+        {enableTracking ? (
+          <>
+            <link rel="preconnect" href="https://www.googletagmanager.com" />
+            <link rel="preconnect" href="https://www.google-analytics.com" />
+            <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+            <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+          </>
+        ) : null}
         {adsenseClient ? (
           <meta name="google-adsense-account" content={adsenseClient} />
         ) : null}
         <GoogleAdSense client={adsenseClient} />
-        <script
-          type="text/javascript"
-          dangerouslySetInnerHTML={{
-            __html: `(function(c,l,a,r,i,t,y){
+        {enableTracking ? (
+          <script
+            type="text/javascript"
+            dangerouslySetInnerHTML={{
+              __html: `(function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
         t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "vyi55a7swf");`,
-          }}
-        />
+            }}
+          />
+        ) : null}
         {GA_ID ? (
           <>
             <Script
