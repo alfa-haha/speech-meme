@@ -1,6 +1,6 @@
+/* eslint-disable @next/next/no-head-element -- this component is the shared App Router root document */
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
-import './globals.css'
 import Header from '@/components/ui/Header'
 import Footer from '@/components/ui/Footer'
 import BackToTop from '@/components/ui/BackToTop'
@@ -16,7 +16,7 @@ const inter = Inter({
   variable: '--font-inter',
 })
 
-export const metadata: Metadata = {
+export const siteMetadata: Metadata = {
   metadataBase: new URL('https://speechmeme.org'),
   title: {
     default: 'SpeechMeme - Free Speech Bubble Meme Generator',
@@ -49,35 +49,43 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default function SiteDocument({
   children,
+  adsenseClient = '',
+  enableTracking = true,
 }: {
   children: React.ReactNode
+  adsenseClient?: string
+  enableTracking?: boolean
 }) {
-  const GA_ID = process.env.NEXT_PUBLIC_GA_ID
-  const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? ''
+  const GA_ID = enableTracking ? process.env.NEXT_PUBLIC_GA_ID : undefined
   return (
     <html lang="en">
       <head>
-        {/* Preconnect/DNS-prefetch for GA to improve first hit */}
-        <link rel="preconnect" href="https://www.googletagmanager.com" />
-        <link rel="preconnect" href="https://www.google-analytics.com" />
-        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-        {ADSENSE_CLIENT ? (
-          <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
+        {enableTracking ? (
+          <>
+            <link rel="preconnect" href="https://www.googletagmanager.com" />
+            <link rel="preconnect" href="https://www.google-analytics.com" />
+            <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+            <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+          </>
         ) : null}
-        <GoogleAdSense client={ADSENSE_CLIENT} />
-        <script
-          type="text/javascript"
-          dangerouslySetInnerHTML={{
-            __html: `(function(c,l,a,r,i,t,y){
+        {adsenseClient ? (
+          <meta name="google-adsense-account" content={adsenseClient} />
+        ) : null}
+        <GoogleAdSense client={adsenseClient} />
+        {enableTracking ? (
+          <script
+            type="text/javascript"
+            dangerouslySetInnerHTML={{
+              __html: `(function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
         t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "vyi55a7swf");`,
-          }}
-        />
+            }}
+          />
+        ) : null}
         {GA_ID ? (
           <>
             <Script

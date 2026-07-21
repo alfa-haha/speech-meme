@@ -77,9 +77,29 @@ export interface ExampleTemplate {
   src: 'examples'
   bubble: ExampleBubbleConfig
   captions: ExampleCaption[]
+  provenance: {
+    source: 'SpeechMeme commissioned original'
+    license: 'OpenAI generated output under applicable OpenAI terms'
+    commercialUse: true
+    evidence: string
+    createdAt: string
+    status: 'approved'
+  }
 }
 
-const examplesData = rawExamples as ExampleTemplate[]
+type RawExampleTemplate = Omit<ExampleTemplate, 'provenance'>
+
+const examplesData: ExampleTemplate[] = (rawExamples as RawExampleTemplate[]).map((example) => ({
+  ...example,
+  provenance: {
+    source: 'SpeechMeme commissioned original',
+    license: 'OpenAI generated output under applicable OpenAI terms',
+    commercialUse: true,
+    evidence: `docs/asset-provenance.md#example-${example.example_id}`,
+    createdAt: '2026-07-21',
+    status: 'approved',
+  },
+}))
 
 export const exampleCategoryOptions: ExampleCategoryOption[] = [
   { id: 'all', label: 'All' },
