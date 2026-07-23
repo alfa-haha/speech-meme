@@ -24,6 +24,7 @@ export default function GoogleConsentMessage({
   if (supportedMessageTypes.indexOf(messageType) !== -1) {
     endpoint.searchParams.set('fctype', messageType);
   }
+  endpoint.searchParams.set('ers', '2');
 
   var script = document.createElement('script');
   script.id = 'google-consent-message';

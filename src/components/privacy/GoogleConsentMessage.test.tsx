@@ -32,7 +32,7 @@ describe('GoogleConsentMessage', () => {
 
     expect(document.head.querySelector('#google-consent-message')).toHaveAttribute(
       'src',
-      'https://fundingchoicesmessages.google.com/i/ca-pub-1795894285291235?fc=alwaysshow&fctype=gdpr',
+      'https://fundingchoicesmessages.google.com/i/ca-pub-1795894285291235?fc=alwaysshow&fctype=gdpr&ers=2',
     )
   })
 })
