@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import GoogleConsentMessage from './GoogleConsentMessage'
 
 describe('GoogleConsentMessage', () => {
-  afterEach(cleanup)
+  afterEach(() => {
+    cleanup()
+    document.head.querySelector('#google-consent-message')?.remove()
+    window.history.replaceState({}, '', '/')
+  })
 
   it('renders nothing without a publisher ID', () => {
     const { container } = render(<GoogleConsentMessage publisherId="" />)
@@ -12,12 +16,23 @@ describe('GoogleConsentMessage', () => {
 
   it('renders the Google Funding Choices loader for the publisher', () => {
     render(<GoogleConsentMessage publisherId="ca-pub-1795894285291235" />)
-    const script = document.head.querySelector('#google-consent-message')
+    const bootstrap = document.querySelector('#google-consent-bootstrap')
 
-    expect(script).toHaveAttribute(
-      'src',
+    expect(bootstrap?.textContent).toContain(
       'https://fundingchoicesmessages.google.com/i/ca-pub-1795894285291235',
     )
-    expect(script).toHaveAttribute('async')
+  })
+
+  it('forwards supported Google message preview parameters', () => {
+    window.history.replaceState({}, '', '/?fc=alwaysshow&fctype=gdpr')
+    render(<GoogleConsentMessage publisherId="ca-pub-1795894285291235" />)
+
+    const bootstrap = document.querySelector('#google-consent-bootstrap')
+    Function(bootstrap?.textContent ?? '')()
+
+    expect(document.head.querySelector('#google-consent-message')).toHaveAttribute(
+      'src',
+      'https://fundingchoicesmessages.google.com/i/ca-pub-1795894285291235?fc=alwaysshow&fctype=gdpr',
+    )
   })
 })
