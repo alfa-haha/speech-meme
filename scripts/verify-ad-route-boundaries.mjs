@@ -4,6 +4,11 @@ const read = (path) => fs.readFileSync(path, 'utf8')
 const adsTag = 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
 const consentTag = 'fundingchoicesmessages.google.com/i/ca-pub-1795894285291235'
 const trackingTags = ['googletagmanager.com/gtag/js', 'clarity.ms/tag/']
+const securityHeaders = read('out/_headers')
+
+if (!/frame-src[^;]*'self'/.test(securityHeaders)) {
+  throw new Error("CSP frame-src must allow 'self' for Google CMP locator frames")
+}
 
 const allRoutes = [
   'out/index.html',
