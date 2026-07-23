@@ -302,12 +302,12 @@ export default function Home() {
               },
               {
                 question: "Can I use this for commercial purposes?",
-                answer: "Yes! All memes you create are yours to use however you want.",
+                answer: "Commercial use depends on the rights you hold. You are responsible for ensuring you have the necessary rights to uploaded images, text, and any third-party characters, brands, or other materials.",
                 icon: "💼"
               },
               {
                 question: "Is my data safe?",
-                answer: "Absolutely! All processing happens locally in your browser. Nothing ever leaves your device.",
+                answer: "Your uploaded images and speech-bubble text are processed locally in your browser and are not uploaded to or stored on SpeechMeme servers. Analytics, advertising, cookies, and similar identifiers may still be processed as described in our Privacy Policy.",
                 icon: "🔒"
               },
               {
