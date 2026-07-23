@@ -9,6 +9,7 @@ import Script from 'next/script'
 import { Suspense } from 'react'
 import GoogleAnalytics from '@/components/seo/GoogleAnalytics'
 import GoogleAdSense from '@/components/seo/GoogleAdSense'
+import GoogleConsentMessage from '@/components/privacy/GoogleConsentMessage'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -59,6 +60,8 @@ export default function SiteDocument({
   enableTracking?: boolean
 }) {
   const GA_ID = enableTracking ? process.env.NEXT_PUBLIC_GA_ID : undefined
+  const consentPublisherId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? ''
+
   return (
     <html lang="en">
       <head>
@@ -73,6 +76,7 @@ export default function SiteDocument({
         {adsenseClient ? (
           <meta name="google-adsense-account" content={adsenseClient} />
         ) : null}
+        <GoogleConsentMessage publisherId={consentPublisherId} />
         <GoogleAdSense client={adsenseClient} />
         {enableTracking ? (
           <script
