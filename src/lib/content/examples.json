@@ -1,13 +1,13 @@
 [
   {
     "example_id": "discord_surprised_cat",
-    "title": "Sudden Bright Idea",
+    "title": "Discord Surprised Cat",
     "category": "overlay-sticker",
     "primary_mode": "reaction",
-    "micro_copy": "Perfect for surprised replies, sudden realizations, and bright ideas.",
+    "micro_copy": "Perfect for shocked replies, WTF moments, and instant Discord reactions.",
     "tags": [
       "Reaction",
-      "Surprise"
+      "Discord"
     ],
     "preview_img": "/examples/preview/discord_surprised_cat_preview.png",
     "editor_img": "/examples/editor/discord_surprised_cat_bg.webp",
@@ -44,13 +44,13 @@
   },
   {
     "example_id": "discord_agreening_dog",
-    "title": "Simple Agreement",
+    "title": "Agreeing Dog",
     "category": "discord-reaction",
     "primary_mode": "reaction",
-    "micro_copy": "Use this colorful original scene for quick agreement and casual approval.",
+    "micro_copy": "Use this for quick agreement, casual approval, and easy reaction replies.",
     "tags": [
       "Reaction",
-      "Agreement"
+      "Discord"
     ],
     "preview_img": "/examples/preview/discord_agreening_dog_preview.png",
     "editor_img": "/examples/editor/discord_agreening_dog_bg.webp",
@@ -87,13 +87,13 @@
   },
   {
     "example_id": "discord_excited_lfg",
-    "title": "Ready to Go",
+    "title": "Excited LFG",
     "category": "discord-reaction",
     "primary_mode": "reaction",
-    "micro_copy": "Great for launches, wins, and celebratory group-chat energy.",
+    "micro_copy": "Great for hype moments, game wins, launches, and celebratory group chat energy.",
     "tags": [
       "Reaction",
-      "Celebration"
+      "Discord"
     ],
     "preview_img": "/examples/preview/discord_excited_lfg_preview.png",
     "editor_img": "/examples/editor/discord_excited_lfg_bg.webp",

@@ -2,3 +2,11 @@
 /sitemap.xml                /sitemap.xml                200
 /robots.txt                 /robots.txt                 200
 /manifest.webmanifest       /manifest.webmanifest       200
+
+# Redirect historical asset paths found in crawl reports
+/favicon.ico /brand/favicon.ico 301
+/bubbles/rounded-left.svg /bubbles/tail_left.png 301
+/bubbles/rounded-right.svg /bubbles/tail_right.png 301
+/bubbles/rounded-big-left.svg /bubbles/big_tail_left.png 301
+/bubbles/rounded-big-center.svg /bubbles/big_tail_center.png 301
+/bubbles/rectangle-center.svg /bubbles/rectangle_tail_center.png 301

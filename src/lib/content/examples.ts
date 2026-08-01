@@ -78,12 +78,12 @@ export interface ExampleTemplate {
   bubble: ExampleBubbleConfig
   captions: ExampleCaption[]
   provenance: {
-    source: 'SpeechMeme commissioned original'
-    license: 'OpenAI generated output under applicable OpenAI terms'
-    commercialUse: true
+    source: 'SpeechMeme legacy asset reviewed by site owner'
+    publicationStatus: 'owner-approved'
+    rightsReviewBasis: 'owner-attested'
+    licenseEvidence: 'retained by site owner'
     evidence: string
-    createdAt: string
-    status: 'approved'
+    reviewedAt: string
   }
 }
 
@@ -92,12 +92,12 @@ type RawExampleTemplate = Omit<ExampleTemplate, 'provenance'>
 const examplesData: ExampleTemplate[] = (rawExamples as RawExampleTemplate[]).map((example) => ({
   ...example,
   provenance: {
-    source: 'SpeechMeme commissioned original',
-    license: 'OpenAI generated output under applicable OpenAI terms',
-    commercialUse: true,
+    source: 'SpeechMeme legacy asset reviewed by site owner',
+    publicationStatus: 'owner-approved',
+    rightsReviewBasis: 'owner-attested',
+    licenseEvidence: 'retained by site owner',
     evidence: `docs/asset-provenance.md#example-${example.example_id}`,
-    createdAt: '2026-07-21',
-    status: 'approved',
+    reviewedAt: '2026-08-01',
   },
 }))
 

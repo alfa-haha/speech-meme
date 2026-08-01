@@ -1,0 +1,43 @@
+import { readFileSync } from 'node:fs'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import sitemap from './sitemap'
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('technical SEO signals', () => {
+  it('publishes deterministic apex-host sitemap URLs', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-08-01T00:00:00Z'))
+    const entries = sitemap()
+    vi.setSystemTime(new Date('2027-08-01T00:00:00Z'))
+    const laterEntries = sitemap()
+    const urls = entries.map((entry) => entry.url)
+
+    expect(laterEntries).toEqual(entries)
+    expect(new Set(urls).size).toBe(urls.length)
+
+    for (const entry of entries) {
+      expect(entry.url).toMatch(/^https:\/\/speechmeme\.org\/.+\/$|^https:\/\/speechmeme\.org\/$/)
+      expect(entry.url).not.toContain('://www.')
+      expect(entry.lastModified).toBeUndefined()
+    }
+  })
+
+  it('redirects known legacy asset paths to current files', () => {
+    const redirects = readFileSync('public/_redirects', 'utf8')
+    const expectedRules = [
+      '/favicon.ico /brand/favicon.ico 301',
+      '/bubbles/rounded-left.svg /bubbles/tail_left.png 301',
+      '/bubbles/rounded-right.svg /bubbles/tail_right.png 301',
+      '/bubbles/rounded-big-left.svg /bubbles/big_tail_left.png 301',
+      '/bubbles/rounded-big-center.svg /bubbles/big_tail_center.png 301',
+      '/bubbles/rectangle-center.svg /bubbles/rectangle_tail_center.png 301',
+    ]
+
+    for (const rule of expectedRules) {
+      expect(redirects).toContain(rule)
+    }
+  })
+})

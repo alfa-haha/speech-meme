@@ -61,6 +61,8 @@ Restore the eight editor backgrounds and eight preview images from the parent of
 
 Tests or verification scripts must compare the restored files with their historical Git blobs, using byte comparison or SHA-256 hashes.
 
+Published file paths must use exact case-sensitive filenames so the static export behaves consistently on Cloudflare's Linux filesystem.
+
 ### Restore searchable example language
 
 Restore the three metadata changes made in `11182d9`:
