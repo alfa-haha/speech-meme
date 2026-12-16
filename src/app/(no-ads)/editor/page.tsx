@@ -7,7 +7,7 @@ import JsonLd from '@/components/seo/JsonLd'
 import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Speech Bubble Editor - PNG & Static GIF Export',
+  title: 'Speech Bubble Editor — Free PNG & GIF Export',
   description:
     'Add speech bubbles and captions to any image online. Export as transparent PNG or static GIF. No watermark, private in-browser, 15 bubble styles, 5 text presets, and up to 2 bubbles. Static GIF is single-frame only.',
   path: '/editor/',
@@ -136,19 +136,19 @@ export default function EditorPage() {
         </p>
         <p className="text-gray-text leading-8">
           Looking for ready-to-remix examples?{' '}
-          <Link href="/examples" className="text-primary hover:underline underline-offset-2">
+          <Link href="/examples/" className="text-primary hover:underline underline-offset-2">
             Browse our examples gallery
           </Link>
           . Prefer a general speech bubble generator overview?{' '}
           <Link
-            href="/speech-bubble-generator"
+            href="/speech-bubble-generator/"
             className="text-primary hover:underline underline-offset-2"
           >
             Start here
           </Link>
           . Need transparent overlays specifically?{' '}
           <Link
-            href="/transparent-speech-bubble-png"
+            href="/transparent-speech-bubble-png/"
             className="text-primary hover:underline underline-offset-2"
           >
             Read about transparent PNG output

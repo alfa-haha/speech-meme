@@ -7,71 +7,155 @@ import Link from 'next/link'
 import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'SpeechMeme - Free Speech Bubble Meme Generator',
+  title: 'Speech Bubble Meme Generator — Free Text, PNG & GIF',
   description:
-    'Add speech bubbles and captions to any image, then export as PNG or static GIF. Free, fast, private in-browser, and no watermark.',
+    'Add speech bubbles and captions to any image online, then export as transparent PNG or GIF for Discord. Free, fast, private in-browser, no watermark.',
   path: '/',
 })
+
+const homeFaqItems = [
+  {
+    question: 'Is SpeechMeme really free?',
+    answer: 'Yes, completely free! No hidden costs, pay nothing to use all features.',
+    icon: '💰',
+  },
+  {
+    question: 'Do I need to create an account?',
+    answer: 'No! You can start creating immediately without registration or login.',
+    icon: '🚀',
+  },
+  {
+    question: 'What image formats are supported?',
+    answer:
+      'Upload JPG, JPEG, PNG, and WEBP files under 5MB. Export as transparent PNG or static GIF. Static GIF is single-frame only.',
+    icon: '📁',
+  },
+  {
+    question: 'Can I use this for commercial purposes?',
+    answer:
+      'Commercial use depends on the rights you hold. You are responsible for ensuring you have the necessary rights to uploaded images, text, and any third-party characters, brands, or other materials.',
+    icon: '💼',
+  },
+  {
+    question: 'Is my data safe?',
+    answer:
+      'Your uploaded images and speech-bubble text are processed locally in your browser and are not uploaded to or stored on SpeechMeme servers. Analytics, advertising, cookies, and similar identifiers may still be processed as described in our Privacy Policy.',
+    icon: '🔒',
+  },
+  {
+    question: 'Can I save my memes for later?',
+    answer:
+      'Download your creation anytime. On desktop, copying to clipboard is instant—no saving needed unless you want to keep it.',
+    icon: '💾',
+  },
+  {
+    question: 'Will you add more bubble styles?',
+    answer:
+      "We're always improving! New styles roll out based on what meme creators actually use and request.",
+    icon: '🎨',
+  },
+  {
+    question: 'Can I export GIFs or animated images?',
+    answer:
+      'Yes, you can export a static GIF. It is single-frame only, which makes it useful for Discord saving, favorites, and quick chat reuse. Multi-frame animated GIF editing is not supported.',
+    icon: '🎞️',
+  },
+]
+
+const specializedToolLinks = [
+  {
+    href: '/discord-speech-bubble-maker/',
+    title: 'Discord Speech Bubble Maker',
+    description: 'Create Discord-ready transparent PNG and static GIF reaction memes for chat favorites.',
+  },
+  {
+    href: '/add-speech-bubble-to-image/',
+    title: 'Add Speech Bubble to Photo',
+    description: 'Upload any photo, meme template, or screenshot and place editable captions in seconds.',
+  },
+  {
+    href: '/transparent-speech-bubble-png/',
+    title: 'Transparent Speech Bubble PNG',
+    description: 'Export crisp transparent background PNG speech bubbles for overlays and stickers.',
+  },
+  {
+    href: '/no-watermark-speech-bubble/',
+    title: 'No Watermark Speech Bubble',
+    description: 'Create and download clean speech bubble memes with zero watermarks or sign-ups.',
+  },
+  {
+    href: '/speech-bubble-generator/',
+    title: 'Speech Bubble Generator',
+    description: 'Explore bubble styles, text presets, and fast in-browser meme creation.',
+  },
+  {
+    href: '/examples/',
+    title: 'Meme Examples & Templates',
+    description: 'Browse ready-to-remix Discord reaction and dialogue meme templates.',
+  },
+]
 
 export default function Home() {
   return (
     <ToastProvider>
       <div className="min-h-screen">
         <JsonLd
+          id="ld-webapp"
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'WebApplication',
+            name: 'SpeechMeme',
+            url: 'https://speechmeme.org/',
+            applicationCategory: 'MultimediaApplication',
+            applicationSubCategory: 'ImageEditing',
+            operatingSystem: 'Web',
+            browserRequirements: 'Modern browser. Clipboard copy best on desktop.',
+            description:
+              'Free speech bubble meme generator with private in-browser editing. Export as transparent PNG or static GIF with no watermark.',
+            inLanguage: 'en',
+            isAccessibleForFree: true,
+            offers: {
+              '@type': 'Offer',
+              price: '0',
+              priceCurrency: 'USD',
+            },
+            image: ['https://speechmeme.org/brand/android-chrome-512x512.png'],
+            publisher: {
+              '@type': 'Organization',
+              name: 'SpeechMeme',
+              url: 'https://speechmeme.org/',
+              logo: {
+                '@type': 'ImageObject',
+                url: 'https://speechmeme.org/brand/logo.png',
+              },
+            },
+            featureList: [
+              '15 bubble styles',
+              '5 text presets',
+              'Copy PNG to clipboard on desktop browsers',
+              'Static GIF export for Discord reuse',
+              'Private in-browser editing',
+              'No watermark',
+              'Transparent PNG export',
+            ],
+            termsOfService: 'https://speechmeme.org/terms/',
+            privacyPolicy: 'https://speechmeme.org/privacy/',
+          }}
+        />
+        <JsonLd
           id="ld-faq"
           data={{
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'SpeechMeme 是否免费？',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: '完全免费，无需注册。',
-                },
+            inLanguage: 'en',
+            mainEntity: homeFaqItems.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: faq.answer,
               },
-              {
-                '@type': 'Question',
-                name: '我的图片会被上传到服务器吗？',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: '不会。所有编辑在浏览器本地进行，图片不会上传到服务器。',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: '支持哪些图片格式和大小？',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: '支持 JPG、PNG、JPEG、WEBP 上传，最大 5MB；导出支持透明 PNG 和 static GIF。static GIF 为单帧，不支持多帧动画 GIF 编辑。',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: '可以一键复制图片吗？',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: '桌面浏览器支持一键复制到剪贴板。移动端/Safari 会隐藏复制按钮，可使用下载功能。',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: '作品会被公开展示吗？',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: '带文字图片不公开展示；仅无文字图片允许展示于 gallery（如启用）。',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: '需要登录吗？',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: '创作与导出不需要登录；仅在外部 gallery 删除自己作品时需要登录（如启用）。',
-                },
-              },
-            ],
+            })),
           }}
         />
       {/* Hero Section */}
@@ -284,48 +368,7 @@ export default function Home() {
           </div>
 
           <div className="space-y-4">
-            {[
-              {
-                question: "Is SpeechMeme really free?",
-                answer: "Yes, completely free! No hidden costs, pay nothing to use all features.",
-                icon: "💰"
-              },
-              {
-                question: "Do I need to create an account?",
-                answer: "No! You can start creating immediately without registration or login.",
-                icon: "🚀"
-              },
-              {
-                question: "What image formats are supported?",
-                answer: "Upload JPG, JPEG, PNG, and WEBP files under 5MB. Export as transparent PNG or static GIF. Static GIF is single-frame only.",
-                icon: "📁"
-              },
-              {
-                question: "Can I use this for commercial purposes?",
-                answer: "Commercial use depends on the rights you hold. You are responsible for ensuring you have the necessary rights to uploaded images, text, and any third-party characters, brands, or other materials.",
-                icon: "💼"
-              },
-              {
-                question: "Is my data safe?",
-                answer: "Your uploaded images and speech-bubble text are processed locally in your browser and are not uploaded to or stored on SpeechMeme servers. Analytics, advertising, cookies, and similar identifiers may still be processed as described in our Privacy Policy.",
-                icon: "🔒"
-              },
-              {
-                question: "Can I save my memes for later?",
-                answer: "Download your creation anytime. On desktop, copying to clipboard is instant—no saving needed unless you want to keep it.",
-                icon: "💾"
-              },
-              {
-                question: "Will you add more bubble styles?",
-                answer: "We're always improving! New styles roll out based on what meme creators actually use and request.",
-                icon: "🎨"
-              },
-              {
-                question: "Can I export GIFs or animated images?",
-                answer: "Yes, you can export a static GIF. It is single-frame only, which makes it useful for Discord saving, favorites, and quick chat reuse. Multi-frame animated GIF editing is not supported.",
-                icon: "🎞️"
-              }
-            ].map((faq, index) => (
+            {homeFaqItems.map((faq, index) => (
               <div key={index} className="card-primary group cursor-pointer p-6">
                 <div className="flex items-start space-x-4">
                   <div className="text-2xl">{faq.icon}</div>
@@ -345,6 +388,34 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Specialized Tools Internal Linking Section */}
+      <section className="section-standard" style={{ background: 'rgba(255,255,255,0.015)' }}>
+        <div className="container-site">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold gradient-text mb-3">
+              Explore Speech Bubble Tools
+            </h2>
+            <p className="text-lg text-gray-text max-w-2xl mx-auto">
+              Jump directly to dedicated meme workflows, transparent PNG overlays, and remixable examples.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {specializedToolLinks.map((tool) => (
+              <Link
+                key={tool.href}
+                href={tool.href}
+                className="card-primary hover:border-primary/50 transition-colors flex flex-col justify-between"
+              >
+                <div>
+                  <h3 className="text-lg font-semibold text-primary mb-2">{tool.title}</h3>
+                  <p className="text-sm text-gray-text leading-relaxed">{tool.description}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="section-prominent" style={{ background: 'linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%)' }}>
         <div className="container-site max-w-4xl text-center">
@@ -359,11 +430,11 @@ export default function Home() {
               Join thousands of users creating memes every day with SpeechMeme
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/editor" className="btn-primary text-lg px-8 py-4">
+              <Link href="/editor/" className="btn-primary text-lg px-8 py-4">
                 <MessageCircle className="w-5 h-5" />
                 Start Creating Now
               </Link>
-              <Link href="/examples" className="btn-secondary text-lg px-8 py-4">
+              <Link href="/examples/" className="btn-secondary text-lg px-8 py-4">
                 View Examples
               </Link>
             </div>

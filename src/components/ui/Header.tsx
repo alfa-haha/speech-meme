@@ -11,11 +11,13 @@ export default function Header() {
   const startEditingHref =
     pathname === '/editor' || pathname.startsWith('/editor/')
       ? '#editor-workspace'
-      : '/editor#editor-workspace'
+      : '/editor/#editor-workspace'
 
   const navigation = [
-    { name: 'Examples', href: '/examples' },
-    { name: 'About', href: '/about' },
+    { name: 'Discord Maker', href: '/discord-speech-bubble-maker/' },
+    { name: 'Transparent PNG', href: '/transparent-speech-bubble-png/' },
+    { name: 'Examples', href: '/examples/' },
+    { name: 'About', href: '/about/' },
   ]
 
   return (

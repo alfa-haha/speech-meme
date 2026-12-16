@@ -4,7 +4,7 @@ import ExamplesGallery from '@/components/examples/ExamplesGallery'
 import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Speech Bubble Meme Examples',
+  title: 'Speech Bubble Meme Examples & Templates — SpeechMeme',
   description:
     'Remix speech bubble meme examples in one click. Export as transparent PNG or static GIF. Private in-browser editing, no watermark, 15 styles, and 5 text presets.',
   path: '/examples/',
@@ -19,10 +19,10 @@ export default function ExamplesPage() {
           Start from 8 ready-to-remix templates, jump into the editor, and export the result as PNG or static GIF.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link href="/editor?src=examples" className="btn-primary">
+          <Link href="/editor/?src=examples" className="btn-primary">
             Open Editor
           </Link>
-          <Link href="/discord-speech-bubble-maker" className="btn-secondary">
+          <Link href="/discord-speech-bubble-maker/" className="btn-secondary">
             Discord Speech Bubble Meme Maker
           </Link>
         </div>
@@ -51,13 +51,13 @@ export default function ExamplesPage() {
           browse topic pages focused on transparent PNG output and speech bubble generator workflows.
         </p>
         <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-3">
-          <Link href="/editor" className="card-primary hover:border-primary/40 transition-colors">
+          <Link href="/editor/" className="card-primary hover:border-primary/40 transition-colors">
             Open the editor
           </Link>
-          <Link href="/transparent-speech-bubble-png" className="card-primary hover:border-primary/40 transition-colors">
+          <Link href="/transparent-speech-bubble-png/" className="card-primary hover:border-primary/40 transition-colors">
             Learn more about transparent PNG speech bubbles
           </Link>
-          <Link href="/speech-bubble-generator" className="card-primary hover:border-primary/40 transition-colors">
+          <Link href="/speech-bubble-generator/" className="card-primary hover:border-primary/40 transition-colors">
             Speech bubble generator overview
           </Link>
         </div>

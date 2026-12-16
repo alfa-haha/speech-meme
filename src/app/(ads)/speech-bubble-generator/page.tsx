@@ -4,7 +4,7 @@ import { compactFaqItems } from '@/lib/content/siteFaq'
 import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Speech Bubble Generator - PNG & Static GIF Export',
+  title: 'Free Online Speech Bubble Generator — PNG & GIF',
   description:
     'Free speech bubble generator to add dialogue bubbles to any image online. Export as transparent PNG or static GIF. No watermark, private in-browser, 15 styles, 5 text presets, and up to 2 bubbles.',
   path: '/speech-bubble-generator/',
@@ -21,10 +21,10 @@ export default function SpeechBubbleGeneratorPage() {
           Generate speech bubble memes online in minutes. Upload your image, add dialogue, and export as PNG or static GIF.
         </p>
         <div className="flex flex-col sm:flex-row gap-3">
-          <Link href="/editor" className="btn-primary">
+          <Link href="/editor/" className="btn-primary">
             Open Editor
           </Link>
-          <Link href="/examples" className="btn-secondary">
+          <Link href="/examples/" className="btn-secondary">
             View Examples
           </Link>
         </div>
@@ -83,22 +83,22 @@ export default function SpeechBubbleGeneratorPage() {
         <div className="space-y-4 pt-2">
           <h3 className="text-xl font-semibold text-light-text">Popular tools and use cases</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Link href="/transparent-speech-bubble-png" className="card-primary hover:border-primary/40 transition-colors">
+            <Link href="/transparent-speech-bubble-png/" className="card-primary hover:border-primary/40 transition-colors">
               Transparent speech bubbles (PNG overlays)
             </Link>
-            <Link href="/no-watermark-speech-bubble" className="card-primary hover:border-primary/40 transition-colors">
+            <Link href="/no-watermark-speech-bubble/" className="card-primary hover:border-primary/40 transition-colors">
               No watermark speech bubbles
             </Link>
-            <Link href="/add-speech-bubble-to-image" className="card-primary hover:border-primary/40 transition-colors">
+            <Link href="/add-speech-bubble-to-image/" className="card-primary hover:border-primary/40 transition-colors">
               Add speech bubble to photo
             </Link>
-            <Link href="/examples" className="card-primary hover:border-primary/40 transition-colors">
+            <Link href="/examples/" className="card-primary hover:border-primary/40 transition-colors">
               Examples gallery
             </Link>
-            <Link href="/editor" className="card-primary hover:border-primary/40 transition-colors">
+            <Link href="/editor/" className="card-primary hover:border-primary/40 transition-colors">
               Speech Bubble Editor
             </Link>
-            <Link href="/discord-speech-bubble-maker" className="card-primary hover:border-primary/40 transition-colors">
+            <Link href="/discord-speech-bubble-maker/" className="card-primary hover:border-primary/40 transition-colors">
               Discord speech bubble meme maker
             </Link>
           </div>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'About SpeechMeme',
+  title: 'About SpeechMeme — Free Speech Bubble Meme Maker',
   description:
     'SpeechMeme is a lightweight speech bubble meme editor built for fast captions, transparent PNG export, static GIF export, and remixable templates.',
   path: '/about/',
@@ -79,10 +79,10 @@ export default function AboutPage() {
           sticker-like visuals, SpeechMeme is built for exactly that.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <Link href="/editor" className="btn-primary">
+          <Link href="/editor/" className="btn-primary">
             Open Editor
           </Link>
-          <Link href="/examples" className="btn-secondary">
+          <Link href="/examples/" className="btn-secondary">
             View Examples
           </Link>
         </div>

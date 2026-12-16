@@ -10,6 +10,7 @@ import { Suspense } from 'react'
 import GoogleAnalytics from '@/components/seo/GoogleAnalytics'
 import GoogleAdSense from '@/components/seo/GoogleAdSense'
 import GoogleConsentMessage from '@/components/privacy/GoogleConsentMessage'
+import { getAdSenseClient } from '@/lib/config/ads'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -19,10 +20,7 @@ const inter = Inter({
 
 export const siteMetadata: Metadata = {
   metadataBase: new URL('https://speechmeme.org'),
-  title: {
-    default: 'SpeechMeme - Free Speech Bubble Meme Generator',
-    template: '%s | SpeechMeme',
-  },
+  title: 'Speech Bubble Meme Generator — Free Text, PNG & GIF',
   description:
     'Add speech bubbles and captions to any image, then export as transparent PNG or static GIF. Free, fast, private in-browser, and no watermark.',
   keywords:
@@ -54,16 +52,20 @@ export default function SiteDocument({
   children,
   adsenseClient = '',
   enableTracking = true,
+  enableConsentMessage = false,
+  lang = 'en',
 }: {
   children: React.ReactNode
   adsenseClient?: string
   enableTracking?: boolean
+  enableConsentMessage?: boolean
+  lang?: 'en' | 'es'
 }) {
   const GA_ID = enableTracking ? process.env.NEXT_PUBLIC_GA_ID : undefined
-  const consentPublisherId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? ''
+  const consentPublisherId = enableConsentMessage ? getAdSenseClient() : ''
 
   return (
-    <html lang="en">
+    <html lang={lang}>
       <head>
         {enableTracking ? (
           <>
@@ -115,8 +117,8 @@ export default function SiteDocument({
             name: 'SpeechMeme',
             url: 'https://speechmeme.org/',
             description:
-              'Add speech bubbles and captions to any image. Export as transparent PNG or static GIF. Free, fast, no registration required.',
-            inLanguage: 'en',
+              'Add speech bubbles and captions to any image. Export as transparent PNG or GIF. Free, fast, no registration required.',
+            inLanguage: lang,
             publisher: {
               '@type': 'Organization',
               name: 'SpeechMeme',
@@ -126,53 +128,6 @@ export default function SiteDocument({
                 url: 'https://speechmeme.org/brand/logo.png',
               },
             },
-          }}
-        />
-        <JsonLd
-          id="ld-webapp"
-          data={{
-            '@context': 'https://schema.org',
-            '@type': 'WebApplication',
-            name: 'SpeechMeme',
-            url: 'https://speechmeme.org/',
-            applicationCategory: 'MultimediaApplication',
-            applicationSubCategory: 'ImageEditing',
-            operatingSystem: 'Web',
-            browserRequirements: 'Modern browser. Clipboard copy best on desktop.',
-            description:
-              'Free speech bubble editor with private in-browser editing. Export as transparent PNG or static GIF with no watermark. Static GIF export is single-frame only, and multi-frame animated GIF editing is not supported.',
-            inLanguage: 'en',
-            softwareVersion: '0.1.0',
-            isAccessibleForFree: true,
-            offers: {
-              '@type': 'Offer',
-              price: '0',
-              priceCurrency: 'USD',
-            },
-            image: ['https://speechmeme.org/brand/android-chrome-512x512.png'],
-            publisher: {
-              '@type': 'Organization',
-              name: 'SpeechMeme',
-              url: 'https://speechmeme.org/',
-              logo: {
-                '@type': 'ImageObject',
-                url: 'https://speechmeme.org/brand/logo.png',
-              },
-            },
-            featureList: [
-              '15 bubble styles',
-              '5 text presets',
-              'Maximum 2 bubbles per image',
-              'Copy PNG to clipboard on desktop browsers',
-              'Static GIF export for Discord reuse',
-              'Single-frame static GIF only',
-              'Private in-browser editing',
-              'No watermark',
-              'Transparent PNG export',
-              'Local settings auto-save',
-            ],
-            termsOfService: 'https://speechmeme.org/terms/',
-            privacyPolicy: 'https://speechmeme.org/privacy/',
           }}
         />
       </head>

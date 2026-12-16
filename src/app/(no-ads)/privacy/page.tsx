@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Privacy Policy',
+  title: 'Privacy Policy — SpeechMeme',
   description: 'Understand how SpeechMeme handles your images and data.',
   path: '/privacy/',
 })

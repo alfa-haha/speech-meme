@@ -1,8 +1,25 @@
 import fs from 'node:fs'
 
 const read = (path) => fs.readFileSync(path, 'utf8')
+
+function resolveAdsEnabled() {
+  if (process.env.NEXT_PUBLIC_ADSENSE_ENABLED !== undefined) {
+    return process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true'
+  }
+  if (fs.existsSync('.env.production')) {
+    const envProd = read('.env.production')
+    const match = envProd.match(/^NEXT_PUBLIC_ADSENSE_ENABLED=(.*)$/m)
+    if (match) {
+      return match[1].trim() === 'true'
+    }
+  }
+  return false
+}
+
+const adsEnabled = resolveAdsEnabled()
 const adsTag = 'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
-const consentTag = 'fundingchoicesmessages.google.com/i/ca-pub-1795894285291235'
+const adsMeta = 'google-adsense-account'
+const consentTag = 'fundingchoicesmessages.google.com/'
 const trackingTags = ['googletagmanager.com/gtag/js', 'clarity.ms/tag/']
 const securityHeaders = read('out/_headers')
 
@@ -10,26 +27,47 @@ if (!/frame-src[^;]*'self'/.test(securityHeaders)) {
   throw new Error("CSP frame-src must allow 'self' for Google CMP locator frames")
 }
 
-const allRoutes = [
+const adEligibleRoutes = [
   'out/index.html',
   'out/about/index.html',
   'out/terms/index.html',
-  'out/privacy/index.html',
-  'out/editor/index.html',
+  'out/discord-speech-bubble-maker/index.html',
+  'out/add-speech-bubble-to-image/index.html',
+  'out/transparent-speech-bubble-png/index.html',
+  'out/no-watermark-speech-bubble/index.html',
+  'out/speech-bubble-generator/index.html',
 ]
 
-for (const path of allRoutes) {
-  if (!read(path).includes(consentTag)) throw new Error(`Missing Google CMP tag: ${path}`)
+const noAdRoutes = ['out/privacy/index.html']
+if (fs.existsSync('out/editor/index.html')) {
+  noAdRoutes.push('out/editor/index.html')
 }
 
-for (const path of allRoutes.slice(0, 3)) {
-  if (!read(path).includes(adsTag)) throw new Error(`Missing AdSense tag: ${path}`)
-}
+const allRoutes = [...adEligibleRoutes, ...noAdRoutes]
 
-for (const path of allRoutes.slice(3)) {
+for (const path of noAdRoutes) {
   const html = read(path)
   if (html.includes(adsTag)) throw new Error(`Unexpected AdSense tag: ${path}`)
+  if (html.includes(adsMeta)) throw new Error(`Unexpected AdSense meta: ${path}`)
   for (const trackingTag of trackingTags) {
     if (html.includes(trackingTag)) throw new Error(`Unexpected tracking tag in ${path}: ${trackingTag}`)
   }
+}
+
+if (!adsEnabled) {
+  for (const path of allRoutes) {
+    const html = read(path)
+    if (html.includes(adsTag)) throw new Error(`AdSense disabled, unexpected AdSense tag: ${path}`)
+    if (html.includes(adsMeta)) throw new Error(`AdSense disabled, unexpected AdSense meta: ${path}`)
+    if (html.includes(consentTag)) throw new Error(`AdSense disabled, unexpected Google CMP tag: ${path}`)
+  }
+  console.log(`Verified ${allRoutes.length} routes with AdSense/CMP disabled.`)
+} else {
+  for (const path of allRoutes) {
+    if (!read(path).includes(consentTag)) throw new Error(`Missing Google CMP tag: ${path}`)
+  }
+  for (const path of adEligibleRoutes) {
+    if (!read(path).includes(adsTag)) throw new Error(`Missing AdSense tag: ${path}`)
+  }
+  console.log(`Verified ${allRoutes.length} routes with AdSense/CMP enabled.`)
 }

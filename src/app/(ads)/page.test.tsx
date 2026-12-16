@@ -2,7 +2,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import HomePage from './page'
 
-describe('HomePage compliance copy', () => {
+describe('HomePage compliance and technical SEO', () => {
   afterEach(cleanup)
 
   it('does not overstate local processing or commercial-use rights', () => {
@@ -17,5 +17,31 @@ describe('HomePage compliance copy', () => {
     expect(text).toContain(
       'Commercial use depends on the rights you hold. You are responsible for ensuring you have the necessary rights',
     )
+  })
+
+  it('renders English FAQPage JSON-LD without Chinese characters and links all 5 landing pages', () => {
+    const { container } = render(<HomePage />)
+
+    const faqScript = container.querySelector('#ld-faq')
+    expect(faqScript).not.toBeNull()
+    const faqHtml = faqScript?.textContent ?? ''
+    expect(faqHtml).toContain('"@type":"FAQPage"')
+    expect(faqHtml).toContain('"inLanguage":"en"')
+    expect(/[\u4e00-\u9fff]/.test(container.innerHTML)).toBe(false)
+
+    const expectedRoutes = [
+      '/discord-speech-bubble-maker',
+      '/add-speech-bubble-to-image',
+      '/transparent-speech-bubble-png',
+      '/no-watermark-speech-bubble',
+      '/speech-bubble-generator',
+      '/examples',
+    ]
+    const normalizedHrefs = Array.from(container.querySelectorAll('a')).map((a) =>
+      (a.getAttribute('href') ?? '').replace(/\/+$/, ''),
+    )
+    for (const route of expectedRoutes) {
+      expect(normalizedHrefs).toContain(route)
+    }
   })
 })

@@ -1,42 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { SITE_URL } from '@/lib/seo/pageMetadata'
+import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
-const pagePath = '/discord-speech-bubble-maker/'
-const socialImage = `${SITE_URL}/brand/android-chrome-512x512.png`
-
-export const metadata: Metadata = {
-  title: 'Discord Speech Bubble Maker | PNG + Static GIF Export | SpeechMeme',
+export const metadata: Metadata = createPageMetadata({
+  title: 'Discord Speech Bubble Maker — Free PNG & GIF Export',
   description:
-    'Make Discord speech bubble memes and export as transparent PNG or static GIF for Discord saving, favorites, and quick chat reuse. No watermark, private in-browser. 15 styles, 5 text presets, up to 2 bubbles.',
-  alternates: {
-    canonical: pagePath,
-  },
-  openGraph: {
-    title: 'Discord Speech Bubble Maker | PNG + Static GIF Export | SpeechMeme',
-    description:
-      'Make Discord speech bubble memes and export as transparent PNG or static GIF for Discord saving, favorites, and quick chat reuse. No watermark, private in-browser. 15 styles, 5 text presets, up to 2 bubbles.',
-    url: `${SITE_URL}${pagePath}`,
-    siteName: 'SpeechMeme',
-    locale: 'en_US',
-    type: 'website',
-    images: [
-      {
-        url: socialImage,
-        width: 512,
-        height: 512,
-        alt: 'SpeechMeme Logo',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Discord Speech Bubble Maker | PNG + Static GIF Export | SpeechMeme',
-    description:
-      'Make Discord speech bubble memes and export as transparent PNG or static GIF for Discord saving, favorites, and quick chat reuse. No watermark, private in-browser. 15 styles, 5 text presets, up to 2 bubbles.',
-    images: [socialImage],
-  },
-}
+    'Make Discord speech bubble memes online and export as transparent PNG or Discord-ready GIF. Private in-browser editing, free, no signup, no watermark.',
+  path: '/discord-speech-bubble-maker/',
+})
 
 export default function DiscordSpeechBubbleMakerPage() {
   const heroChips = [
@@ -70,13 +41,12 @@ export default function DiscordSpeechBubbleMakerPage() {
   ]
 
   const relatedLinks = [
-    { href: '/editor', label: 'Speech Bubble Editor' },
-    { href: '/examples', label: 'Examples Gallery' },
-    { href: '/examples', label: 'Discord Reaction Meme Templates' },
-    { href: '/transparent-speech-bubble-png', label: 'Transparent Speech Bubble PNG' },
-    { href: '/add-speech-bubble-to-image', label: 'Add Speech Bubble to Image' },
-    { href: '/no-watermark-speech-bubble', label: 'No Watermark Meme Maker' },
-    { href: '/speech-bubble-generator', label: 'Discord Speech Bubble Generator' },
+    { href: '/editor/', label: 'Speech Bubble Editor' },
+    { href: '/examples/', label: 'Examples Gallery' },
+    { href: '/transparent-speech-bubble-png/', label: 'Transparent Speech Bubble PNG' },
+    { href: '/add-speech-bubble-to-image/', label: 'Add Speech Bubble to Image' },
+    { href: '/no-watermark-speech-bubble/', label: 'No Watermark Meme Maker' },
+    { href: '/speech-bubble-generator/', label: 'Speech Bubble Generator' },
   ]
 
   const faqItems = [
@@ -131,10 +101,10 @@ export default function DiscordSpeechBubbleMakerPage() {
           ))}
         </div>
         <div className="flex flex-col sm:flex-row gap-3">
-          <Link href="/editor?src=discord" className="btn-primary">
+          <Link href="/editor/?src=discord" className="btn-primary">
             Open Editor
           </Link>
-          <Link href="/examples" className="btn-secondary">
+          <Link href="/examples/" className="btn-secondary">
             View Examples
           </Link>
         </div>
