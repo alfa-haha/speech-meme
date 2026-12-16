@@ -1,149 +1,108 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { compactFaqItems } from '@/lib/content/siteFaq'
+import ToolLandingPage from '@/components/landing/ToolLandingPage'
+import { PAGE_PRESETS } from '@/lib/presets/pagePresets'
 import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
 export const metadata: Metadata = createPageMetadata({
   title: 'Add Speech Bubble to Photo Online — Editable & Free',
   description:
-    'Add a speech bubble to any image online in seconds. Export as transparent PNG or static GIF with no watermark. Private in-browser editing, 15 bubble styles, 5 text presets, and up to 2 bubbles.',
+    'Add customizable speech bubbles and captions to any photo in seconds. Drag tails 360° to point at speakers, style fonts, and export PNG with no watermark.',
   path: '/add-speech-bubble-to-image/',
 })
 
+const crossLinks = [
+  {
+    href: '/',
+    title: 'Speech Bubble Meme Generator',
+    description: 'Create single or multi-bubble memes on photos and transparent canvases.',
+  },
+  {
+    href: '/discord-speech-bubble-maker/',
+    title: 'Discord Speech Bubble Maker',
+    description: 'Make transparent edge cutouts and Discord-ready reaction GIFs.',
+  },
+  {
+    href: '/transparent-speech-bubble-png/',
+    title: 'Transparent Speech Bubble PNG',
+    description: 'Build transparent background speech bubble stickers for videos and slides.',
+  },
+  {
+    href: '/no-watermark-speech-bubble/',
+    title: 'No Watermark Speech Bubble',
+    description: 'Export crisp 2x PNG images with zero branding or watermarks.',
+  },
+  {
+    href: '/speech-bubble-generator/',
+    title: 'Speech Bubble Generator',
+    description: 'Try 8 vector speech, thought, manga, shout, and pixel styles.',
+  },
+  {
+    href: '/examples/',
+    title: 'Examples & Templates',
+    description: 'Start from two-person dialogue presets and customize the text.',
+  },
+]
+
+const faqs = [
+  {
+    question: 'How do I point a speech bubble tail at a specific person or pet?',
+    answer:
+      'Click any bubble on the photo to reveal the blue tail handle, then drag it 360 degrees around the bubble to point directly toward the speaker.',
+  },
+  {
+    question: 'How many speech bubbles can I add to one photo?',
+    answer:
+      'You can add up to 4 independent speech bubbles per photo, making two-person or group dialogue memes effortless.',
+  },
+  {
+    question: 'Are my photos uploaded to a server?',
+    answer:
+      'No. All image loading, bubble editing, and PNG/GIF rendering happen locally in your browser.',
+  },
+  {
+    question: 'Can I paste a photo straight from my clipboard?',
+    answer:
+      'Yes. Copy any image or screenshot and press Ctrl+V (or Cmd+V on Mac) anywhere on the page to load it immediately.',
+  },
+]
+
 export default function AddSpeechBubbleToImagePage() {
-  const trustChips = [
-    'Transparent PNG',
-    'Static GIF',
-    'No watermark',
-    'Private in-browser',
-    '15 bubble styles',
-    'Up to 2 bubbles',
-  ]
-
-  const faqItems = compactFaqItems.map((faq, index) =>
-    index === 0
-      ? {
-          ...faq,
-          answer:
-            'Yes. You can add speech bubbles to images for free and export both transparent PNG and static GIF with no watermark. Upload your image, add your bubbles, and download the result without creating an account.',
-        }
-      : faq
-  )
-
   return (
-    <div className="container-site py-16 space-y-14">
-      <header className="max-w-4xl space-y-4">
-        <h1 className="text-4xl md:text-5xl font-bold gradient-text">Add Speech Bubble to Image</h1>
-        <p className="text-lg text-gray-text leading-relaxed">
-          Upload a photo, add speech bubbles and captions, then export as PNG or static GIF in seconds.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          {trustChips.map((chip) => (
-            <span
-              key={chip}
-              className="inline-flex items-center rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm font-medium text-primary"
-            >
-              {chip}
-            </span>
-          ))}
-        </div>
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Link href="/editor/?src=add-to-image" className="btn-primary">
-            Open Editor
-          </Link>
-          <Link href="/examples/" className="btn-secondary">
-            View Examples
-          </Link>
-        </div>
-      </header>
-
-      <section className="space-y-5">
-        <h2 className="text-2xl md:text-3xl font-bold text-light-text">How It Works</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <article className="card-primary h-full">
-            <p className="text-sm font-semibold text-primary mb-2">Step 1</p>
-            <h3 className="text-xl font-semibold mb-2">Upload Image</h3>
-            <p className="text-gray-text">Drop in a JPG, PNG, or WEBP to start editing.</p>
-          </article>
-          <article className="card-primary h-full">
-            <p className="text-sm font-semibold text-primary mb-2">Step 2</p>
-            <h3 className="text-xl font-semibold mb-2">Add Speech Bubble Text</h3>
-            <p className="text-gray-text">
-              Choose a bubble style, type your caption, and place it in seconds.
-            </p>
-          </article>
-          <article className="card-primary h-full">
-            <p className="text-sm font-semibold text-primary mb-2">Step 3</p>
-            <h3 className="text-xl font-semibold mb-2">Export PNG or Static GIF</h3>
-            <p className="text-gray-text">
-              Download a clean PNG for overlays and reuse, or export a static GIF when you want something easy to save and reuse in Discord.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section className="card-primary space-y-5 max-w-4xl">
-        <h2 className="text-2xl font-bold text-light-text">Add speech bubbles to any image - fast and clean</h2>
-        <p className="text-gray-text leading-relaxed">
-          Need to add a speech bubble to an image without installing software? SpeechMeme is a lightweight online
-          editor for turning any photo into a dialogue-style meme. Upload a JPG, JPEG, PNG, or WEBP, pick a bubble
-          style, type a short caption, and export as PNG or static GIF. It&apos;s designed for quick edits, perfect for
-          reaction images, chat screenshots, and simple comic-style overlays. The interface is intentionally minimal, so
-          you can focus on the message, not on learning complicated design controls. If your goal is to add speech
-          bubble text to a photo quickly, this workflow removes extra clicks and gets you from raw image to finished
-          output fast.
-        </p>
-        <p className="text-gray-text leading-relaxed">
-          SpeechMeme is built for clean sharing: exports have no watermark, and editing is private in-browser. PNG is
-          best when you want clean quality, transparent overlays, and design reuse. Static GIF is better when you want
-          something easy to save, favorite, and reuse in Discord chat. On desktop browsers, you can also copy the
-          exported PNG to your clipboard, making it easy to paste into chat apps, documents, or design tools without
-          extra steps.
-        </p>
-        <p className="text-gray-text leading-relaxed">
-          This editor includes 15 bubble styles and 5 text presets to match different dialogue looks. You can add up
-          to 2 speech bubbles per image in the current version. Static GIF export is single-frame only, and multi-frame
-          animated GIF editing is not supported. Custom output sizes and HD scaling aren&apos;t available at the moment.
-          If you want a fast way to add speech bubbles to photos with transparent background support, SpeechMeme keeps
-          the workflow simple: upload -&gt; edit -&gt; export.
-        </p>
-
-        <div className="space-y-4 pt-2">
-          <h3 className="text-xl font-semibold text-light-text">Related tools and use cases</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Link href="/editor/" className="card-primary hover:border-primary/40 transition-colors">
-              Speech Bubble Editor
-            </Link>
-            <Link href="/examples/" className="card-primary hover:border-primary/40 transition-colors">
-              Examples gallery
-            </Link>
-            <Link href="/transparent-speech-bubble-png/" className="card-primary hover:border-primary/40 transition-colors">
-              Transparent speech bubble PNG
-            </Link>
-            <Link href="/no-watermark-speech-bubble/" className="card-primary hover:border-primary/40 transition-colors">
-              No watermark speech bubble editor
-            </Link>
-            <Link href="/speech-bubble-generator/" className="card-primary hover:border-primary/40 transition-colors">
-              Speech bubble generator overview
-            </Link>
-            <Link href="/discord-speech-bubble-maker/" className="card-primary hover:border-primary/40 transition-colors">
-              Discord speech bubble meme maker
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-5 max-w-4xl">
-        <h2 className="text-2xl md:text-3xl font-bold text-light-text">FAQ</h2>
-        <div className="space-y-4">
-          {faqItems.map((faq) => (
-            <article key={faq.question} className="card-primary">
-              <h3 className="text-lg font-semibold text-primary mb-2">{faq.question}</h3>
-              <p className="text-gray-text leading-relaxed">{faq.answer}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-    </div>
+    <ToolLandingPage
+      pageUrl="https://speechmeme.org/add-speech-bubble-to-image/"
+      h1="Add Speech Bubble to Photo"
+      subtitle="Upload or paste any photo, add up to 4 dialogue bubbles, drag tails 360° toward speakers, and export free PNGs."
+      preset={PAGE_PRESETS['add-speech-bubble-to-image']}
+      appName="SpeechMeme Add Speech Bubble to Photo"
+      appDescription="Add editable speech bubbles and multi-character dialogue to any photo online with 360-degree draggable tails and watermark-free PNG export."
+      crossLinks={crossLinks}
+      steps={[
+        {
+          title: 'Drop or Paste Your Photo',
+          description:
+            'Upload JPG, PNG, or WEBP files up to 15MB, or paste any screenshot directly into the canvas.',
+        },
+        {
+          title: 'Position Bubbles & Drag Tails',
+          description:
+            'Move bubbles freely anywhere on the photo, resize corners, and drag the blue dot to point at each speaker.',
+        },
+        {
+          title: 'Download or Copy to Clipboard',
+          description:
+            'Export a sharp 2x PNG with no watermark or copy it to clipboard with one click on desktop.',
+        },
+      ]}
+      articleSections={[
+        {
+          heading: 'Turn any photo into a multi-character dialogue meme',
+          paragraphs: [
+            'Adding speech bubbles to a photo works best when you control both placement and tail direction. Instead of locking bubbles to the top edge, SpeechMeme lets you drag each bubble directly next to a face, resize it to fit your punchline, and pull the tail tip to any angle.',
+            'Double-click any bubble to type inline, pick from Meme, Comic, Manga, or Clean fonts, and swap themes between classic white, dark mode, yellow, or blue chat bubbles.',
+          ],
+        },
+      ]}
+      faqs={faqs}
+    />
   )
 }

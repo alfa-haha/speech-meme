@@ -1,0 +1,238 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { Check, Copy, Download, Link as LinkIcon, RefreshCw, Sparkles } from 'lucide-react'
+import { useToastActions } from '@/components/ui/Toast'
+import {
+  detectPlatformFeatures,
+  PLATFORM_FALLBACK_SNAPSHOT,
+  type PlatformDetectionSnapshot,
+} from '@/lib/compat/featureDetection'
+import { copyBlobToClipboard, getCopyLimitations } from '@/lib/export/clipboard'
+import {
+  downloadExportResult,
+  exportStudioPNG,
+  exportStudioStaticGIF,
+} from '@/lib/studio/export'
+import type { StudioDocumentState } from '@/lib/studio/types'
+import { trackEditorEvent } from '@/lib/metrics/events'
+import { useIsSmallScreen } from '@/lib/hooks/useMedia'
+import { useDonationPrompt } from '@/lib/hooks/useDonationPrompt'
+import DonationPrompt from './DonationPrompt'
+
+interface StudioExportBarProps {
+  state: StudioDocumentState
+  presetSlug: string
+  primaryExport: 'png' | 'gif'
+}
+
+export default function StudioExportBar({
+  state,
+  presetSlug,
+  primaryExport,
+}: StudioExportBarProps) {
+  const { error, success } = useToastActions()
+  const [platform, setPlatform] = useState<PlatformDetectionSnapshot>(PLATFORM_FALLBACK_SNAPSHOT)
+  const [busy, setBusy] = useState<'png' | 'gif' | 'copy' | null>(null)
+  const [justExported, setJustExported] = useState(false)
+  const [copiedLink, setCopiedLink] = useState(false)
+  const donationPrompt = useDonationPrompt()
+  const isMobilePrompt = useIsSmallScreen(true)
+
+  useEffect(() => {
+    setPlatform(detectPlatformFeatures())
+  }, [])
+
+  const canCopy = platform.canClipboardPNG && !platform.isMobile
+  const preferGif = state.mode === 'discord-cutout' || primaryExport === 'gif'
+
+  const handleDownloadPNG = async () => {
+    if (busy) return
+    try {
+      setBusy('png')
+      const res = await exportStudioPNG(state, 2)
+      downloadExportResult(res)
+      donationPrompt.notifySuccessfulExport()
+      setJustExported(true)
+      trackEditorEvent('export_png', {
+        mode: state.mode,
+        media_kind: state.media.kind,
+        bubble_count: state.bubbles.length,
+        preset_slug: presetSlug,
+      })
+      success(`Saved ${res.filename} (${(res.size / 1024).toFixed(1)}KB)`)
+    } catch (err) {
+      console.error(err)
+      error('Failed to export PNG.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const handleExportGIF = async () => {
+    if (busy) return
+    try {
+      setBusy('gif')
+      const res = await exportStudioStaticGIF(state)
+      downloadExportResult(res)
+      donationPrompt.notifySuccessfulExport()
+      setJustExported(true)
+      trackEditorEvent('export_gif', {
+        mode: state.mode,
+        media_kind: state.media.kind,
+        bubble_count: state.bubbles.length,
+        preset_slug: presetSlug,
+      })
+      success(`Saved ${res.filename} (${(res.size / 1024).toFixed(1)}KB)`)
+    } catch (err) {
+      console.error(err)
+      error('Failed to export Discord GIF.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const handleCopyPNG = async () => {
+    if (busy) return
+    const limitations = getCopyLimitations()
+    if (!limitations.supported) {
+      error(limitations.reason || 'Copy PNG is not supported on this device')
+      return
+    }
+    try {
+      setBusy('copy')
+      const res = await exportStudioPNG(state, 2)
+      await copyBlobToClipboard(res.blob)
+      setJustExported(true)
+      trackEditorEvent('copy_png', {
+        mode: state.mode,
+        media_kind: state.media.kind,
+        bubble_count: state.bubbles.length,
+        preset_slug: presetSlug,
+      })
+      success('PNG copied to clipboard!')
+    } catch (err) {
+      console.error(err)
+      error('Failed to copy PNG. Use Download PNG instead.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const handleCopyToolLink = async () => {
+    try {
+      const url = typeof window !== 'undefined' ? window.location.href : 'https://speechmeme.org/'
+      await navigator.clipboard.writeText(url)
+      setCopiedLink(true)
+      window.setTimeout(() => setCopiedLink(false), 1800)
+    } catch {
+      // ignore
+    }
+  }
+
+  return (
+    <div className="space-y-2 border-t border-white/10 pt-3">
+      {preferGif ? (
+        <button
+          type="button"
+          onClick={handleExportGIF}
+          disabled={busy !== null}
+          className="btn-primary flex h-10 w-full items-center justify-center gap-2 text-sm font-semibold"
+        >
+          {busy === 'gif' ? (
+            <RefreshCw className="h-4 w-4 animate-spin" />
+          ) : (
+            <Sparkles className="h-4 w-4" />
+          )}
+          Export Discord GIF
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={handleDownloadPNG}
+          disabled={busy !== null}
+          className="btn-primary flex h-10 w-full items-center justify-center gap-2 text-sm font-semibold"
+        >
+          {busy === 'png' ? (
+            <RefreshCw className="h-4 w-4 animate-spin" />
+          ) : (
+            <Download className="h-4 w-4" />
+          )}
+          Download PNG
+        </button>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={handleCopyPNG}
+          disabled={busy !== null || !canCopy}
+          title={canCopy ? undefined : 'Copy PNG is available on desktop browsers.'}
+          className="btn-secondary flex h-9 items-center justify-center gap-1.5 px-2 text-xs disabled:cursor-not-allowed disabled:opacity-45"
+        >
+          {busy === 'copy' ? (
+            <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Copy className="h-3.5 w-3.5" />
+          )}
+          Copy PNG
+        </button>
+
+        {preferGif ? (
+          <button
+            type="button"
+            onClick={handleDownloadPNG}
+            disabled={busy !== null}
+            className="btn-secondary flex h-9 items-center justify-center gap-1.5 px-2 text-xs"
+          >
+            {busy === 'png' ? (
+              <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Download className="h-3.5 w-3.5" />
+            )}
+            Download PNG
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleExportGIF}
+            disabled={busy !== null}
+            className="btn-secondary flex h-9 items-center justify-center gap-1.5 px-2 text-xs"
+          >
+            {busy === 'gif' ? (
+              <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Sparkles className="h-3.5 w-3.5" />
+            )}
+            Discord GIF
+          </button>
+        )}
+      </div>
+
+      {justExported ? (
+        <div className="flex items-center justify-between rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1.5 text-[11px] text-gray-200">
+          <span>Press Ctrl+V to edit next</span>
+          <button
+            type="button"
+            onClick={handleCopyToolLink}
+            className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+          >
+            {copiedLink ? <Check className="h-3 w-3" /> : <LinkIcon className="h-3 w-3" />}
+            {copiedLink ? 'Copied' : 'Copy Tool Link'}
+          </button>
+        </div>
+      ) : null}
+
+      <DonationPrompt
+        isOpen={donationPrompt.isOpen}
+        isMobile={isMobilePrompt}
+        onSupport={() => {
+          window.open('https://ko-fi.com/alfahaha', '_blank', 'noopener,noreferrer')
+          donationPrompt.markDonated()
+        }}
+        onNotNow={donationPrompt.dismissNotNow}
+        onDismiss={donationPrompt.dismissFor60Days}
+      />
+    </div>
+  )
+}

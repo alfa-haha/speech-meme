@@ -9,13 +9,14 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const pathname = usePathname()
   const startEditingHref =
-    pathname === '/editor' || pathname.startsWith('/editor/')
-      ? '#editor-workspace'
-      : '/editor/#editor-workspace'
+    pathname === '/'
+      ? '#bubble-studio'
+      : '/#bubble-studio'
 
   const navigation = [
     { name: 'Discord Maker', href: '/discord-speech-bubble-maker/' },
     { name: 'Transparent PNG', href: '/transparent-speech-bubble-png/' },
+    { name: 'Add to Photo', href: '/add-speech-bubble-to-image/' },
     { name: 'Examples', href: '/examples/' },
     { name: 'About', href: '/about/' },
   ]
@@ -27,7 +28,7 @@ export default function Header() {
       role="navigation"
     >
       <div className="container-site">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-14">
           {/* Logo */}
           <Link
             href="/"

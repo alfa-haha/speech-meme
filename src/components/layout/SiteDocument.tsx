@@ -140,7 +140,7 @@ export default function SiteDocument({
         ) : null}
         <div className="min-h-screen flex flex-col bg-dark-bg text-light-text">
           <Header />
-          <main className="flex-1 pt-16">
+          <main className="flex-1 pt-14">
             {children}
           </main>
           <Footer />

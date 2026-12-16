@@ -6,9 +6,14 @@ export type EditorEventName =
   | 'editor_view'
   | 'upload_start'
   | 'upload_success'
+  | 'upload_media'
+  | 'add_bubble'
+  | 'mode_switch'
   | 'style_select'
   | 'download_png'
   | 'download_gif'
+  | 'export_png'
+  | 'export_gif'
   | 'copy_png'
 
 function sanitizeParams(params?: Record<string, EventParamValue>): Record<string, EventParamValue> {

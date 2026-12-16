@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import DonationPrompt from '@/components/editor/DonationPrompt'
+import DonationPrompt from '@/components/studio/DonationPrompt'
 
 describe('DonationPrompt', () => {
   const onNotNow = vi.fn()

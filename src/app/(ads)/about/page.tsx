@@ -79,8 +79,8 @@ export default function AboutPage() {
           sticker-like visuals, SpeechMeme is built for exactly that.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <Link href="/editor/" className="btn-primary">
-            Open Editor
+          <Link href="/" className="btn-primary">
+            Open Studio
           </Link>
           <Link href="/examples/" className="btn-secondary">
             View Examples

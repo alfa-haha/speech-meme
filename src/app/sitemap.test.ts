@@ -21,13 +21,16 @@ describe('technical SEO signals', () => {
     for (const entry of entries) {
       expect(entry.url).toMatch(/^https:\/\/speechmeme\.org\/.+\/$|^https:\/\/speechmeme\.org\/$/)
       expect(entry.url).not.toContain('://www.')
+      expect(entry.url).not.toContain('/editor/')
       expect(entry.lastModified).toBeUndefined()
     }
   })
 
-  it('redirects known legacy asset paths to current files', () => {
+  it('redirects known legacy asset and consolidated routes to current targets', () => {
     const redirects = readFileSync('public/_redirects', 'utf8')
     const expectedRules = [
+      '/editor / 301',
+      '/editor/ / 301',
       '/favicon.ico /brand/favicon.ico 301',
       '/bubbles/rounded-left.svg /bubbles/tail_left.png 301',
       '/bubbles/rounded-right.svg /bubbles/tail_right.png 301',

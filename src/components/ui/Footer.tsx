@@ -16,7 +16,6 @@ const coreToolLinks = [
 ]
 
 const resourceLinks = [
-  { href: '/editor/', label: 'Speech Bubble Editor' },
   { href: '/examples/', label: 'Examples & Templates' },
 ]
 

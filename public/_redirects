@@ -3,6 +3,10 @@
 /robots.txt                 /robots.txt                 200
 /manifest.webmanifest       /manifest.webmanifest       200
 
+# Redirect consolidated legacy routes
+/editor / 301
+/editor/ / 301
+
 # Redirect historical asset paths found in crawl reports
 /favicon.ico /brand/favicon.ico 301
 /bubbles/rounded-left.svg /bubbles/tail_left.png 301

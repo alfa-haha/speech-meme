@@ -1,6 +1,14 @@
 import rawExamples from './examples.json'
-import type { TextPresetId } from '@/lib/presets'
-import type { BubbleStyle, BubbleTail, BubbleTailSize } from '@/lib/fabric/bubble'
+
+export type BubbleStyle = 'rounded' | 'rectangle' | 'bruh'
+export type BubbleTail = 'left' | 'center' | 'right'
+export type BubbleTailSize = 'regular' | 'big'
+export type TextPresetId =
+  | 'memeClassic'
+  | 'cleanDialogue'
+  | 'animeSubtitle'
+  | 'funnyCartoon'
+  | 'boldEmphasis'
 
 export type ExampleCategoryId =
   | 'discord-reaction'
@@ -118,7 +126,7 @@ export function buildExampleRemixHref(exampleId: string): string {
   const params = new URLSearchParams()
   params.set('src', 'examples')
   params.set('example_id', exampleId)
-  return `/editor?${params.toString()}`
+  return `/?${params.toString()}`
 }
 
 export function getExampleTrackingParams(exampleId?: string | null): Record<string, string> | undefined {

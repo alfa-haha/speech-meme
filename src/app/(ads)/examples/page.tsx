@@ -19,8 +19,8 @@ export default function ExamplesPage() {
           Start from 8 ready-to-remix templates, jump into the editor, and export the result as PNG or static GIF.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link href="/editor/?src=examples" className="btn-primary">
-            Open Editor
+          <Link href="/" className="btn-primary">
+            Open Studio
           </Link>
           <Link href="/discord-speech-bubble-maker/" className="btn-secondary">
             Discord Speech Bubble Meme Maker
@@ -51,8 +51,8 @@ export default function ExamplesPage() {
           browse topic pages focused on transparent PNG output and speech bubble generator workflows.
         </p>
         <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-3">
-          <Link href="/editor/" className="card-primary hover:border-primary/40 transition-colors">
-            Open the editor
+          <Link href="/" className="card-primary hover:border-primary/40 transition-colors">
+            Open the studio
           </Link>
           <Link href="/transparent-speech-bubble-png/" className="card-primary hover:border-primary/40 transition-colors">
             Learn more about transparent PNG speech bubbles
