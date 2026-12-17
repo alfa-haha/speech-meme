@@ -19,6 +19,9 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     // NOTE: Keep existing sitemap setting; domain can be updated separately
-    sitemap: 'https://speechmeme.org/sitemap.xml',
+    sitemap: [
+      'https://speechmeme.org/sitemap.xml',
+      'https://speechmeme.org/image-sitemap.xml',
+    ],
   }
 }

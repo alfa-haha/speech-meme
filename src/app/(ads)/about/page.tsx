@@ -82,8 +82,8 @@ export default function AboutPage() {
           <Link href="/" className="btn-primary">
             Open Studio
           </Link>
-          <Link href="/examples/" className="btn-secondary">
-            View Examples
+          <Link href="/templates/" className="btn-secondary">
+            View Templates
           </Link>
         </div>
       </div>

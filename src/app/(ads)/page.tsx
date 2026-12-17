@@ -95,9 +95,14 @@ const crossLinks = [
     description: 'Explore Classic, Thought, Manga, Shout, Whisper, Chat, and Pixel bubble styles.',
   },
   {
-    href: '/examples/',
+    href: '/speech-bubble-png/',
+    title: 'Transparent PNG Library (84+)',
+    description: 'Download 84+ transparent speech bubble PNGs free or edit text and flip tails online.',
+  },
+  {
+    href: '/templates/',
     title: 'Meme Examples & Templates',
-    description: 'Remix ready-made Discord reaction and two-person dialogue templates in one click.',
+    description: 'Remix ready-made Discord reaction, animated GIF, and two-person dialogue templates.',
   },
 ]
 

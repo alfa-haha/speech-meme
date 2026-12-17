@@ -35,7 +35,8 @@ describe('HomePage compliance and technical SEO', () => {
       '/transparent-speech-bubble-png',
       '/no-watermark-speech-bubble',
       '/speech-bubble-generator',
-      '/examples',
+      '/speech-bubble-png',
+      '/templates',
     ]
     const normalizedHrefs = Array.from(container.querySelectorAll('a')).map((a) =>
       (a.getAttribute('href') ?? '').replace(/\/+$/, ''),

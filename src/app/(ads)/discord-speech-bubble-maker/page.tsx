@@ -37,7 +37,7 @@ const discordCrossLinks = [
     description: 'Add cloud thinking bubbles with trailing dots to reaction memes.',
   },
   {
-    href: '/examples/',
+    href: '/templates/',
     title: 'Discord Reaction Templates',
     description: 'Remix popular reaction images and Discord chat jokes in one click.',
   },

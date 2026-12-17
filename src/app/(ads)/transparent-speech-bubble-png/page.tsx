@@ -37,7 +37,12 @@ const crossLinks = [
     description: 'Explore Classic, Thought, Shout, Manga, Whisper, and Pixel shapes.',
   },
   {
-    href: '/examples/',
+    href: '/speech-bubble-png/',
+    title: '84+ Transparent PNG Library',
+    description: 'Download pre-rendered transparent speech, thought, and manga PNGs in 1 click.',
+  },
+  {
+    href: '/templates/',
     title: 'Examples & Templates',
     description: 'Browse pre-built meme layouts and remix them in the studio.',
   },

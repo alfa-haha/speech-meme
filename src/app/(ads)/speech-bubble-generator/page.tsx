@@ -37,7 +37,7 @@ const crossLinks = [
     description: 'Export crisp 2x images with zero watermarks or login prompts.',
   },
   {
-    href: '/examples/',
+    href: '/templates/',
     title: 'Examples & Templates',
     description: 'Browse ready-to-edit reaction and two-person dialogue presets.',
   },

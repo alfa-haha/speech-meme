@@ -13,15 +13,22 @@ const coreToolLinks = [
   { href: '/manga-speech-bubble-generator/', label: 'Manga Speech Bubble Generator' },
   { href: '/text-bubble-generator/', label: 'Text Bubble Generator' },
   { href: '/speech-bubble-gif-maker/', label: 'Speech Bubble GIF Maker' },
+  { href: '/comic-speech-bubble-maker/', label: 'Comic Speech Bubble Maker' },
+  { href: '/chat-bubble-generator/', label: 'Chat Bubble Generator' },
 ]
 
 const resourceLinks = [
-  { href: '/comic-speech-bubble-maker/', label: 'Comic Speech Bubble Maker' },
+  { href: '/pixel-speech-bubble-generator/', label: 'Pixel Speech Bubble Generator' },
+  { href: '/bottom-speech-bubble-maker/', label: 'Bottom Speech Bubble Maker' },
   { href: '/add-speech-bubble-to-image/', label: 'Add Speech Bubble to Photo' },
-  { href: '/transparent-speech-bubble-png/', label: 'Transparent Speech Bubble PNG' },
+  { href: '/transparent-speech-bubble-png/', label: 'Transparent PNG Studio' },
   { href: '/no-watermark-speech-bubble/', label: 'No Watermark Meme Maker' },
   { href: '/speech-bubble-generator/', label: 'Bubble Generator Overview' },
-  { href: '/examples/', label: 'Examples & Templates' },
+  { href: '/speech-bubble-png/', label: 'Speech Bubble PNGs (84+)' },
+  { href: '/thought-bubble-png/', label: 'Thought Bubble PNGs' },
+  { href: '/text-bubble-png/', label: 'Text Bubble PNGs' },
+  { href: '/manga-speech-bubble-png/', label: 'Manga Speech Bubble PNGs' },
+  { href: '/templates/', label: 'Meme Templates' },
 ]
 
 export default function Footer() {
@@ -82,7 +89,7 @@ export default function Footer() {
               <span className="text-lg font-semibold">SpeechMeme</span>
             </div>
             <p className="text-sm text-[rgba(255,255,255,0.8)] leading-relaxed">
-              The fastest way to create shareable speech bubble memes in your browser.
+              Editable speech, thought &amp; manga bubble studio + 84+ transparent PNGs in your browser.
             </p>
             <p className="text-xs text-[rgba(255,255,255,0.65)]">
               © {currentYear} SpeechMeme — Crafted for meme lovers
@@ -94,7 +101,7 @@ export default function Footer() {
                 onClick={share}
                 aria-haspopup="menu"
                 aria-expanded={open}
-                className="btn-secondary px-4 py-2 text-sm inline-flex items-center gap-2 focus-ring"
+                className="btn-secondary !min-h-0 !min-w-0 px-4 py-2 text-sm inline-flex items-center gap-2 focus-ring"
               >
                 <Share2 className="w-4 h-4" />
                 Share SpeechMeme
@@ -157,12 +164,12 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Column 2: Core Tools */}
+          {/* Column 2: Core Bubble Studios */}
           <nav aria-label="Core tools" className="space-y-3">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-light-text">
-              Core Tools
+              Bubble Studios
             </h2>
-            <ul className="space-y-2.5">
+            <ul className="space-y-2">
               {coreToolLinks.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>
@@ -173,12 +180,12 @@ export default function Footer() {
             </ul>
           </nav>
 
-          {/* Column 3: Resources */}
-          <nav aria-label="Resources" className="space-y-3">
+          {/* Column 3: More Tools, PNGs & Templates */}
+          <nav aria-label="PNGs and Templates" className="space-y-3">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-light-text">
-              Resources
+              PNGs &amp; Templates
             </h2>
-            <ul className="space-y-2.5">
+            <ul className="space-y-2">
               {resourceLinks.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>

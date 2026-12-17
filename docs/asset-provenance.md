@@ -124,5 +124,6 @@ The exact generated derivatives remain recoverable from commit `11182d9`. They a
 | Speech bubble PNGs | `public/bubbles/` | Existing SpeechMeme project assets | Owner archive and Git history |
 | SpeechMeme brand files | `public/brand/` | Existing SpeechMeme project brand assets | Owner archive and Git history |
 | Animated cat demo GIF | `public/examples/animated/cat-nod-demo.gif` (`sha256: c6134db41cfc368b81dee22f9c3c2dab5b324b4d26bf2b6f0fc9b1933a9bae34`) | SpeechMeme original procedural asset (generated via `gifenc`, 2026-12-17) | Owner created original |
+| Transparent PNG Bubble Library | `public/assets/bubbles/` (`84+` items via `scripts/generate-bubble-pngs.mjs`) | SpeechMeme original procedural vector geometry (`@resvg/resvg-js`, 2026-12-17) | Owner created original |
 
 No third-party character, celebrity, film, television, game, or brand license is claimed by this ledger for these families.

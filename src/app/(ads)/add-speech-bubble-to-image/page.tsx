@@ -37,7 +37,7 @@ const crossLinks = [
     description: 'Try 8 vector speech, thought, manga, shout, and pixel styles.',
   },
   {
-    href: '/examples/',
+    href: '/templates/',
     title: 'Examples & Templates',
     description: 'Start from two-person dialogue presets and customize the text.',
   },

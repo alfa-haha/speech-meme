@@ -17,9 +17,8 @@ export default function Header() {
     { name: 'Thought', href: '/thought-bubble-generator/' },
     { name: 'Manga', href: '/manga-speech-bubble-generator/' },
     { name: 'GIF Maker', href: '/speech-bubble-gif-maker/' },
-    { name: 'Discord', href: '/discord-speech-bubble-maker/' },
-    { name: 'Transparent PNG', href: '/transparent-speech-bubble-png/' },
-    { name: 'Examples', href: '/examples/' },
+    { name: 'PNGs (80+)', href: '/speech-bubble-png/' },
+    { name: 'Templates', href: '/templates/' },
   ]
 
   return (

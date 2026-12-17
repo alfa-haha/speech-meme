@@ -37,7 +37,7 @@ const crossLinks = [
     description: 'Explore all 8 vector bubble styles and quick-start meme presets.',
   },
   {
-    href: '/examples/',
+    href: '/templates/',
     title: 'Examples & Templates',
     description: 'Remix clean, watermark-free meme templates in seconds.',
   },

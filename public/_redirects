@@ -1,11 +1,14 @@
 # Ensure metadata routes are served directly
 /sitemap.xml                /sitemap.xml                200
+/image-sitemap.xml          /image-sitemap.xml          200
 /robots.txt                 /robots.txt                 200
 /manifest.webmanifest       /manifest.webmanifest       200
 
 # Redirect consolidated legacy routes
 /editor / 301
 /editor/ / 301
+/examples /templates/ 301
+/examples/ /templates/ 301
 
 # Redirect historical asset paths found in crawl reports
 /favicon.ico /brand/favicon.ico 301

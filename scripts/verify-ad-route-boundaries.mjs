@@ -41,6 +41,16 @@ const adEligibleRoutes = [
   'out/text-bubble-generator/index.html',
   'out/speech-bubble-gif-maker/index.html',
   'out/comic-speech-bubble-maker/index.html',
+  'out/chat-bubble-generator/index.html',
+  'out/pixel-speech-bubble-generator/index.html',
+  'out/bottom-speech-bubble-maker/index.html',
+  'out/speech-bubble-png/index.html',
+  'out/thought-bubble-png/index.html',
+  'out/text-bubble-png/index.html',
+  'out/manga-speech-bubble-png/index.html',
+  'out/bubbles/blank-classic-speech-bubble-png/index.html',
+  'out/templates/index.html',
+  'out/templates/surprised-cat-speech-bubble/index.html',
 ]
 
 const noAdRoutes = ['out/privacy/index.html']
