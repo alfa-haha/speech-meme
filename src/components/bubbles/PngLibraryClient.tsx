@@ -16,9 +16,9 @@ interface PngLibraryClientProps {
 }
 
 const checkerboardStyle = {
-  backgroundColor: '#25263a',
+  backgroundColor: '#1D1F27',
   backgroundImage:
-    'linear-gradient(45deg, #2f314a 25%, transparent 25%), linear-gradient(-45deg, #2f314a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2f314a 75%), linear-gradient(-45deg, transparent 75%, #2f314a 75%)',
+    'linear-gradient(45deg, #262934 25%, transparent 25%), linear-gradient(-45deg, #262934 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #262934 75%), linear-gradient(-45deg, transparent 75%, #262934 75%)',
   backgroundSize: '18px 18px',
   backgroundPosition: '0 0, 0 9px, 9px -9px, -9px 0px',
 }
@@ -58,14 +58,16 @@ export default function PngLibraryClient({
     <ToastProvider>
       <div className="space-y-5">
         {/* Filter Bar */}
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#1b1c2d] p-3 text-xs">
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-tray)] p-3 text-xs">
           {showAllCategoriesFilter && styleOptions.length > 1 ? (
-            <label className="flex items-center gap-2 text-gray-300">
-              <span className="font-semibold text-gray-400">Style:</span>
+            <label className="flex items-center gap-2 text-[var(--text-secondary)]">
+              <span className="font-display font-bold uppercase tracking-wide text-[var(--text-muted)]">
+                Style:
+              </span>
               <select
                 value={styleFilter}
                 onChange={(e) => setStyleFilter(e.target.value)}
-                className="rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-white"
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 font-semibold text-[var(--text-primary)]"
               >
                 <option value="all">All Styles ({assets.length})</option>
                 {styleOptions.map((s) => (
@@ -77,12 +79,14 @@ export default function PngLibraryClient({
             </label>
           ) : null}
 
-          <label className="flex items-center gap-2 text-gray-300">
-            <span className="font-semibold text-gray-400">Tail:</span>
+          <label className="flex items-center gap-2 text-[var(--text-secondary)]">
+            <span className="font-display font-bold uppercase tracking-wide text-[var(--text-muted)]">
+              Tail:
+            </span>
             <select
               value={tailFilter}
               onChange={(e) => setTailFilter(e.target.value)}
-              className="rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-white"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 font-semibold text-[var(--text-primary)]"
             >
               <option value="all">All Directions</option>
               {tailOptions.map((t) => (
@@ -93,12 +97,14 @@ export default function PngLibraryClient({
             </select>
           </label>
 
-          <label className="flex items-center gap-2 text-gray-300">
-            <span className="font-semibold text-gray-400">Color:</span>
+          <label className="flex items-center gap-2 text-[var(--text-secondary)]">
+            <span className="font-display font-bold uppercase tracking-wide text-[var(--text-muted)]">
+              Color:
+            </span>
             <select
               value={themeFilter}
               onChange={(e) => setThemeFilter(e.target.value)}
-              className="rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-white"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 font-semibold text-[var(--text-primary)]"
             >
               <option value="all">All Themes</option>
               {themeOptions.map((th) => (
@@ -109,8 +115,8 @@ export default function PngLibraryClient({
             </select>
           </label>
 
-          <span className="ml-auto text-gray-400">
-            Showing <strong className="text-white">{filtered.length}</strong> transparent PNGs
+          <span className="ml-auto font-mono text-[var(--text-muted)]">
+            Showing <strong className="text-[var(--text-primary)]">{filtered.length}</strong> transparent PNGs
           </span>
         </div>
 
@@ -119,10 +125,10 @@ export default function PngLibraryClient({
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="card-primary flex flex-col gap-3 p-3.5"
+              className="zine-card flex flex-col gap-3 p-3.5"
             >
               <div
-                className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg border border-white/10 p-4"
+                className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border-2 border-[var(--stage-ring)] p-4"
                 style={checkerboardStyle}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -134,27 +140,27 @@ export default function PngLibraryClient({
                   loading="lazy"
                   className="h-full w-full object-contain drop-shadow"
                 />
-                <span className="absolute right-2 top-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-gray-200">
+                <span className="absolute right-2 top-2 rounded-md border border-white/15 bg-[#121318]/85 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
                   512px PNG
                 </span>
               </div>
 
               <div className="space-y-1">
                 {item.featuredSlug ? (
-                  <h3 className="text-sm font-semibold text-light-text leading-snug">
+                  <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)] leading-snug">
                     <Link
                       href={`/bubbles/${item.featuredSlug}/`}
-                      className="hover:text-primary transition-colors"
+                      className="hover:underline decoration-[var(--cta-lime)] decoration-2 underline-offset-4 transition-colors"
                     >
                       {item.title}
                     </Link>
                   </h3>
                 ) : (
-                  <h3 className="text-sm font-semibold text-light-text leading-snug">
+                  <h3 className="font-display text-sm font-extrabold text-[var(--text-primary)] leading-snug">
                     {item.title}
                   </h3>
                 )}
-                <p className="text-xs text-gray-400">
+                <p className="font-mono text-[11px] text-[var(--text-muted)]">
                   {(item.bytes512 / 1024).toFixed(1)} KB · Alpha transparent
                 </p>
               </div>
@@ -163,7 +169,7 @@ export default function PngLibraryClient({
                 <a
                   href={item.png512}
                   download={`${item.id}.png`}
-                  className="btn-primary !min-h-0 !min-w-0 inline-flex h-9 items-center justify-center gap-1 px-2 py-1.5 text-xs font-semibold whitespace-nowrap"
+                  className="btn-arcade-lime !shadow-[0_3px_0_#0B0C10] h-9 px-2 py-1.5 text-xs whitespace-nowrap"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download PNG
@@ -171,7 +177,7 @@ export default function PngLibraryClient({
                 <button
                   type="button"
                   onClick={() => setEditingAsset(item)}
-                  className="btn-secondary !min-h-0 !min-w-0 inline-flex h-9 items-center justify-center gap-1 px-2 py-1.5 text-xs font-medium whitespace-nowrap"
+                  className="btn-arcade-secondary h-9 px-2 py-1.5 text-xs whitespace-nowrap"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   Edit Text / Tail
@@ -189,21 +195,21 @@ export default function PngLibraryClient({
             aria-modal="true"
             aria-label={`Edit ${editingAsset.title}`}
           >
-            <div className="relative w-full max-w-5xl rounded-2xl border border-white/15 bg-[#151624] p-4 shadow-2xl">
+            <div className="relative w-full max-w-5xl rounded-3xl border-2 border-[#0B0C10] bg-[var(--bg-card)] p-4 sm:p-5 shadow-[6px_6px_0_#0B0C10]">
               <div className="mb-3 flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-white">
+                  <h3 className="font-display text-base font-extrabold text-[var(--text-primary)]">
                     Customize Transparent PNG — {editingAsset.title}
                   </h3>
-                  <p className="text-xs text-gray-400">
-                    Double-click the bubble to type text, drag the blue dot to flip tail direction, then export PNG.
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Double-click the bubble to type text, drag the cyan dot to flip tail direction, then export PNG.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setEditingAsset(null)}
                   aria-label="Close editor modal"
-                  className="rounded-lg border border-white/15 bg-white/5 p-2 text-gray-300 hover:bg-white/15 hover:text-white"
+                  className="rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-tray)] p-2 text-[var(--text-primary)] hover:border-[var(--stage-ring)] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>

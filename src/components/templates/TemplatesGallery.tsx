@@ -28,10 +28,10 @@ export default function TemplatesGallery() {
               aria-pressed={isActive}
               onClick={() => setActiveCategory(category.id)}
               className={
-                'inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors ' +
+                'inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-sm transition-all cursor-pointer ' +
                 (isActive
-                  ? 'border-primary/40 bg-primary/15 text-primary'
-                  : 'border-white/10 bg-white/5 text-gray-text hover:border-primary/30 hover:text-light-text')
+                  ? 'border-2 border-[#0B0C10] bg-[var(--cta-lime)] text-[#0B0C10] font-bold shadow-[0_2px_0_#0B0C10]'
+                  : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--stage-ring)] hover:text-[var(--text-primary)] font-semibold')
               }
             >
               {category.label}
@@ -42,8 +42,8 @@ export default function TemplatesGallery() {
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {visibleTemplates.map((tpl) => (
-          <article key={tpl.slug} className="card-primary flex h-full flex-col gap-4 p-4">
-            <div className="rounded-lg border border-white/10 bg-black/15 p-3">
+          <article key={tpl.slug} className="zine-card flex h-full flex-col gap-4 p-4">
+            <div className="rounded-xl border-2 border-[var(--stage-ring)] bg-[var(--stage-velvet)] p-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={tpl.previewImg}
@@ -60,20 +60,22 @@ export default function TemplatesGallery() {
                     key={`${tpl.slug}-${tag}`}
                     className={
                       index === 0
-                        ? 'inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary'
-                        : 'inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium text-gray-text'
+                        ? 'inline-flex items-center rounded-md border border-[#0B0C10] bg-[var(--cta-lime)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#0B0C10]'
+                        : 'inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-tray)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[var(--text-secondary)]'
                     }
                   >
                     {tag}
                   </span>
                 ))}
               </div>
-              <h2 className="text-base font-semibold text-light-text">{tpl.title}</h2>
-              <p className="text-sm leading-relaxed text-gray-text">{tpl.microCopy}</p>
+              <h2 className="font-display text-base font-extrabold text-[var(--text-primary)]">
+                {tpl.title}
+              </h2>
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{tpl.microCopy}</p>
             </div>
             <Link
               href={`/templates/${tpl.slug}/`}
-              className="btn-secondary !min-h-0 !min-w-0 mt-auto h-10 w-full text-sm font-semibold"
+              className="btn-arcade-secondary mt-auto h-10 w-full text-sm"
             >
               Remix Template
             </Link>

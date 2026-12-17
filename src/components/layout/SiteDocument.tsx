@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-head-element -- this component is the shared App Router root document */
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Bricolage_Grotesque, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import Header from '@/components/ui/Header'
 import Footer from '@/components/ui/Footer'
 import BackToTop from '@/components/ui/BackToTop'
@@ -12,10 +12,25 @@ import GoogleAdSense from '@/components/seo/GoogleAdSense'
 import GoogleConsentMessage from '@/components/privacy/GoogleConsentMessage'
 import { getAdSenseClient } from '@/lib/config/ads'
 
-const inter = Inter({
+const displayFont = Bricolage_Grotesque({
   subsets: ['latin'],
+  weight: ['700', '800'],
   display: 'swap',
-  variable: '--font-inter',
+  variable: '--font-display',
+})
+
+const sansFont = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-sans',
+})
+
+const monoFont = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  display: 'swap',
+  variable: '--font-mono',
 })
 
 export const siteMetadata: Metadata = {
@@ -65,8 +80,17 @@ export default function SiteDocument({
   const consentPublisherId = enableConsentMessage ? getAdSenseClient() : ''
 
   return (
-    <html lang={lang}>
+    <html
+      lang={lang}
+      className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable}`}
+      suppressHydrationWarning
+    >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=localStorage.getItem('speechmeme-theme');var m=window.matchMedia('(prefers-color-scheme: dark)').matches?'arcade':'paper';var t=(s==='paper'||s==='arcade')?s:m;document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=(t==='arcade'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','arcade');}})();`,
+          }}
+        />
         {enableTracking ? (
           <>
             <link rel="preconnect" href="https://www.googletagmanager.com" />
@@ -131,15 +155,15 @@ export default function SiteDocument({
           }}
         />
       </head>
-      <body className={inter.className}>
+      <body className="font-sans antialiased">
         {/* GA page view tracker for App Router navigation */}
         {GA_ID ? (
           <Suspense fallback={null}>
             <GoogleAnalytics />
           </Suspense>
         ) : null}
-        <div className="min-h-screen flex flex-col bg-dark-bg text-light-text">
-          <Header />
+        <div className="min-h-screen flex flex-col bg-halftone-canvas text-[var(--text-primary)]">
+          <Header lang={lang} />
           <main className="flex-1 pt-14">
             {children}
           </main>

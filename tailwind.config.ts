@@ -9,15 +9,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        'primary': '#6C63FF',
-        'primary-hover': '#8E83FF',
+        'primary': 'var(--cta-lime)',
+        'primary-hover': 'var(--cta-lime-hover)',
         'secondary': '#FFD166',
-        'dark-bg': '#1E1E2F',
-        'light-text': '#F5F5F5',
-        'gray-text': '#B8B8C2',
+        'dark-bg': 'var(--bg-page)',
+        'light-text': 'var(--text-primary)',
+        'gray-text': 'var(--text-secondary)',
+      },
+      fontFamily: {
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'var(--font-sans)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
-        'glow': '0 4px 20px rgba(108, 99, 255, 0.2)',
+        'glow': '0 4px 20px rgba(184, 255, 1, 0.22)',
       },
     },
   },

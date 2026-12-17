@@ -16,7 +16,8 @@ declare global {
   }
 }
 
-const linkClass = 'text-[rgba(255,255,255,0.85)] hover:text-[#8B7FFF] underline-offset-4 hover:underline transition-colors'
+const linkClass =
+  'text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline-offset-4 hover:underline decoration-[var(--cta-lime)] decoration-2 transition-colors cursor-pointer'
 
 export default function PrivacyChoices() {
   const [ready, setReady] = useState(false)

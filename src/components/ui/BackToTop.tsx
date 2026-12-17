@@ -30,17 +30,11 @@ export default function BackToTop() {
       type="button"
       aria-label="Back to top"
       onClick={scrollTop}
-      className={`fixed bottom-6 right-6 z-50 transition-opacity transition-transform duration-200 rounded-full shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary-color)] inline-flex items-center justify-center ${
+      className={`fixed bottom-6 right-6 z-50 h-11 w-11 rounded-full border-2 border-[#0B0C10] bg-[var(--cta-lime)] text-[#0B0C10] shadow-[0_3px_0_#0B0C10] hover:bg-[var(--cta-lime-hover)] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#0B0C10] transition-all duration-200 focus-ring inline-flex items-center justify-center cursor-pointer ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 pointer-events-none translate-y-2'
       }`}
-      style={{
-        width: 44,
-        height: 44,
-        background: 'var(--primary-color)',
-        color: '#ffffff',
-      }}
     >
-      <ArrowUp className="w-5 h-5" />
+      <ArrowUp className="w-5 h-5" strokeWidth={2.5} />
     </button>
   )
 }

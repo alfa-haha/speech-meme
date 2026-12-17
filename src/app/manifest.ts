@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       'Free speech bubble meme generator. Add bubbles and text to images. No signup.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0b0b0f',
-    theme_color: '#0b0b0f',
+    background_color: '#0F1014',
+    theme_color: '#B8FF01',
     icons: [
       {
         src: '/brand/android-chrome-192x192.png',

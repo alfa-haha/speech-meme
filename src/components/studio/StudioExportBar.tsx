@@ -140,13 +140,13 @@ export default function StudioExportBar({
   }
 
   return (
-    <div className="space-y-2 border-t border-white/10 pt-3">
+    <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-3.5">
       {preferGif ? (
         <button
           type="button"
           onClick={handleExportGIF}
           disabled={busy !== null}
-          className="btn-primary !min-h-0 !min-w-0 flex h-10 w-full items-center justify-center gap-2 px-3 py-2 text-sm font-semibold whitespace-nowrap"
+          className="btn-arcade-discord h-11 w-full px-3 py-2 text-sm whitespace-nowrap disabled:opacity-55 disabled:pointer-events-none"
         >
           {busy === 'gif' ? (
             <RefreshCw className="h-4 w-4 animate-spin" />
@@ -162,7 +162,7 @@ export default function StudioExportBar({
           type="button"
           onClick={handleDownloadPNG}
           disabled={busy !== null}
-          className="btn-primary !min-h-0 !min-w-0 flex h-10 w-full items-center justify-center gap-2 px-3 py-2 text-sm font-semibold whitespace-nowrap"
+          className="btn-arcade-lime h-11 w-full px-3 py-2 text-sm whitespace-nowrap disabled:opacity-55 disabled:pointer-events-none"
         >
           {busy === 'png' ? (
             <RefreshCw className="h-4 w-4 animate-spin" />
@@ -179,7 +179,7 @@ export default function StudioExportBar({
           onClick={handleCopyPNG}
           disabled={busy !== null || !canCopy}
           title={canCopy ? undefined : 'Copy PNG is available on desktop browsers.'}
-          className="btn-secondary !min-h-0 !min-w-0 flex h-9 items-center justify-center gap-1.5 px-2 py-1.5 text-xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45"
+          className="btn-arcade-secondary h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45"
         >
           {busy === 'copy' ? (
             <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -194,7 +194,7 @@ export default function StudioExportBar({
             type="button"
             onClick={handleDownloadPNG}
             disabled={busy !== null}
-            className="btn-secondary !min-h-0 !min-w-0 flex h-9 items-center justify-center gap-1.5 px-2 py-1.5 text-xs whitespace-nowrap"
+            className="btn-arcade-lime !shadow-[0_3px_0_#0B0C10] h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:opacity-55 disabled:pointer-events-none"
           >
             {busy === 'png' ? (
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -208,7 +208,7 @@ export default function StudioExportBar({
             type="button"
             onClick={handleExportGIF}
             disabled={busy !== null}
-            className="btn-secondary !min-h-0 !min-w-0 flex h-9 items-center justify-center gap-1.5 px-2 py-1.5 text-xs whitespace-nowrap"
+            className="btn-arcade-discord !shadow-[0_3px_0_#0B0C10] h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:opacity-55 disabled:pointer-events-none"
           >
             {busy === 'gif' ? (
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -221,12 +221,12 @@ export default function StudioExportBar({
       </div>
 
       {justExported ? (
-        <div className="flex items-center justify-between rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1.5 text-[11px] text-gray-200">
+        <div className="flex items-center justify-between rounded-xl border-2 border-[var(--accent-mint)]/50 bg-[var(--bg-tray)] px-2.5 py-2 text-[11px] text-[var(--text-primary)]">
           <span>Press Ctrl+V to edit next</span>
           <button
             type="button"
             onClick={handleCopyToolLink}
-            className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+            className="inline-flex items-center gap-1 font-bold text-[var(--text-primary)] underline decoration-[var(--cta-lime)] decoration-2 underline-offset-2 hover:opacity-80 cursor-pointer"
           >
             {copiedLink ? <Check className="h-3 w-3" /> : <LinkIcon className="h-3 w-3" />}
             {copiedLink ? 'Copied' : 'Copy Tool Link'}

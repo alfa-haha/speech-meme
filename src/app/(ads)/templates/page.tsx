@@ -28,19 +28,19 @@ export default function TemplatesPage() {
       />
 
       <header className="max-w-4xl space-y-4">
-        <h1 className="text-3xl sm:text-4xl font-bold gradient-text">
+        <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
           Speech Bubble Meme Templates
         </h1>
-        <p className="text-base sm:text-lg text-gray-text leading-relaxed">
+        <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
           Pick a reaction, two-person dialogue, animated GIF, or blank transparent template to open it directly in the studio and customize the punchline in seconds.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/" className="btn-primary !min-h-0 !min-w-0 h-10 px-5 text-sm">
+          <Link href="/" className="btn-arcade-lime h-10 px-5 text-sm">
             Open Blank Studio
           </Link>
           <Link
             href="/speech-bubble-png/"
-            className="btn-secondary !min-h-0 !min-w-0 h-10 px-5 text-sm"
+            className="btn-arcade-secondary h-10 px-5 text-sm"
           >
             Browse 84+ Transparent PNGs
           </Link>
@@ -49,21 +49,30 @@ export default function TemplatesPage() {
 
       <TemplatesGallery />
 
-      <section className="card-primary max-w-4xl space-y-4">
-        <h2 className="text-2xl font-bold text-light-text">
+      <section className="zine-card max-w-4xl p-6 sm:p-7 space-y-4">
+        <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
           Remixable speech bubble templates for every format
         </h2>
-        <p className="leading-relaxed text-gray-text">
+        <p className="leading-relaxed text-[var(--text-secondary)]">
           Every template opens directly inside SpeechMeme&apos;s browser-based studio with editable text, 360-degree draggable tails, and up to 4 bubbles per image. Swap between Classic, Thought, Manga, Shout, Whisper, Chat, and Pixel styles without starting from scratch.
         </p>
         <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-3">
-          <Link href="/discord-speech-bubble-maker/" className="card-primary hover:border-primary/40 transition-colors">
+          <Link
+            href="/discord-speech-bubble-maker/"
+            className="zine-card p-4 font-display text-sm font-extrabold text-[var(--text-primary)]"
+          >
             Discord Speech Bubble Maker
           </Link>
-          <Link href="/speech-bubble-gif-maker/" className="card-primary hover:border-primary/40 transition-colors">
+          <Link
+            href="/speech-bubble-gif-maker/"
+            className="zine-card p-4 font-display text-sm font-extrabold text-[var(--text-primary)]"
+          >
             Speech Bubble GIF Maker
           </Link>
-          <Link href="/thought-bubble-generator/" className="card-primary hover:border-primary/40 transition-colors">
+          <Link
+            href="/thought-bubble-generator/"
+            className="zine-card p-4 font-display text-sm font-extrabold text-[var(--text-primary)]"
+          >
             Thought Bubble Generator
           </Link>
         </div>

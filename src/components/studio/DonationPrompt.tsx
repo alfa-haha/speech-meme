@@ -58,8 +58,7 @@ export default function DonationPrompt({
         aria-modal="true"
         aria-labelledby="donation-prompt-title"
         className={[
-          'relative z-10 w-full border border-white/8 text-white shadow-[0_20px_60px_rgba(0,0,0,0.6)]',
-          'bg-[linear-gradient(145deg,#1a1a2e,#22223b)]',
+          'relative z-10 w-full border-2 border-[#0B0C10] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-[6px_6px_0_#0B0C10]',
           isMobile
             ? 'min-h-[35vh] max-h-[45vh] rounded-t-2xl px-5 pb-6 pt-5'
             : 'max-w-[420px] rounded-2xl px-5 pb-[18px] pt-5',
@@ -68,16 +67,16 @@ export default function DonationPrompt({
         <div className="space-y-0">
           <h2
             id="donation-prompt-title"
-            className="text-[20px] font-semibold leading-[1.3] tracking-[-0.01em]"
+            className="font-display text-[20px] font-extrabold leading-[1.3] tracking-[-0.01em] text-[var(--text-primary)]"
           >
             🍰 Made something you like?
           </h2>
 
-          <p className="mt-2 text-[14px] leading-[1.6] text-white/80">
+          <p className="mt-2 text-[14px] leading-[1.6] text-[var(--text-secondary)]">
             SpeechMeme is free to use. If it made you smile, you can support it with a tiny cake 🍰
           </p>
 
-          <p className="mt-1.5 text-xs leading-5 text-white/50">
+          <p className="mt-1.5 text-xs leading-5 text-[var(--text-muted)]">
             No paywall. No ads. Just optional support.
           </p>
         </div>
@@ -86,12 +85,7 @@ export default function DonationPrompt({
           <button
             ref={primaryButtonRef}
             type="button"
-            className={[
-              'flex h-11 w-full items-center justify-center rounded-[10px] px-4 text-[15px] font-semibold tracking-[0.2px] text-white',
-              'bg-[linear-gradient(135deg,#6C63FF,#8A7DFF)]',
-              'shadow-[0_10px_30px_rgba(108,99,255,0.28)] transition-all duration-200 ease-out',
-              'hover:-translate-y-px hover:shadow-[0_6px_20px_rgba(108,99,255,0.4)]',
-            ].join(' ')}
+            className="btn-arcade-lime h-11 w-full px-4 text-[15px]"
             onClick={onSupport}
           >
             Support with a tiny cake 🍰
@@ -99,7 +93,7 @@ export default function DonationPrompt({
 
           <button
             type="button"
-            className="flex h-11 w-full items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.03] px-4 text-[15px] font-medium text-white/92 transition-colors duration-200 hover:bg-white/[0.06]"
+            className="btn-arcade-secondary h-11 w-full px-4 text-[15px]"
             onClick={onNotNow}
           >
             Not now
@@ -107,7 +101,7 @@ export default function DonationPrompt({
 
           <button
             type="button"
-            className="mt-0.5 text-sm text-white/70 underline decoration-white/35 underline-offset-4 transition-colors duration-200 hover:text-white"
+            className="mt-0.5 text-sm text-[var(--text-muted)] underline decoration-[var(--border-subtle)] underline-offset-4 transition-colors duration-200 hover:text-[var(--text-primary)] cursor-pointer"
             onClick={onDismiss}
           >
             Don&apos;t show again

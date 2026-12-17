@@ -237,9 +237,9 @@ export default function StudioCanvas({
     : null
 
   const checkerboardStyle = {
-    backgroundColor: '#25263a',
+    backgroundColor: '#1D1F27',
     backgroundImage:
-      'linear-gradient(45deg, #2f314a 25%, transparent 25%), linear-gradient(-45deg, #2f314a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2f314a 75%), linear-gradient(-45deg, transparent 75%, #2f314a 75%)',
+      'linear-gradient(45deg, #262934 25%, transparent 25%), linear-gradient(-45deg, #262934 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #262934 75%), linear-gradient(-45deg, transparent 75%, #262934 75%)',
     backgroundSize: '20px 20px',
     backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
   }
@@ -253,8 +253,10 @@ export default function StudioCanvas({
 
   const stageElement = (
     <div
-      className={`relative mx-auto flex items-center justify-center overflow-hidden rounded-lg border transition-colors ${
-        dragFileOver ? 'border-primary ring-2 ring-primary/50' : 'border-white/10'
+      className={`relative mx-auto flex items-center justify-center overflow-hidden rounded-xl border-[2.5px] shadow-xl transition-colors ${
+        dragFileOver
+          ? 'border-[var(--accent-cyan)] ring-2 ring-[var(--accent-cyan)]/50'
+          : 'border-[var(--stage-ring)]'
       }`}
       style={{
         aspectRatio: `${canvasW} / ${canvasH}`,
@@ -414,7 +416,7 @@ export default function StudioCanvas({
                     width={geo.box.width}
                     height={geo.box.height}
                     fill="none"
-                    stroke="#6C63FF"
+                    stroke="#00E5FF"
                     strokeWidth={2}
                     strokeDasharray="5 4"
                     pointerEvents="none"
@@ -436,11 +438,15 @@ export default function StudioCanvas({
                         y={hy - 6}
                         width={12}
                         height={12}
-                        rx={2}
+                        rx={2.5}
                         fill="#FFFFFF"
-                        stroke="#6C63FF"
-                        strokeWidth={2}
-                        className="cursor-nwse-resize"
+                        stroke="#00E5FF"
+                        strokeWidth={2.2}
+                        className={
+                          corner === 'nw' || corner === 'se'
+                            ? 'cursor-nwse-resize'
+                            : 'cursor-nesw-resize'
+                        }
                         onPointerDown={(e) => startResize(e, bubble, corner)}
                       />
                     )
@@ -453,19 +459,19 @@ export default function StudioCanvas({
                         y1={geo.box.y + geo.box.height / 2}
                         x2={geo.tailPoint.x}
                         y2={geo.tailPoint.y}
-                        stroke="#3B82F6"
-                        strokeWidth={1.5}
-                        strokeDasharray="3 3"
-                        opacity={0.55}
+                        stroke="#00E5FF"
+                        strokeWidth={1.8}
+                        strokeDasharray="4 3"
+                        opacity={0.8}
                         pointerEvents="none"
                       />
                       <circle
                         cx={geo.tailPoint.x}
                         cy={geo.tailPoint.y}
                         r={10}
-                        fill="#3B82F6"
-                        stroke="#FFFFFF"
-                        strokeWidth={2.5}
+                        fill="#00E5FF"
+                        stroke="#0B0C10"
+                        strokeWidth={2.6}
                         className="cursor-grab active:cursor-grabbing"
                         aria-label="Drag bubble tail tip"
                         onPointerDown={(e) => startTailDrag(e, bubble)}
@@ -510,14 +516,14 @@ export default function StudioCanvas({
             fontSize: `${Math.max(12, Math.round(editingBubble.fontSize * 0.62))}px`,
             color: editingBubble.textColor,
           }}
-          className="resize-none rounded bg-transparent p-1 text-center leading-tight outline-none ring-2 ring-primary/80"
+          className="resize-none rounded bg-transparent p-1 text-center leading-tight outline-none ring-2 ring-[#00E5FF]"
         />
       ) : null}
 
       {/* Floating selection micro-bar */}
       {selectedBubble && selectedGeo && !editingId ? (
         <div
-          className="absolute z-20 flex items-center gap-1 rounded-full border border-white/15 bg-[#191a28]/95 px-2 py-1 text-xs text-white shadow-lg backdrop-blur"
+          className="absolute z-20 flex items-center gap-1 rounded-full border-2 border-[#2E3345] bg-[#121318]/95 px-2 py-1 text-xs text-white shadow-xl backdrop-blur"
           style={{
             left: `${clamp(((selectedGeo.box.x + selectedGeo.box.width / 2) / canvasW) * 100, 22, 78)}%`,
             top: `${clamp((selectedGeo.box.y / canvasH) * 100 - 8, 2, 86)}%`,
@@ -529,7 +535,7 @@ export default function StudioCanvas({
             type="button"
             title="Edit text"
             onClick={() => setEditingId(selectedBubble.id)}
-            className="rounded p-1 hover:bg-white/15"
+            className="rounded-full p-1 text-white/90 hover:bg-white/10 hover:text-[#B8FF01] transition-colors cursor-pointer"
           >
             <Pencil className="h-3.5 w-3.5" />
           </button>
@@ -538,7 +544,7 @@ export default function StudioCanvas({
             title="Duplicate bubble"
             disabled={state.bubbles.length >= MAX_BUBBLES}
             onClick={() => dispatch({ type: 'DUPLICATE_BUBBLE', id: selectedBubble.id })}
-            className="rounded p-1 hover:bg-white/15 disabled:opacity-35"
+            className="rounded-full p-1 text-white/90 hover:bg-white/10 hover:text-[#B8FF01] transition-colors cursor-pointer disabled:opacity-35"
           >
             <Copy className="h-3.5 w-3.5" />
           </button>
@@ -548,7 +554,7 @@ export default function StudioCanvas({
             onClick={() =>
               dispatch({ type: 'FLIP_BUBBLE_HORIZONTAL', id: selectedBubble.id })
             }
-            className="rounded p-1 hover:bg-white/15"
+            className="rounded-full p-1 text-white/90 hover:bg-white/10 hover:text-[#B8FF01] transition-colors cursor-pointer"
           >
             <FlipHorizontal2 className="h-3.5 w-3.5" />
           </button>
@@ -562,7 +568,7 @@ export default function StudioCanvas({
                 direction: 'front',
               })
             }
-            className="rounded p-1 hover:bg-white/15"
+            className="rounded-full p-1 text-white/90 hover:bg-white/10 hover:text-[#B8FF01] transition-colors cursor-pointer"
           >
             <ArrowUp className="h-3.5 w-3.5" />
           </button>
@@ -576,7 +582,7 @@ export default function StudioCanvas({
                 direction: 'back',
               })
             }
-            className="rounded p-1 hover:bg-white/15"
+            className="rounded-full p-1 text-white/90 hover:bg-white/10 hover:text-[#B8FF01] transition-colors cursor-pointer"
           >
             <ArrowDown className="h-3.5 w-3.5" />
           </button>
@@ -584,7 +590,7 @@ export default function StudioCanvas({
             type="button"
             title="Delete bubble"
             onClick={() => dispatch({ type: 'DELETE_BUBBLE', id: selectedBubble.id })}
-            className="rounded p-1 text-red-400 hover:bg-red-500/20"
+            className="rounded-full p-1 text-[#FF3D8B] hover:bg-[#FF3D8B]/20 transition-colors cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -598,9 +604,9 @@ export default function StudioCanvas({
   }
 
   return (
-    <div className="w-full rounded-xl border border-white/10 bg-[#313338] p-3 text-left shadow-inner">
+    <div className="w-full rounded-xl border-2 border-[#2E3345] bg-[#313338] p-3 text-left shadow-inner">
       <div className="mb-2 flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent-discord)] text-xs font-bold text-white">
           SM
         </div>
         <div className="flex items-baseline gap-2">

@@ -1,9 +1,9 @@
 "use client"
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { useMemo, useState } from 'react'
 import { Share2, Twitter, Megaphone, Link as LinkIcon, MessageCircle } from 'lucide-react'
+import BrandLogo from '@/components/ui/BrandLogo'
 import PrivacyChoices from '@/components/privacy/PrivacyChoices'
 
 const coreToolLinks = [
@@ -73,25 +73,25 @@ export default function Footer() {
   }
 
   const linkClass =
-    'text-sm text-[rgba(255,255,255,0.78)] hover:text-[#8B7FFF] underline-offset-4 hover:underline transition-colors'
+    'text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline-offset-4 hover:underline decoration-[var(--cta-lime)] decoration-2 transition-colors'
 
   return (
-    <footer
-      className="mt-auto border-t pt-8 md:pt-12"
-      style={{ background: 'rgba(255,255,255,0.02)', borderTopColor: 'rgba(255,255,255,0.08)' }}
-    >
+    <footer className="mt-auto border-t-2 border-[var(--border-subtle)] bg-[var(--bg-tray)] pt-8 md:pt-12">
       <div className="container-site py-14 md:py-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Column 1: Brand + Share */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Image src="/brand/logo.png" alt="SpeechMeme" width={24} height={24} />
-              <span className="text-lg font-semibold">SpeechMeme</span>
-            </div>
-            <p className="text-sm text-[rgba(255,255,255,0.8)] leading-relaxed">
+            <Link
+              href="/"
+              className="group inline-flex items-center focus-ring rounded-md"
+              aria-label="Go to SpeechMeme homepage"
+            >
+              <BrandLogo size="sm" />
+            </Link>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               Editable speech, thought &amp; manga bubble studio + 84+ transparent PNGs in your browser.
             </p>
-            <p className="text-xs text-[rgba(255,255,255,0.65)]">
+            <p className="text-xs text-[var(--text-muted)]">
               © {currentYear} SpeechMeme — Crafted for meme lovers
             </p>
 
@@ -101,7 +101,7 @@ export default function Footer() {
                 onClick={share}
                 aria-haspopup="menu"
                 aria-expanded={open}
-                className="btn-secondary !min-h-0 !min-w-0 px-4 py-2 text-sm inline-flex items-center gap-2 focus-ring"
+                className="btn-arcade-secondary h-9 px-3.5 text-xs focus-ring"
               >
                 <Share2 className="w-4 h-4" />
                 Share SpeechMeme
@@ -109,7 +109,7 @@ export default function Footer() {
               {open && (
                 <div
                   role="menu"
-                  className="absolute left-0 mt-2 w-56 card-primary p-2 text-left z-50"
+                  className="absolute left-0 mt-2 w-56 rounded-2xl border-2 border-[#0B0C10] bg-[var(--bg-card)] p-2 text-left text-sm text-[var(--text-primary)] shadow-[4px_4px_0_#0B0C10] z-50"
                   onMouseLeave={() => setOpen(false)}
                 >
                   <a
@@ -117,7 +117,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer nofollow"
                     role="menuitem"
-                    className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-white/5 transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[var(--bg-tray)] transition-colors"
                     onClick={() => setOpen(false)}
                   >
                     <Twitter className="w-4 h-4" /> X (Twitter)
@@ -127,7 +127,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer nofollow"
                     role="menuitem"
-                    className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-white/5 transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[var(--bg-tray)] transition-colors"
                     onClick={() => setOpen(false)}
                   >
                     <Megaphone className="w-4 h-4" /> Reddit
@@ -137,7 +137,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer nofollow"
                     role="menuitem"
-                    className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-white/5 transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[var(--bg-tray)] transition-colors"
                     onClick={async () => {
                       await copyLink()
                       setOpen(false)
@@ -148,7 +148,7 @@ export default function Footer() {
                   <button
                     type="button"
                     role="menuitem"
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-white/5 transition-colors"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[var(--bg-tray)] transition-colors cursor-pointer"
                     onClick={async () => {
                       await copyLink()
                       setOpen(false)
@@ -157,7 +157,9 @@ export default function Footer() {
                     <LinkIcon className="w-4 h-4" /> Copy Link
                   </button>
                   {copied && (
-                    <div className="px-3 py-2 text-xs text-[rgba(255,255,255,0.7)]">Link copied</div>
+                    <div className="px-3 py-2 text-xs font-mono font-bold text-[var(--accent-mint)]">
+                      Link copied
+                    </div>
                   )}
                 </div>
               )}
@@ -166,7 +168,7 @@ export default function Footer() {
 
           {/* Column 2: Core Bubble Studios */}
           <nav aria-label="Core tools" className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-light-text">
+            <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-[var(--text-primary)]">
               Bubble Studios
             </h2>
             <ul className="space-y-2">
@@ -182,7 +184,7 @@ export default function Footer() {
 
           {/* Column 3: More Tools, PNGs & Templates */}
           <nav aria-label="PNGs and Templates" className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-light-text">
+            <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-[var(--text-primary)]">
               PNGs &amp; Templates
             </h2>
             <ul className="space-y-2">
@@ -198,7 +200,7 @@ export default function Footer() {
 
           {/* Column 4: Company & Legal */}
           <nav aria-label="Footer" className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-light-text">
+            <h2 className="font-display text-sm font-extrabold uppercase tracking-wider text-[var(--text-primary)]">
               Company &amp; Legal
             </h2>
             <ul className="space-y-2.5">
@@ -230,12 +232,12 @@ export default function Footer() {
         </div>
 
         {/* Disclaimer */}
-        <div className="mt-10 pt-6 pb-4 border-t border-[rgba(255,255,255,0.08)] text-center">
-          <p className="text-[12px] leading-6 text-[rgba(255,255,255,0.5)]">
+        <div className="mt-10 pt-6 pb-4 border-t border-[var(--border-subtle)] text-center">
+          <p className="text-[12px] leading-6 text-[var(--text-muted)]">
             Users are responsible for uploaded content. See our{' '}
             <Link
               href="/terms/"
-              className="underline underline-offset-4 hover:text-[#8B7FFF] transition-colors"
+              className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline underline-offset-4 decoration-[var(--cta-lime)] decoration-2 transition-colors"
             >
               Terms of Service
             </Link>

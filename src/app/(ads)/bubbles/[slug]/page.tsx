@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Download } from 'lucide-react'
 import BubbleStudio from '@/components/studio/BubbleStudio'
 import JsonLd from '@/components/seo/JsonLd'
+import FaqBubbleAccordion from '@/components/landing/FaqBubbleAccordion'
 import { ToastProvider } from '@/components/ui/Toast'
 import {
   bubbleAssetToPreset,
@@ -36,9 +37,9 @@ export async function generateMetadata({
 }
 
 const checkerboardStyle = {
-  backgroundColor: '#25263a',
+  backgroundColor: '#1D1F27',
   backgroundImage:
-    'linear-gradient(45deg, #2f314a 25%, transparent 25%), linear-gradient(-45deg, #2f314a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2f314a 75%), linear-gradient(-45deg, transparent 75%, #2f314a 75%)',
+    'linear-gradient(45deg, #262934 25%, transparent 25%), linear-gradient(-45deg, #262934 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #262934 75%), linear-gradient(-45deg, transparent 75%, #262934 75%)',
   backgroundSize: '20px 20px',
   backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
 }
@@ -95,19 +96,19 @@ export default async function FeaturedBubbleDetailPage({
 
         <section className="pt-6 pb-10">
           <div className="container-site space-y-6">
-            <nav aria-label="Breadcrumb" className="text-xs text-gray-400 flex items-center gap-2">
-              <Link href="/" className="hover:text-white">Home</Link>
+            <nav aria-label="Breadcrumb" className="text-xs text-[var(--text-muted)] flex items-center gap-2">
+              <Link href="/" className="hover:text-[var(--text-primary)] transition-colors">Home</Link>
               <span>/</span>
-              <Link href="/speech-bubble-png/" className="hover:text-white">Transparent PNGs</Link>
+              <Link href="/speech-bubble-png/" className="hover:text-[var(--text-primary)] transition-colors">Transparent PNGs</Link>
               <span>/</span>
-              <span className="text-gray-200">{meta.h1}</span>
+              <span className="font-semibold text-[var(--text-primary)]">{meta.h1}</span>
             </nav>
 
             <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6 items-start">
               {/* Preview + Direct Downloads */}
-              <div className="card-primary space-y-4 p-4">
+              <div className="zine-card space-y-4 p-4">
                 <div
-                  className="flex aspect-square w-full items-center justify-center rounded-xl border border-white/10 p-6"
+                  className="flex aspect-square w-full items-center justify-center rounded-xl border-2 border-[var(--stage-ring)] p-6"
                   style={checkerboardStyle}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -119,11 +120,11 @@ export default async function FeaturedBubbleDetailPage({
                     className="h-full w-full object-contain drop-shadow"
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <a
                     href={asset.png1024 ?? asset.png512}
                     download={`${meta.slug}-1024.png`}
-                    className="btn-primary !min-h-0 !min-w-0 flex h-10 w-full items-center justify-center gap-2 text-sm font-semibold"
+                    className="btn-arcade-lime h-11 w-full text-sm"
                   >
                     <Download className="h-4 w-4" />
                     Download 1024px PNG
@@ -131,25 +132,27 @@ export default async function FeaturedBubbleDetailPage({
                   <a
                     href={asset.png512}
                     download={`${meta.slug}-512.png`}
-                    className="btn-secondary !min-h-0 !min-w-0 flex h-9 w-full items-center justify-center gap-2 text-xs font-medium"
+                    className="btn-arcade-secondary h-9 w-full text-xs"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download 512px PNG ({(asset.bytes512 / 1024).toFixed(1)} KB)
                   </a>
                 </div>
-                <p className="text-xs text-gray-400">{meta.specsSummary}</p>
+                <p className="font-mono text-xs text-[var(--text-muted)]">{meta.specsSummary}</p>
               </div>
 
               {/* Heading + Best For + Embedded Transparent Studio */}
               <div className="space-y-4">
                 <header className="space-y-2">
-                  <h1 className="text-2xl sm:text-3xl font-bold text-light-text">{meta.h1}</h1>
-                  <p className="text-sm text-gray-text">{meta.subtitle}</p>
+                  <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                    {meta.h1}
+                  </h1>
+                  <p className="text-sm text-[var(--text-secondary)]">{meta.subtitle}</p>
                   <div className="flex flex-wrap gap-2 pt-1">
                     {meta.bestFor.map((use) => (
                       <span
                         key={use}
-                        className="rounded-full border border-primary/35 bg-primary/10 px-2.5 py-0.5 text-xs text-primary"
+                        className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-tray)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-primary)]"
                       >
                         {use}
                       </span>
@@ -163,10 +166,10 @@ export default async function FeaturedBubbleDetailPage({
           </div>
         </section>
 
-        <section className="py-10 border-t border-white/10">
+        <section className="py-10 border-t-2 border-[var(--border-subtle)]">
           <div className="container-site max-w-4xl space-y-6">
             <div className="space-y-3">
-              <h2 className="text-xl font-bold text-light-text">
+              <h2 className="font-display text-xl font-extrabold text-[var(--text-primary)]">
                 More Transparent Speech Bubble PNGs
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -174,23 +177,24 @@ export default async function FeaturedBubbleDetailPage({
                   <Link
                     key={item.slug}
                     href={`/bubbles/${item.slug}/`}
-                    className="card-primary p-4 hover:border-primary/50 transition-colors"
+                    className="zine-card p-4 block"
                   >
-                    <div className="text-sm font-semibold text-primary">{item.h1}</div>
-                    <div className="mt-1 text-xs text-gray-400 line-clamp-2">{item.subtitle}</div>
+                    <div className="font-display text-sm font-extrabold text-[var(--text-primary)]">
+                      {item.h1}
+                    </div>
+                    <div className="mt-1 text-xs text-[var(--text-secondary)] line-clamp-2">
+                      {item.subtitle}
+                    </div>
                   </Link>
                 ))}
               </div>
             </div>
 
             <div className="space-y-4">
-              <h2 className="text-2xl font-bold gradient-text">Frequently Asked Questions</h2>
-              {meta.faqs.map((faq) => (
-                <article key={faq.question} className="card-primary">
-                  <h3 className="text-lg font-semibold text-primary mb-2">{faq.question}</h3>
-                  <p className="text-gray-text leading-relaxed">{faq.answer}</p>
-                </article>
-              ))}
+              <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
+                Frequently Asked Questions
+              </h2>
+              <FaqBubbleAccordion faqs={meta.faqs} />
             </div>
           </div>
         </section>

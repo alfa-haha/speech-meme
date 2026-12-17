@@ -49,11 +49,9 @@ describe('DonationPrompt', () => {
   it('renders the primary CTA with the refreshed emphasis classes', () => {
     render(<DonationPrompt {...baseProps} />)
 
-    expect(screen.getByRole('button', { name: 'Support with a tiny cake 🍰' })).toHaveClass('h-11')
-    expect(screen.getByRole('button', { name: 'Support with a tiny cake 🍰' })).toHaveClass('rounded-[10px]')
-    expect(screen.getByRole('button', { name: 'Support with a tiny cake 🍰' })).toHaveClass(
-      'bg-[linear-gradient(135deg,#6C63FF,#8A7DFF)]',
-    )
+    const cta = screen.getByRole('button', { name: 'Support with a tiny cake 🍰' })
+    expect(cta).toHaveClass('h-11')
+    expect(cta).toHaveClass('btn-arcade-lime')
   })
 
   it('renders outside the local container so parent transforms cannot reposition it', () => {

@@ -90,13 +90,13 @@ function ToastItem({ toast, onClose }: ToastItemProps) {
   return (
     <div
       className={`
-        flex items-center space-x-3 p-4 rounded-lg shadow-lg
-        transform transition-all duration-300 ease-in-out
+        flex items-center space-x-3 px-4 py-3 rounded-xl border-2 border-[#0B0C10] shadow-[4px_4px_0_#0B0C10]
+        transform transition-all duration-200 ease-out
         animate-in slide-in-from-right-2 fade-in-0
         ${
           type === 'success'
-            ? 'bg-green-500/95 text-white border border-green-400/50'
-            : 'bg-red-500/95 text-white border border-red-400/50'
+            ? 'bg-[var(--accent-mint)] text-[#0B0C10]'
+            : 'bg-[#FF3D8B] text-white'
         }
       `}
     >
@@ -111,13 +111,13 @@ function ToastItem({ toast, onClose }: ToastItemProps) {
 
       {/* Message */}
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium break-words">{message}</p>
+        <p className="text-sm font-bold break-words">{message}</p>
       </div>
 
       {/* Close button */}
       <button
         onClick={onClose}
-        className="flex-shrink-0 p-1 rounded-md hover:bg-black/10 transition-colors"
+        className="flex-shrink-0 p-1 rounded-md hover:bg-black/10 transition-colors cursor-pointer"
         aria-label="Close toast"
       >
         <X className="w-4 h-4" />

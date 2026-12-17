@@ -25,28 +25,27 @@ interface StudioControlsProps {
 function MiniBubbleIcon({ styleId }: { styleId: BubbleStyleId }) {
   if (styleId === 'thought') {
     return (
-      <svg viewBox="0 0 36 28" className="h-6 w-8">
+      <svg viewBox="0 0 36 28" className="h-6 w-8 drop-shadow-[0_1px_0_rgba(11,12,16,0.35)]">
         <path
           d="M 8 16 C 5 16 4 12 7 10 C 7 6 12 4 16 6 C 20 3 26 5 27 9 C 31 10 31 15 27 17 C 27 20 22 21 18 19 C 14 21 9 19 8 16 Z"
-          fill="currentColor"
-          fillOpacity="0.18"
-          stroke="currentColor"
-          strokeWidth="1.8"
+          fill="#FFFFFF"
+          stroke="#0B0C10"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
         />
-        <circle cx="13" cy="23" r="1.8" fill="currentColor" />
-        <circle cx="10" cy="26" r="1.1" fill="currentColor" />
+        <circle cx="13" cy="23" r="1.9" fill="#FFFFFF" stroke="#0B0C10" strokeWidth="1.8" />
+        <circle cx="9.8" cy="26" r="1.2" fill="#FFFFFF" stroke="#0B0C10" strokeWidth="1.5" />
       </svg>
     )
   }
   if (styleId === 'shout') {
     return (
-      <svg viewBox="0 0 36 28" className="h-6 w-8">
+      <svg viewBox="0 0 36 28" className="h-6 w-8 drop-shadow-[0_1px_0_rgba(11,12,16,0.35)]">
         <polygon
           points="18,2 22,8 30,5 27,12 34,16 26,19 29,25 21,21 15,26 14,20 5,22 9,15 3,10 11,9 10,3 16,7"
-          fill="currentColor"
-          fillOpacity="0.18"
-          stroke="currentColor"
-          strokeWidth="1.6"
+          fill="#FFFFFF"
+          stroke="#0B0C10"
+          strokeWidth="2.3"
           strokeLinejoin="round"
         />
       </svg>
@@ -54,13 +53,12 @@ function MiniBubbleIcon({ styleId }: { styleId: BubbleStyleId }) {
   }
   if (styleId === 'manga') {
     return (
-      <svg viewBox="0 0 36 28" className="h-6 w-8">
+      <svg viewBox="0 0 36 28" className="h-6 w-8 drop-shadow-[0_1px_0_rgba(11,12,16,0.35)]">
         <path
           d="M 5 5 H 31 V 20 H 19 L 13 26 L 14 20 H 5 Z"
-          fill="currentColor"
-          fillOpacity="0.18"
-          stroke="currentColor"
-          strokeWidth="2"
+          fill="#FFFFFF"
+          stroke="#0B0C10"
+          strokeWidth="2.4"
           strokeLinejoin="miter"
         />
       </svg>
@@ -68,60 +66,87 @@ function MiniBubbleIcon({ styleId }: { styleId: BubbleStyleId }) {
   }
   if (styleId === 'whisper') {
     return (
-      <svg viewBox="0 0 36 28" className="h-6 w-8">
+      <svg viewBox="0 0 36 28" className="h-6 w-8 drop-shadow-[0_1px_0_rgba(11,12,16,0.35)]">
         <path
           d="M 8 5 H 28 Q 32 5 32 9 V 16 Q 32 20 28 20 H 18 L 13 25 L 14 20 H 8 Q 4 20 4 16 V 9 Q 4 5 8 5 Z"
-          fill="currentColor"
-          fillOpacity="0.12"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeDasharray="3 2"
+          fill="#FFFFFF"
+          stroke="#0B0C10"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+          strokeDasharray="3.2 2.2"
         />
+      </svg>
+    )
+  }
+  if (styleId === 'chat-blue') {
+    return (
+      <svg viewBox="0 0 36 28" className="h-6 w-8 drop-shadow-[0_1px_0_rgba(11,12,16,0.35)]">
+        <path
+          d="M 9 5 H 27 Q 32 5 32 10 V 15 Q 32 20 27 20 H 18 L 12 26 L 13 20 H 9 Q 4 20 4 15 V 10 Q 4 5 9 5 Z"
+          fill="#3B82F6"
+          stroke="#0B0C10"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <circle cx="13" cy="12.5" r="1.5" fill="#FFFFFF" />
+        <circle cx="18" cy="12.5" r="1.5" fill="#FFFFFF" />
+        <circle cx="23" cy="12.5" r="1.5" fill="#FFFFFF" />
       </svg>
     )
   }
   if (styleId === 'pixel') {
     return (
-      <svg viewBox="0 0 36 28" className="h-6 w-8">
+      <svg viewBox="0 0 36 28" className="h-6 w-8 drop-shadow-[0_1px_0_rgba(11,12,16,0.35)]">
         <path
           d="M 6 5 H 30 V 7 H 32 V 18 H 30 V 20 H 18 V 25 H 14 V 20 H 6 V 18 H 4 V 7 H 6 Z"
-          fill="currentColor"
-          fillOpacity="0.18"
-          stroke="currentColor"
-          strokeWidth="1.8"
+          fill="#FFFFFF"
+          stroke="#0B0C10"
+          strokeWidth="2.4"
+          strokeLinejoin="miter"
         />
       </svg>
     )
   }
   if (styleId === 'caption') {
     return (
-      <svg viewBox="0 0 36 28" className="h-6 w-8">
+      <svg viewBox="0 0 36 28" className="h-6 w-8 drop-shadow-[0_1px_0_rgba(11,12,16,0.35)]">
         <rect
           x="4"
           y="6"
           width="28"
           height="16"
           rx="3"
-          fill="currentColor"
-          fillOpacity="0.18"
-          stroke="currentColor"
-          strokeWidth="1.8"
+          fill="#FFFFFF"
+          stroke="#0B0C10"
+          strokeWidth="2.4"
         />
       </svg>
     )
   }
   return (
-    <svg viewBox="0 0 36 28" className="h-6 w-8">
+    <svg viewBox="0 0 36 28" className="h-6 w-8 drop-shadow-[0_1px_0_rgba(11,12,16,0.35)]">
       <path
         d="M 9 5 H 27 Q 32 5 32 10 V 15 Q 32 20 27 20 H 18 L 12 26 L 13 20 H 9 Q 4 20 4 15 V 10 Q 4 5 9 5 Z"
-        fill="currentColor"
-        fillOpacity="0.18"
-        stroke="currentColor"
-        strokeWidth="1.8"
+        fill="#FFFFFF"
+        stroke="#0B0C10"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
       />
     </svg>
   )
 }
+
+const sectionHeadingClass =
+  'font-display text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]'
+
+const optionActiveLimeClass =
+  'border-2 border-[#0B0C10] bg-[var(--cta-lime)] text-[#0B0C10] font-bold shadow-[0_2px_0_#0B0C10] cursor-pointer'
+
+const optionInactiveClass =
+  'border border-[var(--border-subtle)] bg-[var(--bg-tray)] text-[var(--text-secondary)] hover:border-[var(--stage-ring)] hover:text-[var(--text-primary)] font-semibold cursor-pointer'
+
+const cutoutActiveClass =
+  'border-2 border-[#0B0C10] bg-[var(--accent-discord)] text-white font-bold shadow-[0_2px_0_#0B0C10] cursor-pointer'
 
 export default function StudioControls({
   mode,
@@ -134,9 +159,7 @@ export default function StudioControls({
     return (
       <div className="space-y-4 text-xs">
         <div className="space-y-1.5">
-          <div className="font-semibold uppercase tracking-wider text-gray-400">
-            Cutout Style
-          </div>
+          <div className={sectionHeadingClass}>Cutout Style</div>
           <div className="grid grid-cols-2 gap-2">
             {(
               [
@@ -148,10 +171,8 @@ export default function StudioControls({
                 key={opt.id}
                 type="button"
                 onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { renderStyle: opt.id } })}
-                className={`rounded-lg border px-2.5 py-2 text-left font-medium transition-colors ${
-                  cutout.renderStyle === opt.id
-                    ? 'border-primary bg-primary/20 text-white'
-                    : 'border-white/10 bg-white/5 text-gray-300 hover:border-white/25'
+                className={`rounded-xl px-2.5 py-2 text-left transition-all ${
+                  cutout.renderStyle === opt.id ? cutoutActiveClass : optionInactiveClass
                 }`}
               >
                 {opt.label}
@@ -161,19 +182,15 @@ export default function StudioControls({
         </div>
 
         <div className="space-y-1.5">
-          <div className="font-semibold uppercase tracking-wider text-gray-400">
-            Edge Position
-          </div>
+          <div className={sectionHeadingClass}>Edge Position</div>
           <div className="grid grid-cols-3 gap-2">
             {(['top', 'bottom', 'both'] as const).map((pos) => (
               <button
                 key={pos}
                 type="button"
                 onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { position: pos } })}
-                className={`rounded-lg border px-2 py-2 font-medium capitalize transition-colors ${
-                  cutout.position === pos
-                    ? 'border-primary bg-primary/20 text-white'
-                    : 'border-white/10 bg-white/5 text-gray-300 hover:border-white/25'
+                className={`rounded-xl px-2 py-2 capitalize transition-all ${
+                  cutout.position === pos ? cutoutActiveClass : optionInactiveClass
                 }`}
               >
                 {pos}
@@ -183,19 +200,15 @@ export default function StudioControls({
         </div>
 
         <div className="space-y-1.5">
-          <div className="font-semibold uppercase tracking-wider text-gray-400">
-            Tail Alignment
-          </div>
+          <div className={sectionHeadingClass}>Tail Alignment</div>
           <div className="grid grid-cols-3 gap-2">
             {(['left', 'center', 'right'] as const).map((align) => (
               <button
                 key={align}
                 type="button"
                 onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { tailAlign: align } })}
-                className={`rounded-lg border px-2 py-2 font-medium capitalize transition-colors ${
-                  cutout.tailAlign === align
-                    ? 'border-primary bg-primary/20 text-white'
-                    : 'border-white/10 bg-white/5 text-gray-300 hover:border-white/25'
+                className={`rounded-xl px-2 py-2 capitalize transition-all ${
+                  cutout.tailAlign === align ? cutoutActiveClass : optionInactiveClass
                 }`}
               >
                 {align}
@@ -206,17 +219,15 @@ export default function StudioControls({
 
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <div className="font-semibold uppercase tracking-wider text-gray-400">Shape</div>
+            <div className={sectionHeadingClass}>Shape</div>
             <div className="grid grid-cols-2 gap-2">
               {(['rounded', 'boxy'] as const).map((shape) => (
                 <button
                   key={shape}
                   type="button"
                   onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { shape } })}
-                  className={`rounded-lg border px-2.5 py-1.5 font-medium capitalize ${
-                    cutout.shape === shape
-                      ? 'border-primary bg-primary/20 text-white'
-                      : 'border-white/10 bg-white/5 text-gray-300'
+                  className={`rounded-xl px-2.5 py-1.5 capitalize transition-all ${
+                    cutout.shape === shape ? cutoutActiveClass : optionInactiveClass
                   }`}
                 >
                   {shape}
@@ -226,17 +237,15 @@ export default function StudioControls({
           </div>
 
           <div className="space-y-1.5">
-            <div className="font-semibold uppercase tracking-wider text-gray-400">Depth</div>
+            <div className={sectionHeadingClass}>Depth</div>
             <div className="grid grid-cols-3 gap-2">
               {(['slim', 'normal', 'big'] as const).map((depth) => (
                 <button
                   key={depth}
                   type="button"
                   onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { depth } })}
-                  className={`rounded-lg border px-2 py-1.5 font-medium capitalize whitespace-nowrap ${
-                    cutout.depth === depth
-                      ? 'border-primary bg-primary/20 text-white'
-                      : 'border-white/10 bg-white/5 text-gray-300'
+                  className={`rounded-xl px-2 py-1.5 capitalize whitespace-nowrap transition-all ${
+                    cutout.depth === depth ? cutoutActiveClass : optionInactiveClass
                   }`}
                 >
                   {depth}
@@ -280,11 +289,11 @@ export default function StudioControls({
       {showStyleSection ? (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="font-semibold uppercase tracking-wider text-gray-400">
-              Bubble Style
-            </span>
+            <span className={sectionHeadingClass}>Bubble Style</span>
             {!selectedBubble ? (
-              <span className="text-[11px] text-primary">Click to add</span>
+              <span className="rounded-md border border-[#0B0C10] bg-[var(--cta-lime)] px-1.5 py-0.5 text-[10px] font-bold text-[#0B0C10]">
+                Click to add
+              </span>
             ) : null}
           </div>
           <div
@@ -301,15 +310,17 @@ export default function StudioControls({
                   key={meta.id}
                   type="button"
                   onClick={() => handleStylePick(meta.id)}
-                  className={`flex shrink-0 flex-col items-center justify-center rounded-lg border px-2 py-1.5 transition-colors ${
+                  className={`flex shrink-0 flex-col items-center justify-center rounded-xl border-2 px-1.5 py-1.5 transition-all duration-150 cursor-pointer hover:-translate-y-1 hover:-rotate-2 ${
                     active
-                      ? 'border-primary bg-primary/20 text-white'
-                      : 'border-white/10 bg-white/5 text-gray-300 hover:border-white/25 hover:text-white'
+                      ? 'border-[#0B0C10] bg-[var(--bg-tray)] text-[var(--text-primary)] [box-shadow:var(--sticker-active-ring)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-tray)] text-[var(--text-secondary)] hover:border-[var(--stage-ring)] hover:text-[var(--text-primary)]'
                   }`}
                   title={meta.label}
                 >
                   <MiniBubbleIcon styleId={meta.id} />
-                  <span className="mt-0.5 text-[10px] font-medium">{meta.shortLabel}</span>
+                  <span className="mt-0.5 text-[10px] font-bold tracking-tight">
+                    {meta.shortLabel}
+                  </span>
                 </button>
               )
             })}
@@ -321,9 +332,7 @@ export default function StudioControls({
         <div className="space-y-2.5">
           {selectedBubble ? (
             <div>
-              <label className="mb-1 block font-semibold uppercase tracking-wider text-gray-400">
-                Bubble Text
-              </label>
+              <label className={`mb-1 block ${sectionHeadingClass}`}>Bubble Text</label>
               <textarea
                 rows={2}
                 value={selectedBubble.text}
@@ -336,11 +345,11 @@ export default function StudioControls({
                   })
                 }
                 placeholder="Type meme text..."
-                className="w-full rounded-lg border border-white/15 bg-black/25 px-2.5 py-1.5 text-xs text-white placeholder:text-gray-500 focus:border-primary focus:outline-none"
+                className="w-full rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-tray)] px-2.5 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--stage-ring)] focus:ring-2 focus:ring-[var(--cta-lime)]/50 focus:outline-none transition-colors"
               />
             </div>
           ) : (
-            <p className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-gray-400">
+            <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-tray)] px-3 py-2 text-[var(--text-secondary)]">
               Select a bubble on the canvas or click + Add Bubble to customize text.
             </p>
           )}
@@ -348,7 +357,7 @@ export default function StudioControls({
           {selectedBubble ? (
             <>
               <div className="space-y-1">
-                <span className="font-semibold uppercase tracking-wider text-gray-400">Font</span>
+                <span className={sectionHeadingClass}>Font</span>
                 <div className="grid grid-cols-4 gap-1.5">
                   {(Object.keys(FONT_STACKS) as BubbleFontId[]).map((fontId) => (
                     <button
@@ -361,10 +370,10 @@ export default function StudioControls({
                           patch: { font: fontId },
                         })
                       }
-                      className={`rounded-md border px-2 py-1 font-medium ${
+                      className={`rounded-lg px-2 py-1 transition-all ${
                         selectedBubble.font === fontId
-                          ? 'border-primary bg-primary/20 text-white'
-                          : 'border-white/10 bg-white/5 text-gray-300'
+                          ? optionActiveLimeClass
+                          : optionInactiveClass
                       }`}
                     >
                       {FONT_STACKS[fontId].label}
@@ -374,9 +383,7 @@ export default function StudioControls({
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="w-10 font-semibold uppercase tracking-wider text-gray-400">
-                  Size
-                </span>
+                <span className={`w-10 ${sectionHeadingClass}`}>Size</span>
                 <input
                   type="range"
                   min={14}
@@ -391,9 +398,9 @@ export default function StudioControls({
                     })
                   }
                   aria-label="Font size"
-                  className="flex-1 accent-primary"
+                  className="flex-1 accent-[var(--cta-lime)] cursor-pointer"
                 />
-                <span className="w-8 text-right tabular-nums text-gray-300">
+                <span className="w-8 text-right font-mono font-bold tabular-nums text-[var(--text-primary)]">
                   {selectedBubble.fontSize}
                 </span>
               </div>
@@ -405,7 +412,7 @@ export default function StudioControls({
       {showMoreSection && selectedBubble ? (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="font-semibold uppercase tracking-wider text-gray-400">Theme</span>
+            <span className={sectionHeadingClass}>Theme</span>
             <div className="flex items-center gap-2">
               {BUBBLE_THEMES.map((theme) => {
                 const active = selectedBubble.bgColor === theme.bgColor
@@ -425,8 +432,10 @@ export default function StudioControls({
                         },
                       })
                     }
-                    className={`h-6 w-6 rounded-full border-2 transition-transform ${theme.swatchClass} ${
-                      active ? 'scale-110 ring-2 ring-primary' : 'opacity-85 hover:opacity-100'
+                    className={`h-6 w-6 rounded-full border-2 transition-transform cursor-pointer ${theme.swatchClass} ${
+                      active
+                        ? 'scale-110 ring-2 ring-[var(--cta-lime)] ring-offset-2 ring-offset-[var(--bg-card)]'
+                        : 'opacity-85 hover:opacity-100'
                     }`}
                   />
                 )
@@ -435,7 +444,7 @@ export default function StudioControls({
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="font-semibold uppercase tracking-wider text-gray-400">Stroke</span>
+            <span className={sectionHeadingClass}>Stroke</span>
             <div className="grid grid-cols-3 gap-1.5">
               {(
                 [
@@ -454,10 +463,10 @@ export default function StudioControls({
                       patch: { strokeWidth: sw.value },
                     })
                   }
-                  className={`rounded-md border px-2.5 py-1 font-medium ${
+                  className={`rounded-lg px-2.5 py-1 transition-all ${
                     selectedBubble.strokeWidth === sw.value
-                      ? 'border-primary bg-primary/20 text-white'
-                      : 'border-white/10 bg-white/5 text-gray-300'
+                      ? optionActiveLimeClass
+                      : optionInactiveClass
                   }`}
                 >
                   {sw.label}
@@ -468,9 +477,7 @@ export default function StudioControls({
 
           {selectedBubble.style !== 'caption' ? (
             <div className="flex items-center justify-between">
-              <span className="font-semibold uppercase tracking-wider text-gray-400">
-                Bubble Tail
-              </span>
+              <span className={sectionHeadingClass}>Bubble Tail</span>
               <button
                 type="button"
                 onClick={() =>
@@ -480,13 +487,11 @@ export default function StudioControls({
                     patch: { showTail: !selectedBubble.showTail },
                   })
                 }
-                className={`rounded-md border px-3 py-1 font-medium ${
-                  selectedBubble.showTail
-                    ? 'border-primary bg-primary/20 text-white'
-                    : 'border-white/10 bg-white/5 text-gray-400'
+                className={`rounded-lg px-3 py-1 transition-all ${
+                  selectedBubble.showTail ? optionActiveLimeClass : optionInactiveClass
                 }`}
               >
-                {selectedBubble.showTail ? 'On (Drag Blue Dot)' : 'Off'}
+                {selectedBubble.showTail ? 'On (Drag Cyan Dot)' : 'Off'}
               </button>
             </div>
           ) : null}

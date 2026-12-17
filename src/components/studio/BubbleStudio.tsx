@@ -266,7 +266,7 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
   return (
     <div
       id="bubble-studio"
-      className="rounded-2xl border border-white/10 bg-[#181926]/95 shadow-2xl overflow-hidden"
+      className="rounded-3xl border-2 border-[var(--border-subtle)] bg-[var(--bg-tray)] shadow-[var(--shadow-card)] overflow-hidden arcade-halftone-aura"
     >
       <Suspense fallback={null}>
         <ExampleParamSync onLoadPreset={handleLoadPreset} />
@@ -286,19 +286,19 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
         }}
       />
 
-      {/* Zone 3A: Top Studio Bar (48px) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#202235] px-3 py-2">
-        <div className="flex items-center gap-1 rounded-lg bg-black/30 p-0.5 text-xs">
+      {/* Zone 3A: Top Studio Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-tray)] px-3.5 py-2.5">
+        <div className="flex items-center gap-1 rounded-xl bg-[var(--bg-pill)] p-1 text-xs">
           <button
             type="button"
             onClick={() => {
               dispatch({ type: 'SET_MODE', mode: 'free-bubbles' })
               trackEditorEvent('mode_switch', { mode: 'free-bubbles' })
             }}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors cursor-pointer ${
               state.mode === 'free-bubbles'
-                ? 'bg-primary text-white shadow'
-                : 'text-gray-300 hover:text-white'
+                ? 'bg-[var(--text-primary)] text-[var(--bg-page)] shadow-sm font-bold'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-semibold'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -310,10 +310,10 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
               dispatch({ type: 'SET_MODE', mode: 'discord-cutout' })
               trackEditorEvent('mode_switch', { mode: 'discord-cutout' })
             }}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors cursor-pointer ${
               state.mode === 'discord-cutout'
-                ? 'bg-primary text-white shadow'
-                : 'text-gray-300 hover:text-white'
+                ? 'bg-[var(--accent-discord)] text-white shadow-sm font-bold'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-semibold'
             }`}
           >
             <Scissors className="h-3.5 w-3.5" />
@@ -325,7 +325,7 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
           <button
             type="button"
             onClick={handleAddBubble}
-            className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/15 px-2.5 py-1.5 font-medium text-primary hover:bg-primary/25"
+            className="inline-flex items-center gap-1 rounded-lg bg-white text-[#0B0C10] border-2 border-[#0B0C10] shadow-[0_2px_0_#0B0C10] px-2.5 py-1 font-display font-extrabold hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none transition-transform cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Bubble
@@ -337,7 +337,7 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
             disabled={history.past.length === 0}
             aria-label="Undo"
             title="Undo (Ctrl+Z)"
-            className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-gray-200 hover:bg-white/10 disabled:opacity-35"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1.5 text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] hover:border-[var(--stage-ring)] disabled:opacity-35 transition-colors cursor-pointer disabled:cursor-not-allowed"
           >
             <Undo2 className="h-3.5 w-3.5" />
           </button>
@@ -348,7 +348,7 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
             disabled={history.future.length === 0}
             aria-label="Redo"
             title="Redo (Ctrl+Shift+Z)"
-            className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-gray-200 hover:bg-white/10 disabled:opacity-35"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1.5 text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] hover:border-[var(--stage-ring)] disabled:opacity-35 transition-colors cursor-pointer disabled:cursor-not-allowed"
           >
             <Redo2 className="h-3.5 w-3.5" />
           </button>
@@ -356,7 +356,7 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 font-medium text-gray-200 hover:bg-white/10"
+            className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] hover:border-[var(--stage-ring)] transition-colors cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5" />
             Upload
@@ -365,10 +365,10 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
           <button
             type="button"
             onClick={() => dispatch({ type: 'TOGGLE_DISCORD_PREVIEW' })}
-            className={`hidden sm:inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 font-medium transition-colors ${
+            className={`hidden sm:inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 transition-colors cursor-pointer ${
               state.discordPreview
-                ? 'border-primary bg-primary/20 text-white'
-                : 'border-white/10 bg-white/5 text-gray-200 hover:bg-white/10'
+                ? 'border-[#0B0C10] bg-[var(--accent-discord)] text-white font-bold shadow-[0_2px_0_#0B0C10]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] font-semibold hover:bg-[var(--bg-card-hover)] hover:border-[var(--stage-ring)]'
             }`}
           >
             <Moon className="h-3.5 w-3.5" />
@@ -380,8 +380,8 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
       {/* Zone 3B: Workspace Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px]">
         {/* Canvas Stage */}
-        <div className="flex flex-col justify-between bg-[#141522] p-3">
-          <div className="flex min-h-[260px] lg:min-h-[435px] items-center justify-center">
+        <div className="flex flex-col justify-between bg-[var(--bg-tray)] p-3 sm:p-4">
+          <div className="flex min-h-[260px] lg:min-h-[435px] items-center justify-center rounded-2xl bg-[var(--stage-velvet)] p-2.5 sm:p-3.5 shadow-inner">
             <StudioCanvas
               state={state}
               dispatch={dispatch}
@@ -391,7 +391,7 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
 
           {/* Canvas footer utility strip */}
           {state.media.kind === 'gif' ? (
-            <div className="mt-2 flex items-center justify-between rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs text-gray-200">
+            <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 py-1.5 text-xs text-[var(--text-primary)]">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -401,7 +401,7 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
                       playing: !isGifPlaying,
                     })
                   }
-                  className="inline-flex items-center gap-1 rounded bg-primary/25 px-2 py-0.5 font-medium text-white hover:bg-primary/40"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-discord)] px-2.5 py-1 font-bold text-white hover:opacity-90 cursor-pointer"
                 >
                   {isGifPlaying ? (
                     <>
@@ -413,26 +413,28 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
                     </>
                   )}
                 </button>
-                <span className="text-[11px] text-gray-300">
+                <span className="text-[11px] text-[var(--text-secondary)]">
                   {state.media.frames.length} frames · Auto-optimized (≤480px, ≤15fps)
                 </span>
               </div>
-              <span className="text-[11px] tabular-nums text-primary font-medium">
+              <span className="rounded-md bg-[var(--bg-pill)] px-2 py-0.5 text-[11px] font-mono font-bold tabular-nums text-[var(--text-primary)]">
                 Frame {state.media.currentFrameIndex + 1}/{state.media.frames.length}
               </span>
             </div>
           ) : null}
 
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-400">
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
             <span className="inline-flex items-center gap-1.5">
-              <ClipboardPaste className="h-3.5 w-3.5 text-primary" />
-              Drag &amp; drop or Ctrl+V to paste image · Double-click bubble to type
+              <ClipboardPaste className="h-3.5 w-3.5 text-[var(--text-primary)] shrink-0" />
+              <span>
+                Drag &amp; drop or <kbd className="kbd-keycap">Ctrl+V</kbd> to paste image · Double-click bubble to type
+              </span>
             </span>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex sm:hidden items-center gap-1 rounded border border-white/10 bg-white/5 px-2 py-1 text-gray-200"
+                className="inline-flex sm:hidden items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1 font-semibold text-[var(--text-primary)]"
               >
                 <Upload className="h-3 w-3" />
                 Upload
@@ -445,10 +447,10 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
                     media: { kind: 'transparent', width: 800, height: 600 },
                   })
                 }
-                className={`inline-flex items-center gap-1 rounded border px-2 py-1 transition-colors ${
+                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 transition-colors cursor-pointer ${
                   state.media.kind === 'transparent'
-                    ? 'border-primary bg-primary/20 text-white'
-                    : 'border-white/10 bg-white/5 text-gray-200 hover:border-white/25'
+                    ? 'border-[#0B0C10] bg-[var(--cta-lime)] text-[#0B0C10] font-bold shadow-[0_2px_0_#0B0C10]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--stage-ring)] font-medium'
                 }`}
               >
                 <Eraser className="h-3 w-3" />
@@ -457,10 +459,10 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
               <button
                 type="button"
                 onClick={() => dispatch({ type: 'TOGGLE_DISCORD_PREVIEW' })}
-                className={`inline-flex sm:hidden items-center gap-1 rounded border px-2 py-1 ${
+                className={`inline-flex sm:hidden items-center gap-1 rounded-lg border px-2 py-1 cursor-pointer ${
                   state.discordPreview
-                    ? 'border-primary bg-primary/20 text-white'
-                    : 'border-white/10 bg-white/5 text-gray-200'
+                    ? 'border-[#0B0C10] bg-[var(--accent-discord)] text-white font-bold'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] font-medium'
                 }`}
               >
                 <Moon className="h-3 w-3" />
@@ -471,7 +473,7 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
         </div>
 
         {/* Right Controls & Sticky Export Panel */}
-        <div className="flex flex-col justify-between border-t border-white/10 bg-[#1e2032] p-3.5 lg:border-l lg:border-t-0">
+        <div className="flex flex-col justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5 lg:border-l lg:border-t-0">
           {/* Mobile 3-tab switcher */}
           {state.mode === 'free-bubbles' ? (
             <div className="mb-3 grid grid-cols-3 gap-1.5 lg:hidden">
@@ -488,10 +490,10 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
                     key={tab.id}
                     type="button"
                     onClick={() => setMobileTab(tab.id)}
-                    className={`inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-medium ${
+                    className={`inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs transition-colors cursor-pointer ${
                       mobileTab === tab.id
-                        ? 'border-primary bg-primary/20 text-white'
-                        : 'border-white/10 bg-white/5 text-gray-300'
+                        ? 'border-[#0B0C10] bg-[var(--cta-lime)] text-[#0B0C10] font-bold shadow-[0_2px_0_#0B0C10]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-tray)] text-[var(--text-secondary)] font-semibold'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -532,8 +534,10 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
       </div>
 
       {/* Zone 3C: Quick Start Bar (zero page reload, pure state switch) */}
-      <div className="flex items-center gap-2 overflow-x-auto border-t border-white/10 bg-[#1c1d2e] px-3 py-2 text-xs">
-        <span className="shrink-0 font-semibold text-gray-400">Quick Start:</span>
+      <div className="flex items-center gap-2 overflow-x-auto border-t border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2.5 text-xs">
+        <span className="shrink-0 font-display text-[11px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">
+          Quick Start:
+        </span>
         {QUICK_START_PRESETS.map((item) => {
           const isCurrent = activePresetSlug === item.preset.slug
           return (
@@ -541,10 +545,10 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
               key={item.id}
               type="button"
               onClick={() => handleLoadPreset(item.preset)}
-              className={`shrink-0 rounded-full border px-2.5 py-1 font-medium transition-colors ${
+              className={`shrink-0 rounded-full px-3 py-1 transition-all cursor-pointer ${
                 isCurrent
-                  ? 'border-primary bg-primary/20 text-white'
-                  : 'border-white/10 bg-white/5 text-gray-300 hover:border-white/25 hover:text-white'
+                  ? 'border-2 border-[#0B0C10] bg-[var(--cta-lime)] font-bold text-[#0B0C10] shadow-[0_2px_0_#0B0C10]'
+                  : 'border border-[var(--border-subtle)] bg-[var(--bg-tray)] font-semibold text-[var(--text-secondary)] hover:border-[var(--stage-ring)] hover:text-[var(--text-primary)]'
               }`}
             >
               {item.emoji} {item.label}

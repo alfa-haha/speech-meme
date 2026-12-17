@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import JsonLd from '@/components/seo/JsonLd'
+import FaqBubbleAccordion from '@/components/landing/FaqBubbleAccordion'
 import PngLibraryClient from '@/components/bubbles/PngLibraryClient'
 import {
   FEATURED_BUBBLE_PAGES,
@@ -69,8 +70,10 @@ export default function PngCategoryPage({
       <section className="pt-6 pb-10">
         <div className="container-site space-y-6">
           <header className="max-w-4xl space-y-3">
-            <h1 className="text-3xl sm:text-4xl font-bold gradient-text">{h1}</h1>
-            <p className="text-base text-gray-text leading-relaxed">{subtitle}</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
+              {h1}
+            </h1>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">{subtitle}</p>
             <div className="flex flex-wrap gap-2 pt-1">
               {PNG_HUB_LINKS.map((hub) => {
                 const isActive = hub.href === activeCategorySlug
@@ -78,11 +81,11 @@ export default function PngCategoryPage({
                   <Link
                     key={hub.href}
                     href={hub.href}
-                    className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    className={
                       isActive
-                        ? 'border-primary bg-primary/20 text-white'
-                        : 'border-white/15 bg-white/5 text-gray-300 hover:border-primary/40 hover:text-white'
-                    }`}
+                        ? 'rounded-full border-2 border-[#0B0C10] bg-[var(--cta-lime)] px-3.5 py-1.5 text-xs font-bold text-[#0B0C10] shadow-[0_2px_0_#0B0C10]'
+                        : 'rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--stage-ring)] hover:text-[var(--text-primary)] transition-colors'
+                    }
                   >
                     {hub.label}
                   </Link>
@@ -90,7 +93,7 @@ export default function PngCategoryPage({
               })}
               <Link
                 href="/transparent-speech-bubble-png/"
-                className="rounded-full border border-primary/40 bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/20"
+                className="rounded-full border-2 border-[#0B0C10] bg-[var(--bg-card)] px-3.5 py-1.5 text-xs font-display font-extrabold text-[var(--text-primary)] shadow-[0_2px_0_#0B0C10] hover:bg-[var(--cta-lime)] hover:text-[#0B0C10] transition-colors"
               >
                 Open Custom PNG Studio →
               </Link>
@@ -104,19 +107,21 @@ export default function PngCategoryPage({
         </div>
       </section>
 
-      <section className="py-10 border-t border-white/10">
+      <section className="py-10 border-t-2 border-[var(--border-subtle)]">
         <div className="container-site space-y-6 max-w-4xl">
-          <article className="card-primary space-y-3">
-            <h2 className="text-xl md:text-2xl font-bold text-light-text">{introTitle}</h2>
+          <article className="zine-card p-6 space-y-3">
+            <h2 className="font-display text-xl md:text-2xl font-extrabold text-[var(--text-primary)]">
+              {introTitle}
+            </h2>
             {introParagraphs.map((p, idx) => (
-              <p key={idx} className="text-gray-text leading-relaxed">
+              <p key={idx} className="text-[var(--text-secondary)] leading-relaxed">
                 {p}
               </p>
             ))}
           </article>
 
           <div className="space-y-3">
-            <h2 className="text-xl font-bold text-light-text">
+            <h2 className="font-display text-xl font-extrabold text-[var(--text-primary)]">
               Popular High-Res Single Bubble Downloads (1024px)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -124,23 +129,24 @@ export default function PngCategoryPage({
                 <Link
                   key={item.slug}
                   href={`/bubbles/${item.slug}/`}
-                  className="card-primary p-4 hover:border-primary/50 transition-colors"
+                  className="zine-card p-4 block"
                 >
-                  <div className="text-sm font-semibold text-primary">{item.h1}</div>
-                  <div className="mt-1 text-xs text-gray-400 line-clamp-2">{item.subtitle}</div>
+                  <div className="font-display text-sm font-extrabold text-[var(--text-primary)]">
+                    {item.h1}
+                  </div>
+                  <div className="mt-1 text-xs text-[var(--text-secondary)] line-clamp-2">
+                    {item.subtitle}
+                  </div>
                 </Link>
               ))}
             </div>
           </div>
 
           <div className="space-y-4 pt-4">
-            <h2 className="text-2xl font-bold gradient-text">Frequently Asked Questions</h2>
-            {faqs.map((faq) => (
-              <article key={faq.question} className="card-primary">
-                <h3 className="text-lg font-semibold text-primary mb-2">{faq.question}</h3>
-                <p className="text-gray-text leading-relaxed">{faq.answer}</p>
-              </article>
-            ))}
+            <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
+              Frequently Asked Questions
+            </h2>
+            <FaqBubbleAccordion faqs={faqs} />
           </div>
         </div>
       </section>
