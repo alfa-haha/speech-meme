@@ -9,13 +9,18 @@ import PrivacyChoices from '@/components/privacy/PrivacyChoices'
 const coreToolLinks = [
   { href: '/', label: 'Speech Bubble Generator' },
   { href: '/discord-speech-bubble-maker/', label: 'Discord Speech Bubble Maker' },
+  { href: '/thought-bubble-generator/', label: 'Thought Bubble Generator' },
+  { href: '/manga-speech-bubble-generator/', label: 'Manga Speech Bubble Generator' },
+  { href: '/text-bubble-generator/', label: 'Text Bubble Generator' },
+  { href: '/speech-bubble-gif-maker/', label: 'Speech Bubble GIF Maker' },
+]
+
+const resourceLinks = [
+  { href: '/comic-speech-bubble-maker/', label: 'Comic Speech Bubble Maker' },
   { href: '/add-speech-bubble-to-image/', label: 'Add Speech Bubble to Photo' },
   { href: '/transparent-speech-bubble-png/', label: 'Transparent Speech Bubble PNG' },
   { href: '/no-watermark-speech-bubble/', label: 'No Watermark Meme Maker' },
   { href: '/speech-bubble-generator/', label: 'Bubble Generator Overview' },
-]
-
-const resourceLinks = [
   { href: '/examples/', label: 'Examples & Templates' },
 ]
 

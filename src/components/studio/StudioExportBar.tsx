@@ -14,6 +14,7 @@ import {
   exportStudioPNG,
   exportStudioStaticGIF,
 } from '@/lib/studio/export'
+import { exportStudioAnimatedGIF } from '@/lib/studio/gifPipeline'
 import type { StudioDocumentState } from '@/lib/studio/types'
 import { trackEditorEvent } from '@/lib/metrics/events'
 import { useIsSmallScreen } from '@/lib/hooks/useMedia'
@@ -34,6 +35,7 @@ export default function StudioExportBar({
   const { error, success } = useToastActions()
   const [platform, setPlatform] = useState<PlatformDetectionSnapshot>(PLATFORM_FALLBACK_SNAPSHOT)
   const [busy, setBusy] = useState<'png' | 'gif' | 'copy' | null>(null)
+  const [gifProgress, setGifProgress] = useState<number | null>(null)
   const [justExported, setJustExported] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
   const donationPrompt = useDonationPrompt()
@@ -73,7 +75,13 @@ export default function StudioExportBar({
     if (busy) return
     try {
       setBusy('gif')
-      const res = await exportStudioStaticGIF(state)
+      const isAnimated = state.media.kind === 'gif' && state.media.frames.length > 1
+      if (isAnimated) {
+        setGifProgress(0)
+      }
+      const res = isAnimated
+        ? await exportStudioAnimatedGIF(state, (pct) => setGifProgress(pct))
+        : await exportStudioStaticGIF(state)
       downloadExportResult(res)
       donationPrompt.notifySuccessfulExport()
       setJustExported(true)
@@ -88,6 +96,7 @@ export default function StudioExportBar({
       console.error(err)
       error('Failed to export Discord GIF.')
     } finally {
+      setGifProgress(null)
       setBusy(null)
     }
   }
@@ -137,21 +146,23 @@ export default function StudioExportBar({
           type="button"
           onClick={handleExportGIF}
           disabled={busy !== null}
-          className="btn-primary flex h-10 w-full items-center justify-center gap-2 text-sm font-semibold"
+          className="btn-primary !min-h-0 !min-w-0 flex h-10 w-full items-center justify-center gap-2 px-3 py-2 text-sm font-semibold whitespace-nowrap"
         >
           {busy === 'gif' ? (
             <RefreshCw className="h-4 w-4 animate-spin" />
           ) : (
             <Sparkles className="h-4 w-4" />
           )}
-          Export Discord GIF
+          {busy === 'gif' && gifProgress !== null
+            ? `Encoding GIF ${gifProgress}%...`
+            : 'Export Discord GIF'}
         </button>
       ) : (
         <button
           type="button"
           onClick={handleDownloadPNG}
           disabled={busy !== null}
-          className="btn-primary flex h-10 w-full items-center justify-center gap-2 text-sm font-semibold"
+          className="btn-primary !min-h-0 !min-w-0 flex h-10 w-full items-center justify-center gap-2 px-3 py-2 text-sm font-semibold whitespace-nowrap"
         >
           {busy === 'png' ? (
             <RefreshCw className="h-4 w-4 animate-spin" />
@@ -168,7 +179,7 @@ export default function StudioExportBar({
           onClick={handleCopyPNG}
           disabled={busy !== null || !canCopy}
           title={canCopy ? undefined : 'Copy PNG is available on desktop browsers.'}
-          className="btn-secondary flex h-9 items-center justify-center gap-1.5 px-2 text-xs disabled:cursor-not-allowed disabled:opacity-45"
+          className="btn-secondary !min-h-0 !min-w-0 flex h-9 items-center justify-center gap-1.5 px-2 py-1.5 text-xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45"
         >
           {busy === 'copy' ? (
             <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -183,7 +194,7 @@ export default function StudioExportBar({
             type="button"
             onClick={handleDownloadPNG}
             disabled={busy !== null}
-            className="btn-secondary flex h-9 items-center justify-center gap-1.5 px-2 text-xs"
+            className="btn-secondary !min-h-0 !min-w-0 flex h-9 items-center justify-center gap-1.5 px-2 py-1.5 text-xs whitespace-nowrap"
           >
             {busy === 'png' ? (
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -197,14 +208,14 @@ export default function StudioExportBar({
             type="button"
             onClick={handleExportGIF}
             disabled={busy !== null}
-            className="btn-secondary flex h-9 items-center justify-center gap-1.5 px-2 text-xs"
+            className="btn-secondary !min-h-0 !min-w-0 flex h-9 items-center justify-center gap-1.5 px-2 py-1.5 text-xs whitespace-nowrap"
           >
             {busy === 'gif' ? (
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <Sparkles className="h-3.5 w-3.5" />
             )}
-            Discord GIF
+            {busy === 'gif' && gifProgress !== null ? `${gifProgress}%` : 'Discord GIF'}
           </button>
         )}
       </div>

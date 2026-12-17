@@ -4,13 +4,18 @@ import { PAGE_PRESETS } from '@/lib/presets/pagePresets'
 import { createPageMetadata } from '@/lib/seo/pageMetadata'
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Discord Speech Bubble Maker — Free PNG & GIF Export',
+  title: 'Discord Speech Bubble Maker — Animated & Favorite GIF',
   description:
-    'Make Discord speech bubble memes online with transparent top cutouts and favorite-ready GIF export. Private in-browser editing, free, no signup, no watermark.',
+    'Make Discord speech bubble memes with transparent top cutouts and animated GIF support. Export star-ready Discord Favorite GIFs in 1 click. Free.',
   path: '/discord-speech-bubble-maker/',
 })
 
 const discordCrossLinks = [
+  {
+    href: '/speech-bubble-gif-maker/',
+    title: 'Speech Bubble GIF Maker',
+    description: 'Upload multi-frame animated GIFs and add editable speech bubbles or cutouts.',
+  },
   {
     href: '/',
     title: 'Speech Bubble Meme Generator',
@@ -27,14 +32,9 @@ const discordCrossLinks = [
     description: 'Add multi-person dialogue bubbles to photos, pets, and reaction faces.',
   },
   {
-    href: '/no-watermark-speech-bubble/',
-    title: 'No Watermark Meme Maker',
-    description: 'Create clean reaction memes with zero watermarks and no account required.',
-  },
-  {
-    href: '/speech-bubble-generator/',
-    title: 'Speech Bubble Generator',
-    description: 'Compare 8 speech bubble styles and build custom comic dialogue.',
+    href: '/thought-bubble-generator/',
+    title: 'Thought Bubble Generator',
+    description: 'Add cloud thinking bubbles with trailing dots to reaction memes.',
   },
   {
     href: '/examples/',
@@ -63,6 +63,11 @@ const discordFaqs = [
     question: 'Can I also add text bubbles on top of a Discord cutout?',
     answer:
       'Yes. Switch to the Bubbles & Text tab anytime without losing your image to layer editable dialogue text, thought clouds, or captions.',
+  },
+  {
+    question: 'Does Discord Cutout support animated multi-frame GIFs?',
+    answer:
+      'Yes! Upload an animated GIF and SpeechMeme preserves animation frames while applying your transparent cutout and bubbles, automatically staying under Discord 10MB limits.',
   },
 ]
 

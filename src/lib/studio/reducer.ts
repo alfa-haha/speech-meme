@@ -19,7 +19,7 @@ export interface StudioHistoryState {
 
 export type StudioAction =
   | { type: 'SET_MODE'; mode: EditorMode }
-  | { type: 'SET_MEDIA'; media: MediaSource }
+  | { type: 'SET_MEDIA'; media: MediaSource; commitHistory?: boolean }
   | { type: 'SELECT_BUBBLE'; id: string | null }
   | { type: 'ADD_BUBBLE'; bubble?: Partial<Omit<BubbleItem, 'id'>> }
   | {
@@ -36,6 +36,8 @@ export type StudioAction =
   | { type: 'UPDATE_CUTOUT'; patch: Partial<CutoutConfig> }
   | { type: 'TOGGLE_DISCORD_PREVIEW'; enabled?: boolean }
   | { type: 'INIT_PRESET'; preset: PagePresetConfig }
+  | { type: 'SET_GIF_PLAYING'; playing: boolean }
+  | { type: 'SET_GIF_FRAME_INDEX'; index: number }
   | { type: 'UNDO' }
   | { type: 'REDO' }
 
@@ -70,12 +72,16 @@ export function buildDocumentFromPreset(preset: PagePresetConfig): StudioDocumen
     id: `preset-${preset.slug}-${idx + 1}`,
   }))
 
+  const isSquareExample =
+    Boolean(preset.defaultBgImage?.includes('/examples/editor/')) ||
+    Boolean(preset.defaultBgImage?.endsWith('.gif'))
+
   const media: MediaSource = preset.defaultBgImage
     ? {
         kind: 'image',
         src: preset.defaultBgImage,
         width: 800,
-        height: 600,
+        height: isSquareExample ? 800 : 600,
       }
     : {
         kind: 'transparent',
@@ -120,10 +126,17 @@ export function studioReducer(
     }
 
     case 'SET_MEDIA': {
-      return pushHistory(state, {
+      const nextPresent: StudioDocumentState = {
         ...present,
         media: action.media,
-      })
+      }
+      if (action.commitHistory === false) {
+        return {
+          ...state,
+          present: nextPresent,
+        }
+      }
+      return pushHistory(state, nextPresent)
     }
 
     case 'SELECT_BUBBLE': {
@@ -310,6 +323,37 @@ export function studioReducer(
 
     case 'INIT_PRESET': {
       return createInitialStudioState(action.preset)
+    }
+
+    case 'SET_GIF_PLAYING': {
+      if (present.media.kind !== 'gif') return state
+      return {
+        ...state,
+        present: {
+          ...present,
+          media: {
+            ...present.media,
+            playing: action.playing,
+          },
+        },
+      }
+    }
+
+    case 'SET_GIF_FRAME_INDEX': {
+      if (present.media.kind !== 'gif') return state
+      const total = present.media.frames.length
+      if (total === 0) return state
+      const safeIndex = ((action.index % total) + total) % total
+      return {
+        ...state,
+        present: {
+          ...present,
+          media: {
+            ...present.media,
+            currentFrameIndex: safeIndex,
+          },
+        },
+      }
     }
 
     case 'UNDO': {

@@ -14,11 +14,12 @@ export default function Header() {
       : '/#bubble-studio'
 
   const navigation = [
-    { name: 'Discord Maker', href: '/discord-speech-bubble-maker/' },
+    { name: 'Thought', href: '/thought-bubble-generator/' },
+    { name: 'Manga', href: '/manga-speech-bubble-generator/' },
+    { name: 'GIF Maker', href: '/speech-bubble-gif-maker/' },
+    { name: 'Discord', href: '/discord-speech-bubble-maker/' },
     { name: 'Transparent PNG', href: '/transparent-speech-bubble-png/' },
-    { name: 'Add to Photo', href: '/add-speech-bubble-to-image/' },
     { name: 'Examples', href: '/examples/' },
-    { name: 'About', href: '/about/' },
   ]
 
   return (
@@ -63,7 +64,7 @@ export default function Header() {
           <div className="hidden md:flex items-center space-x-3">
             <Link
               href={startEditingHref}
-              className="btn-primary px-4 py-2 focus-ring"
+              className="btn-primary !min-h-0 !min-w-0 h-9 px-4 py-1.5 text-sm whitespace-nowrap focus-ring"
             >
               Start Editing
             </Link>

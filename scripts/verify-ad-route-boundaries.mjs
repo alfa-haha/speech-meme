@@ -36,6 +36,11 @@ const adEligibleRoutes = [
   'out/transparent-speech-bubble-png/index.html',
   'out/no-watermark-speech-bubble/index.html',
   'out/speech-bubble-generator/index.html',
+  'out/thought-bubble-generator/index.html',
+  'out/manga-speech-bubble-generator/index.html',
+  'out/text-bubble-generator/index.html',
+  'out/speech-bubble-gif-maker/index.html',
+  'out/comic-speech-bubble-maker/index.html',
 ]
 
 const noAdRoutes = ['out/privacy/index.html']

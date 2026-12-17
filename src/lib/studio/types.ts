@@ -59,6 +59,7 @@ export interface GifFrameData {
   width: number
   height: number
   delayMs: number
+  previewUrl?: string
 }
 
 export type MediaSource =

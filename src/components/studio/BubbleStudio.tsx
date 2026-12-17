@@ -6,6 +6,8 @@ import {
   ClipboardPaste,
   Eraser,
   Moon,
+  Pause,
+  Play,
   Plus,
   Redo2,
   Scissors,
@@ -22,6 +24,7 @@ import { exampleTemplateToPreset, QUICK_START_PRESETS } from '@/lib/presets/page
 import { createInitialStudioState, studioReducer } from '@/lib/studio/reducer'
 import { MAX_BUBBLES, type PagePresetConfig } from '@/lib/studio/types'
 import { loadImageElement } from '@/lib/studio/export'
+import { decodeGifArrayBuffer } from '@/lib/studio/gifPipeline'
 import StudioCanvas from './StudioCanvas'
 import StudioControls from './StudioControls'
 import StudioExportBar from './StudioExportBar'
@@ -71,6 +74,64 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
   const selectedBubble =
     state.bubbles.find((b) => b.id === state.selectedBubbleId) ?? null
 
+  // Hydrate preset animated GIFs on initial load / Quick Start selection
+  const imageSrcToHydrate =
+    state.media.kind === 'image' && state.media.src.endsWith('.gif')
+      ? state.media.src
+      : null
+
+  useEffect(() => {
+    if (!imageSrcToHydrate) return
+    let cancelled = false
+
+    const hydrateGif = async () => {
+      try {
+        const res = await fetch(imageSrcToHydrate)
+        if (!res.ok) return
+        const buffer = await res.arrayBuffer()
+        const decoded = decodeGifArrayBuffer(buffer)
+        if (cancelled || decoded.frames.length <= 1) return
+        dispatch({
+          type: 'SET_MEDIA',
+          commitHistory: false,
+          media: {
+            kind: 'gif',
+            src: imageSrcToHydrate,
+            width: decoded.width,
+            height: decoded.height,
+            frames: decoded.frames,
+            playing: true,
+            currentFrameIndex: 0,
+          },
+        })
+      } catch {
+        // Fallback silently to static first-frame preview if fetch unavailable
+      }
+    }
+
+    void hydrateGif()
+    return () => {
+      cancelled = true
+    }
+  }, [imageSrcToHydrate])
+
+  // Real-time animated GIF playback loop
+  const isGifPlaying = state.media.kind === 'gif' && state.media.playing
+  const currentGifDelay =
+    state.media.kind === 'gif'
+      ? (state.media.frames[state.media.currentFrameIndex]?.delayMs ?? 100)
+      : 100
+  const currentGifIndex =
+    state.media.kind === 'gif' ? state.media.currentFrameIndex : 0
+
+  useEffect(() => {
+    if (!isGifPlaying) return
+    const timer = window.setTimeout(() => {
+      dispatch({ type: 'SET_GIF_FRAME_INDEX', index: currentGifIndex + 1 })
+    }, Math.max(25, currentGifDelay))
+    return () => window.clearTimeout(timer)
+  }, [isGifPlaying, currentGifDelay, currentGifIndex])
+
   useEffect(() => {
     trackEditorEvent('editor_view', { preset_slug: preset.slug })
   }, [preset.slug])
@@ -88,6 +149,31 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
       }
 
       try {
+        if (file.type === 'image/gif') {
+          const buffer = await file.arrayBuffer()
+          const decoded = decodeGifArrayBuffer(buffer)
+          if (decoded.frames.length > 1) {
+            dispatch({
+              type: 'SET_MEDIA',
+              media: {
+                kind: 'gif',
+                src: decoded.frames[0]?.previewUrl ?? '',
+                width: decoded.width,
+                height: decoded.height,
+                frames: decoded.frames,
+                playing: true,
+                currentFrameIndex: 0,
+                fileName: file.name,
+              },
+            })
+            trackEditorEvent('upload_media', {
+              media_kind: 'gif',
+              source,
+            })
+            return
+          }
+        }
+
         const dataUrl = await readFileAsDataUrl(file)
         const img = await loadImageElement(dataUrl)
         dispatch({
@@ -304,6 +390,39 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
           </div>
 
           {/* Canvas footer utility strip */}
+          {state.media.kind === 'gif' ? (
+            <div className="mt-2 flex items-center justify-between rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs text-gray-200">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    dispatch({
+                      type: 'SET_GIF_PLAYING',
+                      playing: !isGifPlaying,
+                    })
+                  }
+                  className="inline-flex items-center gap-1 rounded bg-primary/25 px-2 py-0.5 font-medium text-white hover:bg-primary/40"
+                >
+                  {isGifPlaying ? (
+                    <>
+                      <Pause className="h-3 w-3" /> Pause
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-3 w-3" /> Play
+                    </>
+                  )}
+                </button>
+                <span className="text-[11px] text-gray-300">
+                  {state.media.frames.length} frames · Auto-optimized (≤480px, ≤15fps)
+                </span>
+              </div>
+              <span className="text-[11px] tabular-nums text-primary font-medium">
+                Frame {state.media.currentFrameIndex + 1}/{state.media.frames.length}
+              </span>
+            </div>
+          ) : null}
+
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-400">
             <span className="inline-flex items-center gap-1.5">
               <ClipboardPaste className="h-3.5 w-3.5 text-primary" />

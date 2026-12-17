@@ -39,11 +39,36 @@ const homeFaqs = [
   {
     question: 'What export formats are supported?',
     answer:
-      'Export crisp 2x transparent PNGs (including standalone blank speech bubble stickers), copy PNG directly to your clipboard on desktop, or export Discord-ready GIFs.',
+      'Export crisp 2x transparent PNGs (including standalone blank speech bubble stickers), copy PNG directly to your clipboard on desktop, or export single-frame and multi-frame animated Discord GIFs.',
   },
 ]
 
 const crossLinks = [
+  {
+    href: '/thought-bubble-generator/',
+    title: 'Thought Bubble Generator',
+    description: 'Add fluffy cloud thinking bubbles with 3-dot trails to photos or transparent PNGs.',
+  },
+  {
+    href: '/manga-speech-bubble-generator/',
+    title: 'Manga Speech Bubble Generator',
+    description: 'Create sharp manga dialogue panels and spiky anime shout bursts.',
+  },
+  {
+    href: '/speech-bubble-gif-maker/',
+    title: 'Speech Bubble GIF Maker',
+    description: 'Add editable bubbles and transparent cutouts onto animated multi-frame GIFs.',
+  },
+  {
+    href: '/text-bubble-generator/',
+    title: 'Text Bubble Generator',
+    description: 'Style fonts, stroke weights, and color themes inside custom text bubbles.',
+  },
+  {
+    href: '/comic-speech-bubble-maker/',
+    title: 'Comic Speech Bubble Maker',
+    description: 'Pair spiky shout bursts, dashed whispers, and multi-character comic dialogue.',
+  },
   {
     href: '/discord-speech-bubble-maker/',
     title: 'Discord Speech Bubble Maker',

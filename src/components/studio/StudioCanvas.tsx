@@ -244,6 +244,13 @@ export default function StudioCanvas({
     backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
   }
 
+  const activeMediaSrc =
+    state.media.kind === 'image'
+      ? state.media.src
+      : state.media.kind === 'gif'
+        ? (state.media.frames[state.media.currentFrameIndex]?.previewUrl ?? state.media.src)
+        : null
+
   const stageElement = (
     <div
       className={`relative mx-auto flex items-center justify-center overflow-hidden rounded-lg border transition-colors ${
@@ -251,7 +258,8 @@ export default function StudioCanvas({
       }`}
       style={{
         aspectRatio: `${canvasW} / ${canvasH}`,
-        maxHeight: compactMobile ? '39vh' : '430px',
+        height: compactMobile ? '38vh' : '420px',
+        width: 'auto',
         maxWidth: '100%',
         ...(state.discordPreview ? { backgroundColor: '#313338' } : checkerboardStyle),
       }}
@@ -286,9 +294,9 @@ export default function StudioCanvas({
           </defs>
         ) : null}
 
-        {state.media.kind === 'image' ? (
+        {activeMediaSrc ? (
           <image
-            href={state.media.src}
+            href={activeMediaSrc}
             x="0"
             y="0"
             width={canvasW}

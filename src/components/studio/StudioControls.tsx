@@ -204,16 +204,16 @@ export default function StudioControls({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-3">
           <div className="space-y-1.5">
             <div className="font-semibold uppercase tracking-wider text-gray-400">Shape</div>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               {(['rounded', 'boxy'] as const).map((shape) => (
                 <button
                   key={shape}
                   type="button"
                   onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { shape } })}
-                  className={`rounded-lg border px-2 py-1.5 font-medium capitalize ${
+                  className={`rounded-lg border px-2.5 py-1.5 font-medium capitalize ${
                     cutout.shape === shape
                       ? 'border-primary bg-primary/20 text-white'
                       : 'border-white/10 bg-white/5 text-gray-300'
@@ -227,13 +227,13 @@ export default function StudioControls({
 
           <div className="space-y-1.5">
             <div className="font-semibold uppercase tracking-wider text-gray-400">Depth</div>
-            <div className="grid grid-cols-3 gap-1">
+            <div className="grid grid-cols-3 gap-2">
               {(['slim', 'normal', 'big'] as const).map((depth) => (
                 <button
                   key={depth}
                   type="button"
                   onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { depth } })}
-                  className={`rounded-lg border px-1.5 py-1.5 font-medium capitalize ${
+                  className={`rounded-lg border px-2 py-1.5 font-medium capitalize whitespace-nowrap ${
                     cutout.depth === depth
                       ? 'border-primary bg-primary/20 text-white'
                       : 'border-white/10 bg-white/5 text-gray-300'
