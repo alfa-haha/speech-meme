@@ -70,10 +70,6 @@ vi.mock('@/lib/metrics/events', () => ({
   trackEditorEvent: trackEditorEventMock,
 }))
 
-vi.mock('@/lib/hooks/useMedia', () => ({
-  useIsSmallScreen: () => false,
-}))
-
 const sampleState: StudioDocumentState = {
   mode: 'free-bubbles',
   media: { kind: 'transparent', width: 800, height: 600 },
@@ -118,7 +114,7 @@ describe('StudioExportBar', () => {
     window.sessionStorage.clear()
   })
 
-  it('triggers export, post-export helper, and donation prompt after PNG download', async () => {
+  it('triggers export and post-export helper without opening donation modal after PNG download', async () => {
     render(
       <StudioExportBar state={sampleState} presetSlug="home" primaryExport="png" />,
     )
@@ -135,10 +131,11 @@ describe('StudioExportBar', () => {
     expect(screen.getByText('Press Ctrl+V to edit next')).toBeInTheDocument()
 
     act(() => {
-      vi.advanceTimersByTime(1000)
+      vi.advanceTimersByTime(5000)
     })
 
-    expect(screen.getByText('🍰 Made something you like?')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByText('🍰 Made something you like?')).not.toBeInTheDocument()
   })
 
   it('prioritizes Export Discord GIF in discord-cutout mode', async () => {

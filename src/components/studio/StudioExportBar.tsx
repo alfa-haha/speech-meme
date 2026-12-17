@@ -17,9 +17,6 @@ import {
 import { exportStudioAnimatedGIF } from '@/lib/studio/gifPipeline'
 import type { StudioDocumentState } from '@/lib/studio/types'
 import { trackEditorEvent } from '@/lib/metrics/events'
-import { useIsSmallScreen } from '@/lib/hooks/useMedia'
-import { useDonationPrompt } from '@/lib/hooks/useDonationPrompt'
-import DonationPrompt from './DonationPrompt'
 
 interface StudioExportBarProps {
   state: StudioDocumentState
@@ -38,8 +35,6 @@ export default function StudioExportBar({
   const [gifProgress, setGifProgress] = useState<number | null>(null)
   const [justExported, setJustExported] = useState(false)
   const [copiedLink, setCopiedLink] = useState(false)
-  const donationPrompt = useDonationPrompt()
-  const isMobilePrompt = useIsSmallScreen(true)
 
   useEffect(() => {
     setPlatform(detectPlatformFeatures())
@@ -54,7 +49,6 @@ export default function StudioExportBar({
       setBusy('png')
       const res = await exportStudioPNG(state, 2)
       downloadExportResult(res)
-      donationPrompt.notifySuccessfulExport()
       setJustExported(true)
       trackEditorEvent('export_png', {
         mode: state.mode,
@@ -83,7 +77,6 @@ export default function StudioExportBar({
         ? await exportStudioAnimatedGIF(state, (pct) => setGifProgress(pct))
         : await exportStudioStaticGIF(state)
       downloadExportResult(res)
-      donationPrompt.notifySuccessfulExport()
       setJustExported(true)
       trackEditorEvent('export_gif', {
         mode: state.mode,
@@ -233,17 +226,6 @@ export default function StudioExportBar({
           </button>
         </div>
       ) : null}
-
-      <DonationPrompt
-        isOpen={donationPrompt.isOpen}
-        isMobile={isMobilePrompt}
-        onSupport={() => {
-          window.open('https://ko-fi.com/alfahaha', '_blank', 'noopener,noreferrer')
-          donationPrompt.markDonated()
-        }}
-        onNotNow={donationPrompt.dismissNotNow}
-        onDismiss={donationPrompt.dismissFor60Days}
-      />
     </div>
   )
 }

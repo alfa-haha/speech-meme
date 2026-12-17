@@ -77,7 +77,7 @@ export default function DonationPrompt({
           </p>
 
           <p className="mt-1.5 text-xs leading-5 text-[var(--text-muted)]">
-            No paywall. No ads. Just optional support.
+            No paywall. Just optional support.
           </p>
         </div>
 

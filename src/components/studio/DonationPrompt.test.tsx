@@ -26,7 +26,7 @@ describe('DonationPrompt', () => {
 
     expect(screen.getByText('🍰 Made something you like?')).toBeInTheDocument()
     expect(screen.getByText(/SpeechMeme is free to use\./)).toBeInTheDocument()
-    expect(screen.getByText('No paywall. No ads. Just optional support.')).toBeInTheDocument()
+    expect(screen.getByText('No paywall. Just optional support.')).toBeInTheDocument()
   })
 
   it('renders the refined title and helper copy', () => {
@@ -35,8 +35,9 @@ describe('DonationPrompt', () => {
     expect(
       screen.getByRole('heading', { name: '🍰 Made something you like?' }),
     ).toBeInTheDocument()
-    expect(screen.getByText('No paywall. No ads. Just optional support.')).toBeInTheDocument()
-    expect(screen.queryByText('NO PAYWALL. NO ADS. JUST OPTIONAL SUPPORT.')).not.toBeInTheDocument()
+    expect(screen.getByText('No paywall. Just optional support.')).toBeInTheDocument()
+    expect(screen.queryByText(/no ads/i)).not.toBeInTheDocument()
+    expect(screen.queryByText('NO PAYWALL. JUST OPTIONAL SUPPORT.')).not.toBeInTheDocument()
   })
 
   it('uses the stronger blurred backdrop treatment', () => {

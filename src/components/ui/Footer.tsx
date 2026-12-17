@@ -224,6 +224,16 @@ export default function Footer() {
                   Contact
                 </Link>
               </li>
+              <li>
+                <a
+                  href="https://ko-fi.com/alfahaha"
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className={linkClass}
+                >
+                  Support SpeechMeme 🍰
+                </a>
+              </li>
               <li className="text-sm">
                 <PrivacyChoices />
               </li>
