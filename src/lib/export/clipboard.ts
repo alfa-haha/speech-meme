@@ -49,18 +49,10 @@ export function getCopyLimitations(): {
     }
   }
 
-  if (!navigator.clipboard) {
+  if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function') {
     return {
       supported: false,
       reason: 'Clipboard API not available',
-      suggestion: 'Use the Download button instead',
-    }
-  }
-
-  if (snapshot.isSafari) {
-    return {
-      supported: false,
-      reason: 'Safari has limited clipboard support for images',
       suggestion: 'Use the Download button instead',
     }
   }
@@ -107,6 +99,70 @@ export async function copyBlobToClipboard(
     [blob.type || 'image/png']: blob,
   })
   await navigator.clipboard.write([clipboardItem])
+}
+
+export async function copyBlobPromiseToClipboard(
+  blobPromise: Promise<Blob>,
+  mimeType = 'image/png',
+  options: CopyOptions = {},
+): Promise<void> {
+  const { showErrorMessage = true } = options
+  const limitations = getCopyLimitations()
+  if (!limitations.supported) {
+    const error = new Error(limitations.reason || 'Copy not supported')
+    if (showErrorMessage && limitations.suggestion) {
+      console.warn(`${error.message}. ${limitations.suggestion}`)
+    }
+    throw error
+  }
+
+  // Pass Promise directly into ClipboardItem to preserve Safari user gesture activation
+  const clipboardItem = new ClipboardItem({
+    [mimeType]: blobPromise,
+  })
+  await navigator.clipboard.write([clipboardItem])
+}
+
+export async function shareBlobAsFile(
+  blob: Blob,
+  filename: string,
+): Promise<'shared' | 'aborted' | 'unsupported'> {
+  if (
+    !hasNavigatorContext() ||
+    typeof navigator.share !== 'function' ||
+    typeof File !== 'function'
+  ) {
+    return 'unsupported'
+  }
+
+  const file = new File([blob], filename, {
+    type: blob.type || (filename.endsWith('.gif') ? 'image/gif' : 'image/png'),
+  })
+
+  if (typeof navigator.canShare === 'function') {
+    try {
+      if (!navigator.canShare({ files: [file] })) {
+        return 'unsupported'
+      }
+    } catch {
+      return 'unsupported'
+    }
+  }
+
+  try {
+    await navigator.share({ files: [file], title: filename })
+    return 'shared'
+  } catch (err) {
+    if (
+      typeof err === 'object' &&
+      err !== null &&
+      'name' in err &&
+      (err as { name?: string }).name === 'AbortError'
+    ) {
+      return 'aborted'
+    }
+    throw err
+  }
 }
 
 export async function copyPNG(

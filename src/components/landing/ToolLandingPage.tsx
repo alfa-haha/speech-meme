@@ -71,7 +71,7 @@ export default function ToolLandingPage({
               price: '0',
               priceCurrency: 'USD',
             },
-            image: ['https://speechmeme.org/brand/android-chrome-512x512.png'],
+            image: ['https://speechmeme.org/brand/og-default.png'],
             publisher: {
               '@type': 'Organization',
               name: 'SpeechMeme',

@@ -1,16 +1,16 @@
 'use client'
 
 import { Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import {
   ClipboardPaste,
   Eraser,
-  Moon,
   Pause,
   PenLine,
   Play,
   Plus,
   Redo2,
+  Share2,
   SlidersHorizontal,
   Sparkles,
   Type,
@@ -19,10 +19,22 @@ import {
   X,
   Zap,
 } from 'lucide-react'
+import ShareModal from '@/components/ui/ShareModal'
 import { useToastActions } from '@/components/ui/Toast'
+import {
+  detectPlatformFeatures,
+  PLATFORM_FALLBACK_SNAPSHOT,
+  type PlatformDetectionSnapshot,
+} from '@/lib/compat/featureDetection'
 import { getExampleTemplate } from '@/lib/content/examples'
 import { trackEditorEvent } from '@/lib/metrics/events'
 import { exampleTemplateToPreset } from '@/lib/presets/pagePresets'
+import {
+  buildCanonicalShareUrl,
+  canUseNativeUrlShare,
+  getSharePageTitle,
+  triggerNativeUrlShare,
+} from '@/lib/share/shareUrl'
 import { createInitialStudioState, studioReducer } from '@/lib/studio/reducer'
 import {
   MAX_BUBBLES,
@@ -77,8 +89,17 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
   const [history, dispatch] = useReducer(studioReducer, preset, createInitialStudioState)
   const [activePresetSlug, setActivePresetSlug] = useState(preset.slug)
   const [mobileTab, setMobileTab] = useState<'style' | 'text' | 'more'>('style')
+  const [platform, setPlatform] = useState<PlatformDetectionSnapshot>(PLATFORM_FALLBACK_SNAPSHOT)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [shareTitle, setShareTitle] = useState('SpeechMeme — Speech Bubble Meme Generator')
+  const pathname = usePathname()
+  const shareUrl = buildCanonicalShareUrl(pathname)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const { error } = useToastActions()
+
+  useEffect(() => {
+    setPlatform(detectPlatformFeatures())
+  }, [])
 
   const state = history.present
   const isEmpty = state.media.kind === 'empty'
@@ -466,20 +487,6 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
                   <X className="h-3.5 w-3.5" />
                   Clear
                 </button>
-
-                <button
-                  type="button"
-                  aria-pressed={state.discordPreview}
-                  onClick={() => dispatch({ type: 'TOGGLE_DISCORD_PREVIEW' })}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 transition-colors cursor-pointer ${
-                    state.discordPreview
-                      ? 'border-[#0B0C10] bg-[var(--accent-discord)] text-white font-bold shadow-[0_2px_0_#0B0C10]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] font-semibold hover:bg-[var(--bg-card-hover)] hover:border-[var(--stage-ring)]'
-                  }`}
-                >
-                  <Moon className="h-3.5 w-3.5" />
-                  Discord Frame
-                </button>
               </>
             )}
           </div>
@@ -559,13 +566,16 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
                     </span>
                   </span>
                 ) : (
-                  <>
-                    <span className="inline-flex items-center gap-1.5">
-                      <ClipboardPaste className="h-3.5 w-3.5 text-[var(--text-primary)] shrink-0" />
-                      <span>
-                        Drag &amp; drop or <kbd className="kbd-keycap">Ctrl+V</kbd> to paste image · Double-click bubble to type
-                      </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <ClipboardPaste className="h-3.5 w-3.5 text-[var(--text-primary)] shrink-0" />
+                    <span>
+                      Drag &amp; drop or <kbd className="kbd-keycap">Ctrl+V</kbd> to paste image · Double-click bubble to type
                     </span>
+                  </span>
+                )}
+
+                <div className="flex items-center gap-1.5">
+                  {state.mode === 'free-bubbles' ? (
                     <button
                       type="button"
                       onClick={() =>
@@ -583,8 +593,48 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
                       <Eraser className="h-3 w-3" />
                       Transparent BG
                     </button>
-                  </>
-                )}
+                  ) : null}
+
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={shareOpen}
+                    onClick={async () => {
+                      const title = getSharePageTitle()
+                      setShareTitle(title)
+                      if (platform.isMobile && canUseNativeUrlShare()) {
+                        trackEditorEvent('share_open', {
+                          surface: 'editor',
+                          method: 'native',
+                          mode: state.mode,
+                          preset_slug: activePresetSlug,
+                        })
+                        const outcome = await triggerNativeUrlShare({ url: shareUrl, title })
+                        if (outcome === 'shared') {
+                          trackEditorEvent('share_action', {
+                            channel: 'native',
+                            surface: 'editor',
+                            mode: state.mode,
+                            preset_slug: activePresetSlug,
+                          })
+                          return
+                        }
+                        if (outcome === 'aborted') return
+                      }
+                      trackEditorEvent('share_open', {
+                        surface: 'editor',
+                        method: 'modal',
+                        mode: state.mode,
+                        preset_slug: activePresetSlug,
+                      })
+                      setShareOpen(true)
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2 py-1 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--stage-ring)] transition-colors cursor-pointer"
+                  >
+                    <Share2 className="h-3 w-3" />
+                    Share this tool
+                  </button>
+                </div>
               </div>
             </>
           )}
@@ -656,6 +706,15 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
           </div>
         </div>
       </div>
+      <ShareModal
+        isOpen={shareOpen}
+        onClose={() => setShareOpen(false)}
+        url={shareUrl}
+        title={shareTitle}
+        surface="editor"
+        mode={state.mode}
+        presetSlug={activePresetSlug}
+      />
     </div>
   )
 }

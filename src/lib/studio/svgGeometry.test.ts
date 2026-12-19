@@ -90,6 +90,27 @@ describe('svgGeometry', () => {
     expect(both.bottomPath).toContain('Q ')
   })
 
+  it('scales discord-cutout tail width proportionally on high-res canvases without clamping at 64px', () => {
+    const extractRoundedTailSpan = (canvasW: number, canvasH: number): number => {
+      const geo = computeCutoutPaths(
+        { ...DEFAULT_CUTOUT_CONFIG, shape: 'rounded', position: 'top', tailAlign: 'center' },
+        canvasW,
+        canvasH,
+      )
+      const match = geo.topPath?.match(/Q [-\d.]+ [-\d.]+ ([-\d.]+) [-\d.]+ L [-\d.]+ [-\d.]+ L ([-\d.]+) [-\d.]+/)
+      expect(match).not.toBeNull()
+      return Number(match![2]) - Number(match![1])
+    }
+
+    const span800 = extractRoundedTailSpan(800, 600)
+    const span2048 = extractRoundedTailSpan(2048, 1536)
+    const ratio800 = span800 / 800
+    const ratio2048 = span2048 / 2048
+
+    expect(span2048).toBeGreaterThan(200)
+    expect(Math.abs(ratio2048 - ratio800)).toBeLessThan(0.01)
+  })
+
   it('draws manga as an oval arc and pixel tails orthogonally on all 4 sides', () => {
     const mangaGeo = computeBubbleGeometry(
       { ...baseBubble, style: 'manga', showTail: true },

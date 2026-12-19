@@ -1,10 +1,24 @@
 "use client"
 
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
-import { Share2, Twitter, Megaphone, Link as LinkIcon, MessageCircle } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { Share2 } from 'lucide-react'
 import BrandLogo from '@/components/ui/BrandLogo'
+import ShareModal from '@/components/ui/ShareModal'
 import PrivacyChoices from '@/components/privacy/PrivacyChoices'
+import {
+  detectPlatformFeatures,
+  PLATFORM_FALLBACK_SNAPSHOT,
+  type PlatformDetectionSnapshot,
+} from '@/lib/compat/featureDetection'
+import { trackEditorEvent } from '@/lib/metrics/events'
+import {
+  buildCanonicalShareUrl,
+  canUseNativeUrlShare,
+  getSharePageTitle,
+  triggerNativeUrlShare,
+} from '@/lib/share/shareUrl'
 
 const coreToolLinks = [
   { href: '/', label: 'Speech Bubble Generator' },
@@ -33,43 +47,35 @@ const resourceLinks = [
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
-  const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const pathname = usePathname()
+  const [platform, setPlatform] = useState<PlatformDetectionSnapshot>(PLATFORM_FALLBACK_SNAPSHOT)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [shareTitle, setShareTitle] = useState('SpeechMeme — Speech Bubble Meme Generator')
 
-  const share = () => {
-    const url = typeof window !== 'undefined' ? window.location.origin : 'https://speechmeme.org'
-    const text = 'Create Speech Memes in seconds — '
-    if (typeof navigator !== 'undefined') {
-      const nav = navigator as Navigator & {
-        share?: (data: { title?: string; text?: string; url?: string }) => Promise<void>
+  useEffect(() => {
+    setPlatform(detectPlatformFeatures())
+  }, [])
+
+  const shareUrl = buildCanonicalShareUrl(pathname)
+
+  const handleShareClick = async () => {
+    const title = getSharePageTitle()
+    setShareTitle(title)
+
+    if (platform.isMobile && canUseNativeUrlShare()) {
+      trackEditorEvent('share_open', { surface: 'footer', method: 'native' })
+      const outcome = await triggerNativeUrlShare({ url: shareUrl, title })
+      if (outcome === 'shared') {
+        trackEditorEvent('share_action', { channel: 'native', surface: 'footer' })
+        return
       }
-      if (nav.share) {
-        nav
-          .share({ title: 'SpeechMeme', text, url })
-          .catch(() => {})
+      if (outcome === 'aborted') {
         return
       }
     }
-    setOpen((v) => !v)
-  }
 
-  const shareUrls = useMemo(() => {
-    const url = typeof window !== 'undefined' ? window.location.origin : 'https://speechmeme.org'
-    const title = 'Create Speech Memes in seconds'
-    return {
-      x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
-      reddit: `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`,
-      link: url,
-      discord: 'https://discord.com/app',
-    }
-  }, [])
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrls.link)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch {}
+    trackEditorEvent('share_open', { surface: 'footer', method: 'modal' })
+    setShareOpen(true)
   }
 
   const linkClass =
@@ -95,74 +101,24 @@ export default function Footer() {
               © {currentYear} SpeechMeme — Crafted for meme lovers
             </p>
 
-            <div className="relative inline-block pt-1">
+            <div className="pt-1">
               <button
                 type="button"
-                onClick={share}
-                aria-haspopup="menu"
-                aria-expanded={open}
+                onClick={handleShareClick}
+                aria-haspopup="dialog"
+                aria-expanded={shareOpen}
                 className="btn-arcade-secondary h-9 px-3.5 text-xs focus-ring"
               >
                 <Share2 className="w-4 h-4" />
                 Share SpeechMeme
               </button>
-              {open && (
-                <div
-                  role="menu"
-                  className="absolute left-0 mt-2 w-56 rounded-2xl border-2 border-[#0B0C10] bg-[var(--bg-card)] p-2 text-left text-sm text-[var(--text-primary)] shadow-[4px_4px_0_#0B0C10] z-50"
-                  onMouseLeave={() => setOpen(false)}
-                >
-                  <a
-                    href={shareUrls.x}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    role="menuitem"
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[var(--bg-tray)] transition-colors"
-                    onClick={() => setOpen(false)}
-                  >
-                    <Twitter className="w-4 h-4" /> X (Twitter)
-                  </a>
-                  <a
-                    href={shareUrls.reddit}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    role="menuitem"
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[var(--bg-tray)] transition-colors"
-                    onClick={() => setOpen(false)}
-                  >
-                    <Megaphone className="w-4 h-4" /> Reddit
-                  </a>
-                  <a
-                    href={shareUrls.discord}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    role="menuitem"
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[var(--bg-tray)] transition-colors"
-                    onClick={async () => {
-                      await copyLink()
-                      setOpen(false)
-                    }}
-                  >
-                    <MessageCircle className="w-4 h-4" /> Discord
-                  </a>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[var(--bg-tray)] transition-colors cursor-pointer"
-                    onClick={async () => {
-                      await copyLink()
-                      setOpen(false)
-                    }}
-                  >
-                    <LinkIcon className="w-4 h-4" /> Copy Link
-                  </button>
-                  {copied && (
-                    <div className="px-3 py-2 text-xs font-mono font-bold text-[var(--accent-mint)]">
-                      Link copied
-                    </div>
-                  )}
-                </div>
-              )}
+              <ShareModal
+                isOpen={shareOpen}
+                onClose={() => setShareOpen(false)}
+                url={shareUrl}
+                title={shareTitle}
+                surface="footer"
+              />
             </div>
           </div>
 

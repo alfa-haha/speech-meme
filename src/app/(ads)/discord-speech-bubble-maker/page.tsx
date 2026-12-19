@@ -55,9 +55,9 @@ const discordFaqs = [
       'Use Discord GIF when you want to star and save the reaction meme inside your Discord GIF Favorites picker, or export transparent PNG for crisp one-off image drops and stickers.',
   },
   {
-    question: 'Can I preview how the meme looks in Discord dark mode?',
+    question: 'Does it work cleanly in Discord dark mode?',
     answer:
-      'Yes. Toggle Discord Preview in the top toolbar to see your transparent cutout or bubble meme inside a realistic Discord dark-theme chat frame before exporting.',
+      'Yes. In Cut-out mode, SpeechMeme punches true alpha transparency into the top or bottom edge so Discord dark, light, and midnight chat backgrounds show cleanly behind the tail.',
   },
   {
     question: 'Can I also add text bubbles on top of a Discord cutout?',
@@ -76,10 +76,10 @@ export default function DiscordSpeechBubbleMakerPage() {
     <ToolLandingPage
       pageUrl="https://speechmeme.org/discord-speech-bubble-maker/"
       h1="Discord Speech Bubble Maker"
-      subtitle="Punch transparent top/bottom speech cutouts or add text bubbles, preview in Discord dark mode, and export GIF or PNG."
+      subtitle="Punch transparent top/bottom speech cutouts or add editable text bubbles, and export Discord GIF or PNG."
       preset={PAGE_PRESETS['discord-speech-bubble-maker']}
       appName="SpeechMeme Discord Speech Bubble Maker"
-      appDescription="Create Discord speech bubble memes with real transparent edge cutouts, dark mode preview, and instant GIF or PNG export."
+      appDescription="Create Discord speech bubble memes with real transparent edge cutouts and instant GIF or PNG export."
       crossLinks={discordCrossLinks}
       steps={[
         {
@@ -88,7 +88,7 @@ export default function DiscordSpeechBubbleMakerPage() {
             'Paste a screenshot, reaction photo, or cat meme directly into the studio with zero server uploads.',
         },
         {
-          title: 'Customize Cutout Tail & Preview',
+          title: 'Customize Cutout & Tail',
           description:
             'Choose Cut-out (transparent) or Classic white, Top/Bottom/Both edges, Left/Center/Right tail, and Rounded/Boxy style.',
         },
@@ -103,7 +103,7 @@ export default function DiscordSpeechBubbleMakerPage() {
           heading: 'Built for Discord speech bubble replies and Favorites',
           paragraphs: [
             'Discord speech bubble memes work because the transparent cutout aligns right underneath the message above yours. SpeechMeme includes dedicated Cut-out rendering that removes pixels into true alpha transparency rather than painting an opaque gray or white bar.',
-            'You can toggle between Rounded and Boxy edges, adjust cutout depth (Slim, Normal, Big), flip tail alignment between Left, Center, and Right, and verify the exact framing inside Discord Preview before downloading.',
+            'You can toggle between Rounded and Boxy edges, adjust cutout depth (Slim, Normal, Big), and flip tail alignment between Left, Center, and Right on a live transparent checkerboard before downloading.',
           ],
         },
       ]}

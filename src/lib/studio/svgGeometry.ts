@@ -666,11 +666,17 @@ export function computeCutoutPaths(
   const tailLenRatio =
     config.depth === 'slim' ? 0.11 : config.depth === 'big' ? 0.165 : 0.135
 
+  const scaleX = canvasW / 800
   const edgeDepth = Math.round(canvasH * edgeRatio)
-  const sag = Math.max(14, Math.round(canvasH * sagRatio))
+  const sag = Math.max(4, Math.round(canvasH * sagRatio))
   const barH = Math.round(canvasH * boxyBarRatio)
-  const tailLen = Math.max(16, Math.round(canvasH * tailLenRatio))
-  const tailHalfW = Math.round(clamp(canvasW * 0.072, 22, 64))
+  const tailLen = Math.max(6, Math.round(canvasH * tailLenRatio))
+  const tailHalfW = Math.max(4, Math.round(canvasW * 0.072))
+  const edgePad = Math.max(2, Math.round(14 * scaleX))
+  const minTailSpan = Math.max(4, Math.round(24 * scaleX))
+  const boxyBasePad = Math.max(2, Math.round(8 * scaleX))
+  const boxyMaxLeftPad = Math.max(6, Math.round(32 * scaleX))
+  const minCornerR = Math.max(2, Math.round(16 * scaleX))
 
   const buildEdgeCutout = (isBottom: boolean): { fill: string; stroke: string } => {
     const outerY = isBottom ? canvasH : 0
@@ -692,13 +698,13 @@ export function computeCutoutPaths(
             : canvasW * 0.5
       const pLeft = clamp(
         rawCenterX - tailHalfW * (config.tailAlign === 'left' ? 0.85 : config.tailAlign === 'right' ? 1.1 : 0.95),
-        14,
-        canvasW - tailHalfW * 2 - 14,
+        edgePad,
+        canvasW - tailHalfW * 2 - edgePad,
       )
       const pRight = clamp(
         rawCenterX + tailHalfW * (config.tailAlign === 'right' ? 0.85 : config.tailAlign === 'left' ? 1.1 : 0.95),
-        pLeft + 24,
-        canvasW - 14,
+        pLeft + minTailSpan,
+        canvasW - edgePad,
       )
       const tL = pLeft / canvasW
       const tR = pRight / canvasW
@@ -709,11 +715,11 @@ export function computeCutoutPaths(
       let tailTipX: number
       if (config.tailAlign === 'left') {
         tailTipX = isSlim
-          ? Math.min(canvasW - 14, pRight + Math.round((pRight - pLeft) * 0.22))
+          ? Math.min(canvasW - edgePad, pRight + Math.round((pRight - pLeft) * 0.22))
           : pLeft
       } else if (config.tailAlign === 'right') {
         tailTipX = isSlim
-          ? Math.max(14, pLeft - Math.round((pRight - pLeft) * 0.22))
+          ? Math.max(edgePad, pLeft - Math.round((pRight - pLeft) * 0.22))
           : pRight
       } else {
         tailTipX = rx
@@ -743,7 +749,7 @@ export function computeCutoutPaths(
     const sidePad = Math.max(4, Math.ceil(strokeW / 2))
     const baseEdgeY = isBottom ? canvasH - barH : barH
     const dir = isBottom ? -1 : 1
-    const cornerR = Math.round(clamp(barH * 0.62, 16, Math.min(canvasW * 0.1, barH)))
+    const cornerR = Math.round(clamp(barH * 0.62, minCornerR, Math.min(canvasW * 0.1, barH)))
     const tailCenterX =
       config.tailAlign === 'left'
         ? Math.round(canvasW * 0.23)
@@ -752,13 +758,13 @@ export function computeCutoutPaths(
           : Math.round(rx)
     const pLeft = clamp(
       tailCenterX - Math.round(tailHalfW * 0.85),
-      sidePad + cornerR + 8,
-      canvasW - sidePad - cornerR - 32,
+      sidePad + cornerR + boxyBasePad,
+      canvasW - sidePad - cornerR - boxyMaxLeftPad,
     )
     const pRight = clamp(
       tailCenterX + Math.round(tailHalfW * 0.85),
-      pLeft + 24,
-      canvasW - sidePad - cornerR - 8,
+      pLeft + minTailSpan,
+      canvasW - sidePad - cornerR - boxyBasePad,
     )
     const tailTipX =
       config.tailAlign === 'left'

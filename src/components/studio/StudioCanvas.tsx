@@ -74,7 +74,9 @@ export default function StudioCanvas({
 
   const canvasW = 800
   const aspect = (state.media.height || 600) / Math.max(1, state.media.width || 800)
-  const canvasH = Math.max(320, Math.min(960, Math.round(canvasW * aspect)))
+  const canvasH = Math.max(1, Math.round(canvasW * aspect))
+  const maxStageHeight = compactMobile ? '38vh' : '420px'
+  const invAspect = canvasW / canvasH
 
   const selectedBubble =
     state.bubbles.find((b) => b.id === state.selectedBubbleId) ?? null
@@ -263,13 +265,9 @@ export default function StudioCanvas({
           : 'border-[var(--stage-ring)]'
       }`}
       style={{
+        width: `min(100%, calc(${maxStageHeight} * ${invAspect.toFixed(6)}))`,
         aspectRatio: `${canvasW} / ${canvasH}`,
-        height: compactMobile ? '38vh' : '420px',
-        width: 'auto',
-        maxWidth: '100%',
-        ...(state.mode === 'discord-cutout' && state.discordPreview
-          ? { backgroundColor: '#313338' }
-          : checkerboardStyle),
+        ...checkerboardStyle,
       }}
       onDragOver={(e) => {
         e.preventDefault()
@@ -309,7 +307,7 @@ export default function StudioCanvas({
             y="0"
             width={canvasW}
             height={canvasH}
-            preserveAspectRatio="none"
+            preserveAspectRatio="xMidYMid meet"
             mask={
               cutoutGeo && state.cutout.renderStyle === 'cutout'
                 ? `url(#${maskId})`
@@ -611,22 +609,5 @@ export default function StudioCanvas({
     </div>
   )
 
-  if (state.mode !== 'discord-cutout' || !state.discordPreview) {
-    return stageElement
-  }
-
-  return (
-    <div className="w-full rounded-xl border-2 border-[#2E3345] bg-[#313338] p-3 text-left shadow-inner">
-      <div className="mb-2 flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent-discord)] text-xs font-bold text-white">
-          SM
-        </div>
-        <div className="flex items-baseline gap-2">
-          <span className="text-sm font-semibold text-white">SpeechMeme User</span>
-          <span className="text-[11px] text-zinc-400">Today at 4:20 PM</span>
-        </div>
-      </div>
-      <div className="pl-10">{stageElement}</div>
-    </div>
-  )
+  return stageElement
 }

@@ -15,6 +15,8 @@ export type EditorEventName =
   | 'export_png'
   | 'export_gif'
   | 'copy_png'
+  | 'share_open'
+  | 'share_action'
 
 function sanitizeParams(params?: Record<string, EventParamValue>): Record<string, EventParamValue> {
   if (!params) return {}

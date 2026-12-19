@@ -47,11 +47,15 @@ async function resolveExportSource(
   return temp
 }
 
-function getExportDimensions(state: StudioDocumentState, multiplier = 2): { w: number; h: number } {
+export function getExportDimensions(
+  state: StudioDocumentState,
+  multiplier?: number,
+): { w: number; h: number } {
   const srcW = state.media.width || 800
   const srcH = state.media.height || 600
-  // Avoid excessive upscaling while keeping transparent stickers crisp at 2x
-  const targetMult = state.media.kind === 'transparent' ? multiplier : Math.max(1, multiplier)
+  // Keep photo/GIF exports at 1x to avoid upscaling blur; render blank transparent stickers crisp at 2x
+  const defaultMult = state.media.kind === 'transparent' ? 2 : 1
+  const targetMult = multiplier ?? defaultMult
   const maxDim = 2048
   const rawW = srcW * targetMult
   const rawH = srcH * targetMult
@@ -64,7 +68,7 @@ function getExportDimensions(state: StudioDocumentState, multiplier = 2): { w: n
 
 export async function exportStudioPNG(
   state: StudioDocumentState,
-  multiplier = 2,
+  multiplier?: number,
 ): Promise<StudioExportResult> {
   await ensureBubbleFontsLoaded(state)
   const bg = await resolveExportSource(state)

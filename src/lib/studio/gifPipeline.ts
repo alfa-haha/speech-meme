@@ -129,19 +129,20 @@ export function decodeGifArrayBuffer(
   buffer: ArrayBuffer,
   options: { maxWidth?: number; maxFrames?: number } = {},
 ): DecodedGifResult {
-  const maxWidth = options.maxWidth ?? GIF_MAX_WIDTH
+  const maxSide = options.maxWidth ?? GIF_MAX_WIDTH
   const maxFrames = options.maxFrames ?? GIF_MAX_FRAMES
 
   const parsed = parseGIF(buffer)
   const rawFrames = decompressFrames(parsed, true)
-  const fullW = parsed.lsd.width || rawFrames[0]?.dims.width || 480
-  const fullH = parsed.lsd.height || rawFrames[0]?.dims.height || 480
+  const fullW = parsed.lsd.width || rawFrames[0]?.dims.width || GIF_MAX_WIDTH
+  const fullH = parsed.lsd.height || rawFrames[0]?.dims.height || GIF_MAX_WIDTH
 
   if (rawFrames.length === 0) {
     throw new Error('GIF contains no decodable frames')
   }
 
-  const scale = fullW > maxWidth ? maxWidth / fullW : 1
+  const longestSide = Math.max(1, fullW, fullH)
+  const scale = longestSide > maxSide ? maxSide / longestSide : 1
   const targetW = Math.max(1, Math.round(fullW * scale))
   const targetH = Math.max(1, Math.round(fullH * scale))
 
@@ -212,14 +213,32 @@ export function decodeGifArrayBuffer(
   }
 }
 
+export function computeGifTargetSize(
+  srcW: number,
+  srcH: number,
+  maxSide: number,
+  minLongestSide = 160,
+): { targetW: number; targetH: number } {
+  const safeW = Math.max(1, srcW)
+  const safeH = Math.max(1, srcH)
+  const longest = Math.max(safeW, safeH)
+  const desiredLongest = Math.min(maxSide, Math.max(minLongestSide, longest))
+  const scale = desiredLongest / longest
+  return {
+    targetW: Math.max(1, Math.round(safeW * scale)),
+    targetH: Math.max(1, Math.round(safeH * scale)),
+  }
+}
+
 async function encodeFramesToGif(
   state: StudioDocumentState,
   frames: GifFrameData[],
   targetWidth: number,
   targetHeight: number,
+  maxSidePx: number,
   maxColors: number,
   onProgress?: (progressPct: number) => void,
-): Promise<Uint8Array> {
+): Promise<{ bytes: Uint8Array; width: number; height: number }> {
   const gif = GIFEncoder()
   const frameCanvas = document.createElement('canvas')
   frameCanvas.width = frames[0].width
@@ -228,6 +247,9 @@ async function encodeFramesToGif(
   if (!frameCtx) {
     throw new Error('Could not initialize frame canvas context')
   }
+
+  let actualWidth = targetWidth
+  let actualHeight = targetHeight
 
   for (let i = 0; i < frames.length; i++) {
     const frame = frames[i]
@@ -249,8 +271,10 @@ async function encodeFramesToGif(
     const composed = renderCompositionToCanvas(state, frameCanvas, {
       targetWidth,
       targetHeight,
-      maxSidePx: targetWidth,
+      maxSidePx,
     })
+    actualWidth = composed.width
+    actualHeight = composed.height
     const cctx = composed.getContext('2d', { willReadFrequently: true })
     if (!cctx) {
       throw new Error('Could not read composed frame canvas')
@@ -286,7 +310,11 @@ async function encodeFramesToGif(
   }
 
   gif.finish()
-  return gif.bytesView()
+  return {
+    bytes: gif.bytesView(),
+    width: actualWidth,
+    height: actualHeight,
+  }
 }
 
 export async function exportStudioAnimatedGIF(
@@ -302,30 +330,28 @@ export async function exportStudioAnimatedGIF(
   const frames = state.media.frames
   const srcW = state.media.width || frames[0].width || GIF_MAX_WIDTH
   const srcH = state.media.height || frames[0].height || GIF_MAX_WIDTH
-  const aspect = srcH / Math.max(1, srcW)
 
-  let targetW = Math.min(GIF_MAX_WIDTH, Math.max(160, srcW))
-  let targetH = Math.max(1, Math.round(targetW * aspect))
+  let maxSide = GIF_MAX_WIDTH
+  let { targetW, targetH } = computeGifTargetSize(srcW, srcH, maxSide)
+  let encoded = await encodeFramesToGif(state, frames, targetW, targetH, maxSide, 256, onProgress)
 
-  let bytes = await encodeFramesToGif(state, frames, targetW, targetH, 256, onProgress)
-
-  if (bytes.byteLength > GIF_SAFE_MAX_BYTES) {
-    targetW = Math.min(360, targetW)
-    targetH = Math.max(1, Math.round(targetW * aspect))
-    bytes = await encodeFramesToGif(state, frames, targetW, targetH, 128, onProgress)
+  if (encoded.bytes.byteLength > GIF_SAFE_MAX_BYTES) {
+    maxSide = Math.min(360, maxSide)
+    ;({ targetW, targetH } = computeGifTargetSize(srcW, srcH, maxSide))
+    encoded = await encodeFramesToGif(state, frames, targetW, targetH, maxSide, 128, onProgress)
   }
 
-  const blob = new Blob([Uint8Array.from(bytes)], { type: 'image/gif' })
+  const blob = new Blob([Uint8Array.from(encoded.bytes)], { type: 'image/gif' })
   const dataUrl =
     typeof URL.createObjectURL === 'function'
       ? URL.createObjectURL(blob)
-      : `data:image/gif;base64,${Buffer.from(bytes).toString('base64')}`
+      : `data:image/gif;base64,${Buffer.from(encoded.bytes).toString('base64')}`
 
   return {
     blob,
     dataUrl,
-    width: targetW,
-    height: targetH,
+    width: encoded.width,
+    height: encoded.height,
     size: blob.size,
     filename: 'speechmeme-discord.gif',
   }

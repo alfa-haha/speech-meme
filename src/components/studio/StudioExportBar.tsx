@@ -1,14 +1,19 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Check, Copy, Download, Link as LinkIcon, RefreshCw, Sparkles } from 'lucide-react'
+import { Download, RefreshCw, Share2, Sparkles, Copy } from 'lucide-react'
 import { useToastActions } from '@/components/ui/Toast'
 import {
   detectPlatformFeatures,
   PLATFORM_FALLBACK_SNAPSHOT,
   type PlatformDetectionSnapshot,
 } from '@/lib/compat/featureDetection'
-import { copyBlobToClipboard, getCopyLimitations } from '@/lib/export/clipboard'
+import {
+  copyBlobPromiseToClipboard,
+  copyBlobToClipboard,
+  getCopyLimitations,
+  shareBlobAsFile,
+} from '@/lib/export/clipboard'
 import {
   downloadExportResult,
   exportStudioPNG,
@@ -31,10 +36,9 @@ export default function StudioExportBar({
 }: StudioExportBarProps) {
   const { error, success } = useToastActions()
   const [platform, setPlatform] = useState<PlatformDetectionSnapshot>(PLATFORM_FALLBACK_SNAPSHOT)
-  const [busy, setBusy] = useState<'png' | 'gif' | 'copy' | null>(null)
+  const [busy, setBusy] = useState<'png' | 'gif' | 'copy' | 'share' | null>(null)
   const [gifProgress, setGifProgress] = useState<number | null>(null)
   const [justExported, setJustExported] = useState(false)
-  const [copiedLink, setCopiedLink] = useState(false)
 
   useEffect(() => {
     setPlatform(detectPlatformFeatures())
@@ -42,7 +46,8 @@ export default function StudioExportBar({
 
   const isEmpty = state.media.kind === 'empty'
   const isAnimatedGif = state.media.kind === 'gif' && state.media.frames.length > 1
-  const canCopy = platform.canClipboardPNG && !platform.isMobile
+  const canCopy = platform.canClipboardPNG && !platform.isMobile && !platform.isWeChat
+  const useMobileShare = platform.isMobile && platform.canShareFiles
   const preferGif =
     state.mode === 'discord-cutout' || primaryExport === 'gif' || isAnimatedGif
 
@@ -50,7 +55,7 @@ export default function StudioExportBar({
     if (busy || isEmpty) return
     try {
       setBusy('png')
-      const res = await exportStudioPNG(state, 2)
+      const res = await exportStudioPNG(state)
       downloadExportResult(res)
       setJustExported(true)
       trackEditorEvent('export_png', {
@@ -106,8 +111,22 @@ export default function StudioExportBar({
     }
     try {
       setBusy('copy')
-      const res = await exportStudioPNG(state, 2)
-      await copyBlobToClipboard(res.blob)
+      if (platform.isSafari) {
+        const exportPromise = exportStudioPNG(state)
+        try {
+          await copyBlobPromiseToClipboard(
+            exportPromise.then((res) => res.blob),
+            'image/png',
+          )
+        } catch (err) {
+          void exportPromise.catch(() => undefined)
+          throw err
+        }
+        await exportPromise
+      } else {
+        const res = await exportStudioPNG(state)
+        await copyBlobToClipboard(res.blob)
+      }
       setJustExported(true)
       trackEditorEvent('copy_png', {
         mode: state.mode,
@@ -124,14 +143,52 @@ export default function StudioExportBar({
     }
   }
 
-  const handleCopyToolLink = async () => {
+  const handleShare = async () => {
+    if (busy || isEmpty) return
+    let res: Awaited<ReturnType<typeof exportStudioPNG>> | null = null
     try {
-      const url = typeof window !== 'undefined' ? window.location.href : 'https://speechmeme.org/'
-      await navigator.clipboard.writeText(url)
-      setCopiedLink(true)
-      window.setTimeout(() => setCopiedLink(false), 1800)
-    } catch {
-      // ignore
+      setBusy('share')
+      if (preferGif) {
+        const isAnimated = state.media.kind === 'gif' && state.media.frames.length > 1
+        if (isAnimated) {
+          setGifProgress(0)
+        }
+        res = isAnimated
+          ? await exportStudioAnimatedGIF(state, (pct) => setGifProgress(pct))
+          : await exportStudioStaticGIF(state)
+      } else {
+        res = await exportStudioPNG(state)
+      }
+
+      const outcome = await shareBlobAsFile(res.blob, res.filename)
+      if (outcome === 'aborted') return
+      if (outcome === 'unsupported') {
+        downloadExportResult(res)
+        setJustExported(true)
+        success(`Saved ${res.filename} (${(res.size / 1024).toFixed(1)}KB)`)
+        return
+      }
+
+      setJustExported(true)
+      trackEditorEvent(preferGif ? 'export_gif' : 'export_png', {
+        mode: state.mode,
+        media_kind: state.media.kind,
+        bubble_count: state.bubbles.length,
+        preset_slug: presetSlug,
+        action: 'share',
+      })
+    } catch (err) {
+      console.error(err)
+      if (res) {
+        downloadExportResult(res)
+        setJustExported(true)
+        success('Share unavailable — downloaded file instead.')
+      } else {
+        error(`Failed to share ${preferGif ? 'GIF' : 'PNG'}.`)
+      }
+    } finally {
+      setGifProgress(null)
+      setBusy(null)
     }
   }
 
@@ -181,20 +238,51 @@ export default function StudioExportBar({
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={handleCopyPNG}
-          disabled={busy !== null || isEmpty || !canCopy}
-          title={canCopy ? undefined : 'Copy PNG is available on desktop browsers.'}
-          className="btn-arcade-secondary h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:transform-none disabled:hover:shadow-[0_3px_0_#0B0C10]"
-        >
-          {busy === 'copy' ? (
-            <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Copy className="h-3.5 w-3.5" />
-          )}
-          Copy PNG
-        </button>
+        {useMobileShare ? (
+          <button
+            type="button"
+            onClick={handleShare}
+            disabled={busy !== null || isEmpty}
+            title={
+              preferGif
+                ? 'Share GIF directly to Discord or chat apps.'
+                : 'Share PNG directly to chat apps.'
+            }
+            className="btn-arcade-secondary h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:transform-none disabled:hover:shadow-[0_3px_0_#0B0C10]"
+          >
+            {busy === 'share' ? (
+              <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Share2 className="h-3.5 w-3.5" />
+            )}
+            {busy === 'share' && gifProgress !== null
+              ? `${gifProgress}%`
+              : preferGif
+                ? 'Share GIF'
+                : 'Share PNG'}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleCopyPNG}
+            disabled={busy !== null || isEmpty || !canCopy}
+            title={
+              !canCopy
+                ? 'Copy PNG is unavailable on this browser. Use Download instead.'
+                : isAnimatedGif
+                  ? 'Copies current frame as static PNG. Download GIF to keep animation & ⭐ favorites.'
+                  : 'Copies PNG with transparency for pasting directly into chat apps.'
+            }
+            className="btn-arcade-secondary h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:transform-none disabled:hover:shadow-[0_3px_0_#0B0C10]"
+          >
+            {busy === 'copy' ? (
+              <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
+            Copy PNG
+          </button>
+        )}
 
         {preferGif ? (
           <button
@@ -228,16 +316,8 @@ export default function StudioExportBar({
       </div>
 
       {justExported ? (
-        <div className="flex items-center justify-between rounded-xl border-2 border-[var(--accent-mint)]/50 bg-[var(--bg-tray)] px-2.5 py-2 text-[11px] text-[var(--text-primary)]">
+        <div className="rounded-xl border-2 border-[var(--accent-mint)]/50 bg-[var(--bg-tray)] px-2.5 py-2 text-center text-[11px] font-medium text-[var(--text-primary)]">
           <span>Press Ctrl+V to edit next</span>
-          <button
-            type="button"
-            onClick={handleCopyToolLink}
-            className="inline-flex items-center gap-1 font-bold text-[var(--text-primary)] underline decoration-[var(--cta-lime)] decoration-2 underline-offset-2 hover:opacity-80 cursor-pointer"
-          >
-            {copiedLink ? <Check className="h-3 w-3" /> : <LinkIcon className="h-3 w-3" />}
-            {copiedLink ? 'Copied' : 'Copy Tool Link'}
-          </button>
         </div>
       ) : null}
     </div>

@@ -49,6 +49,71 @@ describe('gifPipeline', () => {
     expect(decoded.frames[0].patch).toHaveLength(480 * 360 * 4)
   })
 
+  it('caps longest side of portrait GIFs to 480px and returns matching output dimensions', async () => {
+    const buffer = buildSampleGifBuffer(3, 540, 960)
+    const decoded = decodeGifArrayBuffer(buffer)
+
+    expect(decoded.width).toBe(270)
+    expect(decoded.height).toBe(480)
+    expect(decoded.frames[0].patch).toHaveLength(270 * 480 * 4)
+
+    const state: StudioDocumentState = {
+      mode: 'discord-cutout',
+      media: {
+        kind: 'gif',
+        src: 'blob:portrait',
+        width: 540,
+        height: 960,
+        frames: decoded.frames,
+        playing: true,
+        currentFrameIndex: 0,
+      },
+      bubbles: [],
+      selectedBubbleId: null,
+      cutout: {
+        renderStyle: 'cutout',
+        shape: 'rounded',
+        position: 'top',
+        tailAlign: 'center',
+        depth: 'normal',
+      },
+      discordPreview: false,
+      defaultBubbleStyle: 'classic',
+    }
+
+    const origGetContext = HTMLCanvasElement.prototype.getContext
+    const noop = () => {}
+    const fakeCtx = {
+      clearRect: noop,
+      drawImage: noop,
+      putImageData: noop,
+      getImageData: (_x: number, _y: number, w: number, h: number) => ({
+        data: new Uint8ClampedArray(w * h * 4).fill(200),
+        width: w,
+        height: h,
+      }),
+      save: noop,
+      restore: noop,
+      fill: noop,
+      stroke: noop,
+      beginPath: noop,
+      arc: noop,
+      setLineDash: noop,
+      measureText: (t: string) => ({ width: t.length * 10 }),
+      fillText: noop,
+      strokeText: noop,
+    } as unknown as CanvasRenderingContext2D
+
+    HTMLCanvasElement.prototype.getContext = (() => fakeCtx) as typeof origGetContext
+    try {
+      const result = await exportStudioAnimatedGIF(state)
+      expect(result.width).toBe(270)
+      expect(result.height).toBe(480)
+    } finally {
+      HTMLCanvasElement.prototype.getContext = origGetContext
+    }
+  })
+
   it('encodes multi-frame animated GIF with valid GIF89a header and progress callback', async () => {
     const decoded = decodeGifArrayBuffer(buildSampleGifBuffer(4, 120, 120))
     const state: StudioDocumentState = {

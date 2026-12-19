@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const SITE_URL = 'https://speechmeme.org'
-const DEFAULT_SOCIAL_IMAGE = `${SITE_URL}/brand/android-chrome-512x512.png`
+const DEFAULT_SOCIAL_IMAGE = `${SITE_URL}/brand/og-default.png`
 
 export type PageMetadataInput = {
   title: string
@@ -21,12 +21,16 @@ export function createPageMetadata({
   alternatesLanguages,
 }: PageMetadataInput): Metadata {
   const canonicalUrl = path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`
+  const isCustomImage = Boolean(ogImage)
   const socialImageUrl = ogImage
     ? ogImage.startsWith('http')
       ? ogImage
       : `${SITE_URL}${ogImage}`
     : DEFAULT_SOCIAL_IMAGE
   const locale = lang === 'es' ? 'es_MX' : 'en_US'
+  const ogImageEntry = isCustomImage
+    ? { url: socialImageUrl, alt: title }
+    : { url: socialImageUrl, width: 1200, height: 630, alt: title }
 
   return {
     title: {
@@ -44,14 +48,7 @@ export function createPageMetadata({
       siteName: 'SpeechMeme',
       locale,
       type: 'website',
-      images: [
-        {
-          url: socialImageUrl,
-          width: 512,
-          height: 512,
-          alt: 'SpeechMeme',
-        },
-      ],
+      images: [ogImageEntry],
     },
     twitter: {
       card: 'summary_large_image',

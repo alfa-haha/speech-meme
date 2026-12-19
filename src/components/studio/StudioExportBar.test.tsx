@@ -8,6 +8,9 @@ const {
   exportGIFMock,
   downloadExportResultMock,
   copyBlobMock,
+  copyBlobPromiseMock,
+  shareBlobAsFileMock,
+  detectPlatformFeaturesMock,
   successMock,
   errorMock,
   trackEditorEventMock,
@@ -16,6 +19,9 @@ const {
   exportGIFMock: vi.fn(),
   downloadExportResultMock: vi.fn(),
   copyBlobMock: vi.fn(),
+  copyBlobPromiseMock: vi.fn(),
+  shareBlobAsFileMock: vi.fn(),
+  detectPlatformFeaturesMock: vi.fn(),
   successMock: vi.fn(),
   errorMock: vi.fn(),
   trackEditorEventMock: vi.fn(),
@@ -34,6 +40,7 @@ vi.mock('@/lib/compat/featureDetection', () => ({
     isSafari: false,
     isWeChat: false,
     canClipboardPNG: true,
+    canShareFiles: false,
     userAgent: '',
     supportsDownload: true,
     supportsFileAPI: true,
@@ -41,18 +48,7 @@ vi.mock('@/lib/compat/featureDetection', () => ({
     localStorage: true,
     sessionStorage: true,
   },
-  detectPlatformFeatures: () => ({
-    isMobile: false,
-    isSafari: false,
-    isWeChat: false,
-    canClipboardPNG: true,
-    userAgent: '',
-    supportsDownload: true,
-    supportsFileAPI: true,
-    supportsCanvas: true,
-    localStorage: true,
-    sessionStorage: true,
-  }),
+  detectPlatformFeatures: () => detectPlatformFeaturesMock(),
 }))
 
 vi.mock('@/lib/studio/export', () => ({
@@ -63,6 +59,8 @@ vi.mock('@/lib/studio/export', () => ({
 
 vi.mock('@/lib/export/clipboard', () => ({
   copyBlobToClipboard: copyBlobMock,
+  copyBlobPromiseToClipboard: copyBlobPromiseMock,
+  shareBlobAsFile: shareBlobAsFileMock,
   getCopyLimitations: () => ({ supported: true }),
 }))
 
@@ -108,6 +106,24 @@ describe('StudioExportBar', () => {
     })
     downloadExportResultMock.mockClear()
     copyBlobMock.mockClear()
+    copyBlobPromiseMock.mockClear()
+    shareBlobAsFileMock.mockReset()
+    shareBlobAsFileMock.mockResolvedValue('shared')
+    exportPNGMock.mockClear()
+    exportGIFMock.mockClear()
+    detectPlatformFeaturesMock.mockReturnValue({
+      isMobile: false,
+      isSafari: false,
+      isWeChat: false,
+      canClipboardPNG: true,
+      canShareFiles: false,
+      userAgent: '',
+      supportsDownload: true,
+      supportsFileAPI: true,
+      supportsCanvas: true,
+      localStorage: true,
+      sessionStorage: true,
+    })
     successMock.mockClear()
     errorMock.mockClear()
     trackEditorEventMock.mockClear()
@@ -125,11 +141,14 @@ describe('StudioExportBar', () => {
     })
 
     expect(downloadExportResultMock).toHaveBeenCalledTimes(1)
+    expect(exportPNGMock).toHaveBeenCalledWith(sampleState)
     expect(trackEditorEventMock).toHaveBeenCalledWith(
       'export_png',
       expect.objectContaining({ preset_slug: 'home', mode: 'free-bubbles' }),
     )
     expect(screen.getByText('Press Ctrl+V to edit next')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copy Link' })).not.toBeInTheDocument()
 
     act(() => {
       vi.advanceTimersByTime(5000)
@@ -160,5 +179,81 @@ describe('StudioExportBar', () => {
         mode: 'discord-cutout',
       }),
     )
+  })
+
+  it('uses Promise-based clipboard write on desktop Safari', async () => {
+    detectPlatformFeaturesMock.mockReturnValue({
+      isMobile: false,
+      isSafari: true,
+      isWeChat: false,
+      canClipboardPNG: true,
+      canShareFiles: false,
+      userAgent: 'Safari/605.1.15',
+      supportsDownload: true,
+      supportsFileAPI: true,
+      supportsCanvas: true,
+      localStorage: true,
+      sessionStorage: true,
+    })
+    copyBlobPromiseMock.mockResolvedValue(undefined)
+
+    render(
+      <StudioExportBar state={sampleState} presetSlug="home" primaryExport="png" />,
+    )
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy PNG' }))
+    })
+
+    expect(copyBlobPromiseMock).toHaveBeenCalledTimes(1)
+    expect(copyBlobPromiseMock.mock.calls[0][0]).toBeInstanceOf(Promise)
+    expect(copyBlobPromiseMock.mock.calls[0][1]).toBe('image/png')
+    expect(copyBlobMock).not.toHaveBeenCalled()
+    expect(successMock).toHaveBeenCalledWith('PNG copied to clipboard!')
+  })
+
+  it('shows Share GIF on mobile with Web Share file support and ignores user abort', async () => {
+    detectPlatformFeaturesMock.mockReturnValue({
+      isMobile: true,
+      isSafari: true,
+      isWeChat: false,
+      canClipboardPNG: false,
+      canShareFiles: true,
+      userAgent: 'iPhone Safari',
+      supportsDownload: true,
+      supportsFileAPI: true,
+      supportsCanvas: true,
+      localStorage: true,
+      sessionStorage: true,
+    })
+    shareBlobAsFileMock.mockResolvedValueOnce('shared').mockResolvedValueOnce('aborted')
+
+    render(
+      <StudioExportBar
+        state={{ ...sampleState, mode: 'discord-cutout' }}
+        presetSlug="discord-speech-bubble-maker"
+        primaryExport="gif"
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Copy PNG' })).not.toBeInTheDocument()
+    const shareBtn = screen.getByRole('button', { name: 'Share GIF' })
+    expect(shareBtn).toBeEnabled()
+
+    await act(async () => {
+      fireEvent.click(shareBtn)
+    })
+    expect(shareBlobAsFileMock).toHaveBeenCalledTimes(1)
+    expect(trackEditorEventMock).toHaveBeenCalledWith(
+      'export_gif',
+      expect.objectContaining({ action: 'share', mode: 'discord-cutout' }),
+    )
+
+    errorMock.mockClear()
+    await act(async () => {
+      fireEvent.click(shareBtn)
+    })
+    expect(shareBlobAsFileMock).toHaveBeenCalledTimes(2)
+    expect(errorMock).not.toHaveBeenCalled()
   })
 })

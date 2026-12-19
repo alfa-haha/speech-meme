@@ -11,6 +11,7 @@ export interface PlatformDetectionSnapshot {
   isSafari: boolean
   isWeChat: boolean
   canClipboardPNG: boolean
+  canShareFiles: boolean
   userAgent: string
   supportsDownload: boolean
   supportsFileAPI: boolean
@@ -24,6 +25,7 @@ export const PLATFORM_FALLBACK_SNAPSHOT: PlatformDetectionSnapshot = {
   isSafari: false,
   isWeChat: false,
   canClipboardPNG: false,
+  canShareFiles: false,
   userAgent: '',
   supportsDownload: false,
   supportsFileAPI: false,
@@ -60,14 +62,33 @@ export function detectPlatformFeatures(): PlatformDetectionSnapshot {
   const clipboardPNG =
     hasWindow() &&
     !!navigator.clipboard &&
+    typeof navigator.clipboard.write === 'function' &&
     'ClipboardItem' in window &&
-    !isMobile
+    !isMobile &&
+    !isWeChat
+
+  const canShareFiles = (() => {
+    if (isWeChat || typeof navigator.share !== 'function' || typeof File !== 'function') {
+      return false
+    }
+    if (typeof navigator.canShare !== 'function') {
+      return true
+    }
+    try {
+      return navigator.canShare({
+        files: [new File([''], 'speechmeme.png', { type: 'image/png' })],
+      })
+    } catch {
+      return false
+    }
+  })()
 
   return {
     isMobile,
     isSafari,
     isWeChat,
     canClipboardPNG: clipboardPNG,
+    canShareFiles,
     userAgent: ua,
     supportsDownload: hasDocument() ? 'download' in document.createElement('a') : false,
     supportsFileAPI: typeof File !== 'undefined' && typeof FileReader !== 'undefined',
@@ -117,7 +138,11 @@ export function getPlatformRecommendations(snapshot?: PlatformDetectionSnapshot)
   const recommendations: string[] = []
 
   if (features.isMobile) {
-    recommendations.push('Use Download instead of Copy on mobile devices')
+    recommendations.push(
+      features.canShareFiles
+        ? 'Use Share on mobile to send PNG or GIF files directly to chat apps'
+        : 'Use Download instead of Copy on mobile devices'
+    )
   }
 
   if (features.isSafari && !features.canClipboardPNG) {

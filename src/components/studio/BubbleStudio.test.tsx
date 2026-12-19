@@ -4,6 +4,7 @@ import { PAGE_PRESETS } from '@/lib/presets/pagePresets'
 import BubbleStudio from './BubbleStudio'
 
 vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
   useSearchParams: () => new URLSearchParams(),
 }))
 
@@ -72,17 +73,22 @@ describe('BubbleStudio dual-mode isolation & Dropzone-First', () => {
     expect(screen.getByRole('button', { name: /Transparent BG/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Download PNG' })).toBeEnabled()
 
-    // Hard isolation: Discord Frame/Preview must not exist in free-bubbles mode
+    // Hard isolation: Discord Frame/Preview removed everywhere
     expect(screen.queryByRole('button', { name: /Discord Frame/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Discord Preview/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Share this tool' })).toBeInTheDocument()
 
-    // Switching back to Discord Cutout isolates bubbles controls and reveals Discord Frame
+    // Switching back to Discord Cutout isolates bubbles controls, keeps Share this tool, and has no Discord Frame
     fireEvent.click(screen.getByRole('button', { name: /Discord Cutout/i }))
     expect(screen.queryByRole('button', { name: /Add Bubble/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Transparent BG/i })).not.toBeInTheDocument()
-    const discordFrameBtn = screen.getByRole('button', { name: /Discord Frame/i })
-    expect(discordFrameBtn).toBeInTheDocument()
-    expect(discordFrameBtn).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('button', { name: /Discord Frame/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Discord Preview/i })).not.toBeInTheDocument()
+
+    const shareToolBtn = screen.getByRole('button', { name: 'Share this tool' })
+    fireEvent.click(shareToolBtn)
+    expect(screen.getByRole('dialog', { name: 'Share this page' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Page link')).toHaveValue('https://speechmeme.org/')
   })
 
   it('restores saved mode only on home and ignores saved preference on vertical tool pages', () => {
