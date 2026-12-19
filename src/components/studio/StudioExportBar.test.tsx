@@ -83,6 +83,7 @@ const sampleState: StudioDocumentState = {
     depth: 'normal',
   },
   discordPreview: false,
+  defaultBubbleStyle: 'classic',
 }
 
 describe('StudioExportBar', () => {

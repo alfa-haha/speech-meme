@@ -40,11 +40,14 @@ export default function StudioExportBar({
     setPlatform(detectPlatformFeatures())
   }, [])
 
+  const isEmpty = state.media.kind === 'empty'
+  const isAnimatedGif = state.media.kind === 'gif' && state.media.frames.length > 1
   const canCopy = platform.canClipboardPNG && !platform.isMobile
-  const preferGif = state.mode === 'discord-cutout' || primaryExport === 'gif'
+  const preferGif =
+    state.mode === 'discord-cutout' || primaryExport === 'gif' || isAnimatedGif
 
   const handleDownloadPNG = async () => {
-    if (busy) return
+    if (busy || isEmpty) return
     try {
       setBusy('png')
       const res = await exportStudioPNG(state, 2)
@@ -66,7 +69,7 @@ export default function StudioExportBar({
   }
 
   const handleExportGIF = async () => {
-    if (busy) return
+    if (busy || isEmpty) return
     try {
       setBusy('gif')
       const isAnimated = state.media.kind === 'gif' && state.media.frames.length > 1
@@ -95,7 +98,7 @@ export default function StudioExportBar({
   }
 
   const handleCopyPNG = async () => {
-    if (busy) return
+    if (busy || isEmpty) return
     const limitations = getCopyLimitations()
     if (!limitations.supported) {
       error(limitations.reason || 'Copy PNG is not supported on this device')
@@ -134,28 +137,39 @@ export default function StudioExportBar({
 
   return (
     <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-3.5">
+      {isEmpty ? (
+        <p className="text-center text-[11px] font-medium text-[var(--text-muted)]">
+          Drop or paste an image on the left to export
+        </p>
+      ) : null}
+
       {preferGif ? (
-        <button
-          type="button"
-          onClick={handleExportGIF}
-          disabled={busy !== null}
-          className="btn-arcade-discord h-11 w-full px-3 py-2 text-sm whitespace-nowrap disabled:opacity-55 disabled:pointer-events-none"
-        >
-          {busy === 'gif' ? (
-            <RefreshCw className="h-4 w-4 animate-spin" />
-          ) : (
-            <Sparkles className="h-4 w-4" />
-          )}
-          {busy === 'gif' && gifProgress !== null
-            ? `Encoding GIF ${gifProgress}%...`
-            : 'Export Discord GIF'}
-        </button>
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            onClick={handleExportGIF}
+            disabled={busy !== null || isEmpty}
+            className="btn-arcade-discord h-11 w-full px-3 py-2 text-sm whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:transform-none disabled:hover:shadow-[0_4px_0_#0B0C10]"
+          >
+            {busy === 'gif' ? (
+              <RefreshCw className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
+            {busy === 'gif' && gifProgress !== null
+              ? `Encoding GIF ${gifProgress}%...`
+              : 'Export Discord GIF'}
+          </button>
+          <p className="text-center text-[11px] text-[var(--text-muted)]">
+            ⭐ GIF format can be favorited on Discord
+          </p>
+        </div>
       ) : (
         <button
           type="button"
           onClick={handleDownloadPNG}
-          disabled={busy !== null}
-          className="btn-arcade-lime h-11 w-full px-3 py-2 text-sm whitespace-nowrap disabled:opacity-55 disabled:pointer-events-none"
+          disabled={busy !== null || isEmpty}
+          className="btn-arcade-lime h-11 w-full px-3 py-2 text-sm whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:transform-none disabled:hover:shadow-[0_4px_0_#0B0C10]"
         >
           {busy === 'png' ? (
             <RefreshCw className="h-4 w-4 animate-spin" />
@@ -170,9 +184,9 @@ export default function StudioExportBar({
         <button
           type="button"
           onClick={handleCopyPNG}
-          disabled={busy !== null || !canCopy}
+          disabled={busy !== null || isEmpty || !canCopy}
           title={canCopy ? undefined : 'Copy PNG is available on desktop browsers.'}
-          className="btn-arcade-secondary h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45"
+          className="btn-arcade-secondary h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:transform-none disabled:hover:shadow-[0_3px_0_#0B0C10]"
         >
           {busy === 'copy' ? (
             <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -186,8 +200,8 @@ export default function StudioExportBar({
           <button
             type="button"
             onClick={handleDownloadPNG}
-            disabled={busy !== null}
-            className="btn-arcade-lime !shadow-[0_3px_0_#0B0C10] h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:opacity-55 disabled:pointer-events-none"
+            disabled={busy !== null || isEmpty}
+            className="btn-arcade-lime !shadow-[0_3px_0_#0B0C10] h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:transform-none"
           >
             {busy === 'png' ? (
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -200,8 +214,8 @@ export default function StudioExportBar({
           <button
             type="button"
             onClick={handleExportGIF}
-            disabled={busy !== null}
-            className="btn-arcade-discord !shadow-[0_3px_0_#0B0C10] h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:opacity-55 disabled:pointer-events-none"
+            disabled={busy !== null || isEmpty}
+            className="btn-arcade-discord !shadow-[0_3px_0_#0B0C10] h-9 px-2 py-1.5 text-xs whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:transform-none"
           >
             {busy === 'gif' ? (
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />

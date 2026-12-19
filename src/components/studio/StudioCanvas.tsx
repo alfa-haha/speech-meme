@@ -85,10 +85,10 @@ export default function StudioCanvas({
   }, [editingId])
 
   useEffect(() => {
-    if (editingId && !state.bubbles.some((b) => b.id === editingId)) {
+    if (editingId && (state.mode !== 'free-bubbles' || !state.bubbles.some((b) => b.id === editingId))) {
       setEditingId(null)
     }
-  }, [editingId, state.bubbles])
+  }, [editingId, state.bubbles, state.mode])
 
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
@@ -263,7 +263,9 @@ export default function StudioCanvas({
         height: compactMobile ? '38vh' : '420px',
         width: 'auto',
         maxWidth: '100%',
-        ...(state.discordPreview ? { backgroundColor: '#313338' } : checkerboardStyle),
+        ...(state.mode === 'discord-cutout' && state.discordPreview
+          ? { backgroundColor: '#313338' }
+          : checkerboardStyle),
       }}
       onDragOver={(e) => {
         e.preventDefault()
@@ -337,7 +339,8 @@ export default function StudioCanvas({
           </g>
         ) : null}
 
-        {state.bubbles.map((bubble) => {
+        {state.mode === 'free-bubbles'
+          ? state.bubbles.map((bubble) => {
           const geo = computeBubbleGeometry(bubble, canvasW, canvasH)
           const isEditing = editingId === bubble.id
           const isSelected = state.selectedBubbleId === bubble.id
@@ -482,11 +485,12 @@ export default function StudioCanvas({
               ) : null}
             </g>
           )
-        })}
+        })
+          : null}
       </svg>
 
       {/* Inline transparent textarea when double-clicking a bubble */}
-      {editingBubble && editingGeo ? (
+      {state.mode === 'free-bubbles' && editingBubble && editingGeo ? (
         <textarea
           ref={textareaRef}
           aria-label="Edit bubble text"
@@ -521,7 +525,7 @@ export default function StudioCanvas({
       ) : null}
 
       {/* Floating selection micro-bar */}
-      {selectedBubble && selectedGeo && !editingId ? (
+      {state.mode === 'free-bubbles' && selectedBubble && selectedGeo && !editingId ? (
         <div
           className="absolute z-20 flex items-center gap-1 rounded-full border-2 border-[#2E3345] bg-[#121318]/95 px-2 py-1 text-xs text-white shadow-xl backdrop-blur"
           style={{
@@ -599,7 +603,7 @@ export default function StudioCanvas({
     </div>
   )
 
-  if (!state.discordPreview) {
+  if (state.mode !== 'discord-cutout' || !state.discordPreview) {
     return stageElement
   }
 

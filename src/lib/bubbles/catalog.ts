@@ -379,7 +379,9 @@ export function bubbleAssetToPreset(asset: BubblePngAsset): PagePresetConfig {
   return {
     slug: `png-${asset.id}`,
     defaultMode: 'free-bubbles',
+    defaultMediaKind: 'transparent',
     defaultBgImage: null,
+    defaultBubbleStyle: asset.style,
     initialBubbles: [
       {
         style: asset.style,

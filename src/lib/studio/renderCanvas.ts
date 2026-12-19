@@ -206,8 +206,10 @@ export function renderCompositionToCanvas(
     }
   }
 
-  for (const bubble of state.bubbles) {
-    drawBubbleOnContext(ctx, bubble, width, height)
+  if (state.mode === 'free-bubbles') {
+    for (const bubble of state.bubbles) {
+      drawBubbleOnContext(ctx, bubble, width, height)
+    }
   }
 
   // Tightly crop transparent sticker exports around actual bubble bounds

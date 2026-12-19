@@ -72,6 +72,7 @@ describe('gifPipeline', () => {
         depth: 'normal',
       },
       discordPreview: true,
+      defaultBubbleStyle: 'classic',
     }
 
     const origGetContext = HTMLCanvasElement.prototype.getContext

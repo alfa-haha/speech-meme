@@ -111,26 +111,26 @@ export default function HomePage() {
     <ToolLandingPage
       pageUrl="https://speechmeme.org/"
       h1="Speech Bubble Meme Generator"
-      subtitle="Add editable speech, thought & manga bubbles to any photo — or switch to Discord Cutout mode. Free, private, no watermark."
+      subtitle="Instant Discord speech bubble cutouts for images & GIFs — or switch to Bubbles & Text to type and drag freely. Free, no watermark."
       preset={PAGE_PRESETS.home}
       appName="SpeechMeme"
       appDescription="Free online speech bubble meme generator with editable inline text, 360-degree draggable tails, multi-bubble dialogue, Discord cutouts, and transparent PNG / GIF export."
       crossLinks={crossLinks}
       steps={[
         {
-          title: 'Upload, Paste, or Pick a Preset',
+          title: 'Drop or Paste Any Image / GIF',
           description:
-            'Drag and drop an image, press Ctrl+V to paste directly from clipboard, or start immediately with a preset or blank transparent canvas.',
+            'Drag a photo, screenshot, or animated GIF into the studio — or press Ctrl+V to paste directly from clipboard.',
         },
         {
-          title: 'Type Text & Drag Tails 360°',
+          title: 'Pick Cutout or Switch to Editable Text',
           description:
-            'Double-click any bubble to type, pick from 8 vector styles (Classic, Thought, Manga, Shout, Pixel), and drag the blue dot to point at speakers.',
+            'Use Discord Cutout mode for 1-click top/bottom edge bubbles, or switch to Bubbles & Text to type inline and drag tails 360°.',
         },
         {
-          title: 'Export PNG, Copy, or Discord GIF',
+          title: 'Export Discord GIF or 2x PNG',
           description:
-            'Download a 2x watermark-free PNG, copy straight to clipboard on desktop, or export a Discord-ready GIF with optional transparent cutout edges.',
+            'Download a favorite-ready Discord GIF (supports animated multi-frame GIFs), a watermark-free 2x PNG, or copy straight to clipboard.',
         },
       ]}
       articleSections={[

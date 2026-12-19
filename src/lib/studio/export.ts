@@ -24,7 +24,7 @@ export async function loadImageElement(src: string): Promise<HTMLImageElement> {
 async function resolveExportSource(
   state: StudioDocumentState,
 ): Promise<CanvasImageSource | null> {
-  if (state.media.kind === 'transparent') {
+  if (state.media.kind === 'transparent' || state.media.kind === 'empty') {
     return null
   }
   if (state.media.kind === 'image') {

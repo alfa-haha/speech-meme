@@ -63,6 +63,7 @@ export interface GifFrameData {
 }
 
 export type MediaSource =
+  | { kind: 'empty'; width: number; height: number }
   | { kind: 'transparent'; width: number; height: number }
   | { kind: 'image'; src: string; width: number; height: number; fileName?: string }
   | {
@@ -83,12 +84,18 @@ export interface StudioDocumentState {
   selectedBubbleId: string | null
   cutout: CutoutConfig
   discordPreview: boolean
+  /** 页面预设默认气泡风格，用于在 free-bubbles 下从 empty 首次传图/切空底时生成干净首气泡 */
+  defaultBubbleStyle: BubbleStyleId
 }
 
 export interface PagePresetConfig {
   slug: string
   defaultMode: EditorMode
+  /** 当 defaultBgImage 为 null 时决定初始进入 Dropzone ('empty') 还是透明贴纸画布 ('transparent') */
+  defaultMediaKind?: 'empty' | 'transparent' | 'image'
   defaultBgImage: string | null
+  /** 未传图预设在 free-bubbles 下首次生成气泡时采用的主打风格（默认 'classic'） */
+  defaultBubbleStyle?: BubbleStyleId
   initialBubbles: Omit<BubbleItem, 'id'>[]
   initialCutout?: Partial<CutoutConfig>
   highlightedStyles: BubbleStyleId[]

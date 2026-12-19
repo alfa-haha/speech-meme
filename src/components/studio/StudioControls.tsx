@@ -20,6 +20,41 @@ interface StudioControlsProps {
   cutout: CutoutConfig
   dispatch: React.Dispatch<StudioAction>
   mobileTab?: 'style' | 'text' | 'more'
+  isEmpty?: boolean
+  defaultBubbleStyle?: BubbleStyleId
+  onSelectDefaultStyle?: (style: BubbleStyleId) => void
+}
+
+function CutoutShapeIcon({
+  shape,
+  active,
+}: {
+  shape: 'rounded' | 'boxy'
+  active: boolean
+}) {
+  const stroke = active ? '#FFFFFF' : 'currentColor'
+  const fill = active ? 'rgba(255,255,255,0.22)' : 'rgba(128,128,128,0.18)'
+  return (
+    <svg viewBox="0 0 40 20" className="h-4 w-8 shrink-0" aria-hidden="true">
+      {shape === 'rounded' ? (
+        <path
+          d="M 3 3 H 37 V 9 Q 37 14 31 14 H 19 L 13 19 L 14 14 H 9 Q 3 14 3 9 Z"
+          fill={fill}
+          stroke={stroke}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M 3 3 H 37 V 14 H 19 L 13 19 L 14 14 H 3 Z"
+          fill={fill}
+          stroke={stroke}
+          strokeWidth="2"
+          strokeLinejoin="miter"
+        />
+      )}
+    </svg>
+  )
 }
 
 function MiniBubbleIcon({ styleId }: { styleId: BubbleStyleId }) {
@@ -154,40 +189,44 @@ export default function StudioControls({
   cutout,
   dispatch,
   mobileTab,
+  isEmpty = false,
+  defaultBubbleStyle = 'classic',
+  onSelectDefaultStyle,
 }: StudioControlsProps) {
   if (mode === 'discord-cutout') {
     return (
       <div className="space-y-4 text-xs">
         <div className="space-y-1.5">
-          <div className={sectionHeadingClass}>Cutout Style</div>
+          <div className={sectionHeadingClass}>Shape</div>
           <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                { id: 'cutout', label: 'Cut-out (Transparent)' },
-                { id: 'classic', label: 'Classic (White)' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { renderStyle: opt.id } })}
-                className={`rounded-xl px-2.5 py-2 text-left transition-all ${
-                  cutout.renderStyle === opt.id ? cutoutActiveClass : optionInactiveClass
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+            {(['rounded', 'boxy'] as const).map((shape) => {
+              const active = cutout.shape === shape
+              return (
+                <button
+                  key={shape}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { shape } })}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 capitalize transition-all ${
+                    active ? cutoutActiveClass : optionInactiveClass
+                  }`}
+                >
+                  <CutoutShapeIcon shape={shape} active={active} />
+                  <span>{shape}</span>
+                </button>
+              )
+            })}
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <div className={sectionHeadingClass}>Edge Position</div>
+          <div className={sectionHeadingClass}>Placement</div>
           <div className="grid grid-cols-3 gap-2">
             {(['top', 'bottom', 'both'] as const).map((pos) => (
               <button
                 key={pos}
                 type="button"
+                aria-pressed={cutout.position === pos}
                 onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { position: pos } })}
                 className={`rounded-xl px-2 py-2 capitalize transition-all ${
                   cutout.position === pos ? cutoutActiveClass : optionInactiveClass
@@ -200,12 +239,13 @@ export default function StudioControls({
         </div>
 
         <div className="space-y-1.5">
-          <div className={sectionHeadingClass}>Tail Alignment</div>
+          <div className={sectionHeadingClass}>Tail Position</div>
           <div className="grid grid-cols-3 gap-2">
             {(['left', 'center', 'right'] as const).map((align) => (
               <button
                 key={align}
                 type="button"
+                aria-pressed={cutout.tailAlign === align}
                 onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { tailAlign: align } })}
                 className={`rounded-xl px-2 py-2 capitalize transition-all ${
                   cutout.tailAlign === align ? cutoutActiveClass : optionInactiveClass
@@ -217,41 +257,58 @@ export default function StudioControls({
           </div>
         </div>
 
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <div className={sectionHeadingClass}>Shape</div>
-            <div className="grid grid-cols-2 gap-2">
-              {(['rounded', 'boxy'] as const).map((shape) => (
-                <button
-                  key={shape}
-                  type="button"
-                  onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { shape } })}
-                  className={`rounded-xl px-2.5 py-1.5 capitalize transition-all ${
-                    cutout.shape === shape ? cutoutActiveClass : optionInactiveClass
-                  }`}
-                >
-                  {shape}
-                </button>
-              ))}
-            </div>
+        <div className="space-y-1.5">
+          <div className={sectionHeadingClass}>Bubble Size</div>
+          <div className="grid grid-cols-3 gap-2">
+            {(['slim', 'normal', 'big'] as const).map((depth) => (
+              <button
+                key={depth}
+                type="button"
+                aria-pressed={cutout.depth === depth}
+                onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { depth } })}
+                className={`rounded-xl px-2 py-2 capitalize whitespace-nowrap transition-all ${
+                  cutout.depth === depth ? cutoutActiveClass : optionInactiveClass
+                }`}
+              >
+                {depth}
+              </button>
+            ))}
           </div>
+        </div>
 
-          <div className="space-y-1.5">
-            <div className={sectionHeadingClass}>Depth</div>
-            <div className="grid grid-cols-3 gap-2">
-              {(['slim', 'normal', 'big'] as const).map((depth) => (
+        <div className="space-y-1.5">
+          <div className={sectionHeadingClass}>Style</div>
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                { id: 'cutout', label: 'Cut-out', hint: 'Transparent' },
+                { id: 'classic', label: 'Classic', hint: 'White + border' },
+              ] as const
+            ).map((opt) => {
+              const active = cutout.renderStyle === opt.id
+              return (
                 <button
-                  key={depth}
+                  key={opt.id}
                   type="button"
-                  onClick={() => dispatch({ type: 'UPDATE_CUTOUT', patch: { depth } })}
-                  className={`rounded-xl px-2 py-1.5 capitalize whitespace-nowrap transition-all ${
-                    cutout.depth === depth ? cutoutActiveClass : optionInactiveClass
+                  aria-pressed={active}
+                  onClick={() =>
+                    dispatch({ type: 'UPDATE_CUTOUT', patch: { renderStyle: opt.id } })
+                  }
+                  className={`flex flex-col items-start rounded-xl px-2.5 py-2 text-left transition-all ${
+                    active ? cutoutActiveClass : optionInactiveClass
                   }`}
                 >
-                  {depth}
+                  <span className="leading-tight">{opt.label}</span>
+                  <span
+                    className={`mt-0.5 text-[10px] font-medium ${
+                      active ? 'text-white/85' : 'text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {opt.hint}
+                  </span>
                 </button>
-              ))}
-            </div>
+              )
+            })}
           </div>
         </div>
       </div>
@@ -259,11 +316,19 @@ export default function StudioControls({
   }
 
   const showStyleSection = !mobileTab || mobileTab === 'style'
-  const showTextSection = !mobileTab || mobileTab === 'text'
-  const showMoreSection = !mobileTab || mobileTab === 'more'
+  const showTextSection = !isEmpty && (!mobileTab || mobileTab === 'text')
+  const showMoreSection = !isEmpty && (!mobileTab || mobileTab === 'more')
 
   const handleStylePick = (styleId: BubbleStyleId) => {
     trackEditorEvent('style_select', { style_kind: 'bubble', bubble_style: styleId })
+    if (isEmpty) {
+      if (onSelectDefaultStyle) {
+        onSelectDefaultStyle(styleId)
+      } else {
+        dispatch({ type: 'SET_DEFAULT_BUBBLE_STYLE', style: styleId })
+      }
+      return
+    }
     if (!selectedBubble) {
       dispatch({
         type: 'ADD_BUBBLE',
@@ -290,7 +355,11 @@ export default function StudioControls({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <span className={sectionHeadingClass}>Bubble Style</span>
-            {!selectedBubble ? (
+            {isEmpty ? (
+              <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-tray)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                Pre-select
+              </span>
+            ) : !selectedBubble ? (
               <span className="rounded-md border border-[#0B0C10] bg-[var(--cta-lime)] px-1.5 py-0.5 text-[10px] font-bold text-[#0B0C10]">
                 Click to add
               </span>
@@ -304,11 +373,14 @@ export default function StudioControls({
             }
           >
             {BUBBLE_STYLES.map((meta) => {
-              const active = selectedBubble?.style === meta.id
+              const active = isEmpty
+                ? defaultBubbleStyle === meta.id
+                : selectedBubble?.style === meta.id
               return (
                 <button
                   key={meta.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => handleStylePick(meta.id)}
                   className={`flex shrink-0 flex-col items-center justify-center rounded-xl border-2 px-1.5 py-1.5 transition-all duration-150 cursor-pointer hover:-translate-y-1 hover:-rotate-2 ${
                     active
@@ -325,6 +397,12 @@ export default function StudioControls({
               )
             })}
           </div>
+        </div>
+      ) : null}
+
+      {isEmpty ? (
+        <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-tray)] px-3.5 py-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+          Upload an image or open a blank canvas on the left to start typing and dragging tails.
         </div>
       ) : null}
 

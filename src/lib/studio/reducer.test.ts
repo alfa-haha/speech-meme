@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { PAGE_PRESETS } from '@/lib/presets/pagePresets'
 import {
   createInitialStudioState,
   MAX_HISTORY_STEPS,
@@ -120,5 +121,155 @@ describe('studioReducer', () => {
 
     expect(state.past).toHaveLength(0)
     expect(state.present.bubbles[0].x).toBe(65)
+  })
+
+  it('initializes regular tool presets as empty Dropzone and keeps transparent-speech-bubble-png open', () => {
+    const home = createInitialStudioState(PAGE_PRESETS.home)
+    expect(home.present.mode).toBe('discord-cutout')
+    expect(home.present.media.kind).toBe('empty')
+    expect(home.present.bubbles).toEqual([])
+    expect(home.present.selectedBubbleId).toBeNull()
+
+    const thought = createInitialStudioState(PAGE_PRESETS['thought-bubble-generator'])
+    expect(thought.present.mode).toBe('free-bubbles')
+    expect(thought.present.media.kind).toBe('empty')
+    expect(thought.present.defaultBubbleStyle).toBe('thought')
+    expect(thought.present.bubbles).toEqual([])
+    expect(thought.present.selectedBubbleId).toBeNull()
+
+    const transparentPng = createInitialStudioState(
+      PAGE_PRESETS['transparent-speech-bubble-png'],
+    )
+    expect(transparentPng.present.mode).toBe('free-bubbles')
+    expect(transparentPng.present.media.kind).toBe('transparent')
+    expect(transparentPng.present.bubbles).toHaveLength(1)
+  })
+
+  it('seeds 1 starter bubble matching defaultBubbleStyle on first media load in free-bubbles mode', () => {
+    let thoughtState = createInitialStudioState(PAGE_PRESETS['thought-bubble-generator'])
+    thoughtState = studioReducer(thoughtState, {
+      type: 'SET_MEDIA',
+      media: {
+        kind: 'image',
+        src: 'data:image/png;base64,img',
+        width: 800,
+        height: 600,
+      },
+    })
+    expect(thoughtState.present.bubbles).toHaveLength(1)
+    expect(thoughtState.present.bubbles[0].style).toBe('thought')
+    expect(thoughtState.present.selectedBubbleId).toBe(thoughtState.present.bubbles[0].id)
+
+    let chatState = createInitialStudioState(PAGE_PRESETS['chat-bubble-generator'])
+    chatState = studioReducer(chatState, {
+      type: 'SET_MEDIA',
+      media: { kind: 'transparent', width: 800, height: 600 },
+    })
+    expect(chatState.present.bubbles).toHaveLength(1)
+    expect(chatState.present.bubbles[0].style).toBe('chat-blue')
+    expect(chatState.present.bubbles[0].bgColor).toBe('#2563EB')
+
+    let gifState = createInitialStudioState(PAGE_PRESETS['speech-bubble-gif-maker'])
+    gifState = studioReducer(gifState, {
+      type: 'SET_MEDIA',
+      media: {
+        kind: 'gif',
+        src: 'blob:demo',
+        width: 320,
+        height: 240,
+        frames: [{ patch: new Uint8ClampedArray(4), width: 1, height: 1, delayMs: 100 }],
+        playing: true,
+        currentFrameIndex: 0,
+      },
+    })
+    expect(gifState.present.bubbles).toHaveLength(1)
+    expect(gifState.present.bubbles[0].style).toBe('classic')
+  })
+
+  it('does not seed free bubbles on first load in discord-cutout, then auto-seeds on switching to free-bubbles', () => {
+    let state = createInitialStudioState(PAGE_PRESETS.home)
+    state = studioReducer(state, {
+      type: 'SET_MEDIA',
+      media: {
+        kind: 'image',
+        src: 'data:image/png;base64,cutout',
+        width: 900,
+        height: 700,
+      },
+    })
+    expect(state.present.mode).toBe('discord-cutout')
+    expect(state.present.bubbles).toHaveLength(0)
+    expect(state.present.selectedBubbleId).toBeNull()
+
+    // Guard against ADD_BUBBLE kicking mode out of discord-cutout
+    const guardedAdd = studioReducer(state, { type: 'ADD_BUBBLE' })
+    expect(guardedAdd.present.mode).toBe('discord-cutout')
+    expect(guardedAdd.present.bubbles).toHaveLength(0)
+
+    state = studioReducer(state, { type: 'SET_MODE', mode: 'free-bubbles' })
+    expect(state.present.mode).toBe('free-bubbles')
+    expect(state.present.bubbles).toHaveLength(1)
+    expect(state.present.bubbles[0].style).toBe('classic')
+    expect(state.present.selectedBubbleId).toBe(state.present.bubbles[0].id)
+  })
+
+  it('preserves existing bubbles and cutout config when swapping non-empty media', () => {
+    let state = createInitialStudioState(PAGE_PRESETS.home)
+    state = studioReducer(state, {
+      type: 'UPDATE_CUTOUT',
+      patch: { shape: 'boxy', position: 'bottom' },
+    })
+    state = studioReducer(state, {
+      type: 'SET_MEDIA',
+      media: { kind: 'image', src: 'data:image/png;base64,first', width: 800, height: 600 },
+    })
+    state = studioReducer(state, { type: 'SET_MODE', mode: 'free-bubbles' })
+    const bubbleId = state.present.bubbles[0].id
+    state = studioReducer(state, {
+      type: 'UPDATE_BUBBLE',
+      id: bubbleId,
+      patch: { text: 'KEEP ME' },
+    })
+
+    state = studioReducer(state, {
+      type: 'SET_MEDIA',
+      media: { kind: 'image', src: 'data:image/png;base64,second', width: 1024, height: 768 },
+    })
+    expect(state.present.media.kind).toBe('image')
+    if (state.present.media.kind === 'image') {
+      expect(state.present.media.src).toBe('data:image/png;base64,second')
+    }
+    expect(state.present.bubbles).toHaveLength(1)
+    expect(state.present.bubbles[0].text).toBe('KEEP ME')
+    expect(state.present.cutout.shape).toBe('boxy')
+    expect(state.present.cutout.position).toBe('bottom')
+  })
+
+  it('resets media to empty and clears bubbles on CLEAR_MEDIA', () => {
+    let state = createInitialStudioState(samplePreset)
+    expect(state.present.bubbles).toHaveLength(1)
+
+    state = studioReducer(state, { type: 'CLEAR_MEDIA' })
+    expect(state.present.media.kind).toBe('empty')
+    expect(state.present.bubbles).toEqual([])
+    expect(state.present.selectedBubbleId).toBeNull()
+  })
+
+  it('updates defaultBubbleStyle without pushing history or leaving empty state', () => {
+    let state = createInitialStudioState(PAGE_PRESETS['speech-bubble-generator'])
+    expect(state.present.media.kind).toBe('empty')
+
+    state = studioReducer(state, { type: 'SET_DEFAULT_BUBBLE_STYLE', style: 'manga' })
+    expect(state.present.defaultBubbleStyle).toBe('manga')
+    expect(state.present.media.kind).toBe('empty')
+    expect(state.past).toHaveLength(0)
+
+    state = studioReducer(state, {
+      type: 'SET_MEDIA',
+      media: { kind: 'transparent', width: 800, height: 600 },
+    })
+    expect(state.present.bubbles[0].style).toBe('manga')
+    expect(state.present.bubbles[0].font).toBe('manga')
+    expect(state.present.bubbles[0].strokeWidth).toBe(6)
   })
 })

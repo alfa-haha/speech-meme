@@ -1,11 +1,14 @@
 import {
   DEFAULT_CUTOUT_CONFIG,
   MAX_BUBBLES,
+  type BubbleFontId,
   type BubbleItem,
+  type BubbleStyleId,
   type CutoutConfig,
   type EditorMode,
   type MediaSource,
   type PagePresetConfig,
+  type StrokeWeight,
   type StudioDocumentState,
 } from './types'
 
@@ -20,6 +23,8 @@ export interface StudioHistoryState {
 export type StudioAction =
   | { type: 'SET_MODE'; mode: EditorMode }
   | { type: 'SET_MEDIA'; media: MediaSource; commitHistory?: boolean }
+  | { type: 'CLEAR_MEDIA' }
+  | { type: 'SET_DEFAULT_BUBBLE_STYLE'; style: BubbleStyleId }
   | { type: 'SELECT_BUBBLE'; id: string | null }
   | { type: 'ADD_BUBBLE'; bubble?: Partial<Omit<BubbleItem, 'id'>> }
   | {
@@ -66,28 +71,73 @@ function pushHistory(
   }
 }
 
+function createStarterBubble(style: BubbleStyleId): BubbleItem {
+  const font: BubbleFontId =
+    style === 'manga'
+      ? 'manga'
+      : style === 'chat-blue'
+        ? 'clean'
+        : style === 'pixel' || style === 'classic' || style === 'shout'
+          ? 'meme'
+          : 'comic'
+
+  const isChatBlue = style === 'chat-blue'
+  const strokeWidth: StrokeWeight =
+    style === 'manga' ? 6 : style === 'chat-blue' || style === 'whisper' ? 2 : 4
+
+  return {
+    id: createBubbleId(),
+    style,
+    text: 'Your text here!',
+    x: 50,
+    y: 22,
+    width: 48,
+    height: 22,
+    tailTip: { x: 44, y: 47 },
+    showTail: style !== 'caption',
+    font,
+    fontSize: 28,
+    bgColor: isChatBlue ? '#2563EB' : '#FFFFFF',
+    textColor: isChatBlue ? '#FFFFFF' : '#111827',
+    borderColor: isChatBlue ? '#1E40AF' : '#111827',
+    strokeWidth,
+    opacity: 1,
+    flipX: false,
+  }
+}
+
 export function buildDocumentFromPreset(preset: PagePresetConfig): StudioDocumentState {
-  const bubbles: BubbleItem[] = preset.initialBubbles.slice(0, MAX_BUBBLES).map((item, idx) => ({
-    ...item,
-    id: `preset-${preset.slug}-${idx + 1}`,
-  }))
+  const defaultBubbleStyle =
+    preset.defaultBubbleStyle ?? preset.highlightedStyles[0] ?? 'classic'
 
-  const isSquareExample =
-    Boolean(preset.defaultBgImage?.includes('/examples/editor/')) ||
-    Boolean(preset.defaultBgImage?.endsWith('.gif'))
+  let media: MediaSource
+  let shouldLoadInitialBubbles = false
 
-  const media: MediaSource = preset.defaultBgImage
-    ? {
-        kind: 'image',
-        src: preset.defaultBgImage,
-        width: 800,
-        height: isSquareExample ? 800 : 600,
-      }
-    : {
-        kind: 'transparent',
-        width: 800,
-        height: 600,
-      }
+  if (preset.defaultBgImage) {
+    const isSquareExample =
+      preset.defaultBgImage.includes('/examples/editor/') ||
+      preset.defaultBgImage.endsWith('.gif')
+    media = {
+      kind: 'image',
+      src: preset.defaultBgImage,
+      width: 800,
+      height: isSquareExample ? 800 : 600,
+    }
+    shouldLoadInitialBubbles = true
+  } else if (preset.defaultMediaKind === 'transparent') {
+    media = { kind: 'transparent', width: 800, height: 600 }
+    shouldLoadInitialBubbles = true
+  } else {
+    media = { kind: 'empty', width: 800, height: 600 }
+    shouldLoadInitialBubbles = false
+  }
+
+  const bubbles: BubbleItem[] = shouldLoadInitialBubbles
+    ? preset.initialBubbles.slice(0, MAX_BUBBLES).map((item, idx) => ({
+        ...item,
+        id: `preset-${preset.slug}-${idx + 1}`,
+      }))
+    : []
 
   return {
     mode: preset.defaultMode,
@@ -99,6 +149,7 @@ export function buildDocumentFromPreset(preset: PagePresetConfig): StudioDocumen
       ...(preset.initialCutout ?? {}),
     },
     discordPreview: preset.defaultMode === 'discord-cutout',
+    defaultBubbleStyle,
   }
 }
 
@@ -119,16 +170,49 @@ export function studioReducer(
   switch (action.type) {
     case 'SET_MODE': {
       if (present.mode === action.mode) return state
+      const shouldSeedStarter =
+        action.mode === 'free-bubbles' &&
+        present.media.kind !== 'empty' &&
+        present.bubbles.length === 0
+      const seededBubble = shouldSeedStarter
+        ? createStarterBubble(present.defaultBubbleStyle)
+        : null
       return pushHistory(state, {
         ...present,
         mode: action.mode,
+        bubbles: seededBubble ? [seededBubble] : present.bubbles,
+        selectedBubbleId: seededBubble ? seededBubble.id : present.selectedBubbleId,
       })
     }
 
     case 'SET_MEDIA': {
+      const wasEmpty = present.media.kind === 'empty'
+      const isEnteringStage = action.media.kind !== 'empty'
+
+      let nextBubbles = present.bubbles
+      let nextSelectedBubbleId = present.selectedBubbleId
+      let nextMedia = action.media
+
+      if (!isEnteringStage) {
+        nextMedia = { kind: 'empty', width: 800, height: 600 }
+        nextBubbles = []
+        nextSelectedBubbleId = null
+      } else if (wasEmpty) {
+        if (present.mode === 'free-bubbles' && present.bubbles.length === 0) {
+          const starter = createStarterBubble(present.defaultBubbleStyle)
+          nextBubbles = [starter]
+          nextSelectedBubbleId = starter.id
+        } else if (present.mode === 'discord-cutout') {
+          nextBubbles = []
+          nextSelectedBubbleId = null
+        }
+      }
+
       const nextPresent: StudioDocumentState = {
         ...present,
-        media: action.media,
+        media: nextMedia,
+        bubbles: nextBubbles,
+        selectedBubbleId: nextSelectedBubbleId,
       }
       if (action.commitHistory === false) {
         return {
@@ -137,6 +221,33 @@ export function studioReducer(
         }
       }
       return pushHistory(state, nextPresent)
+    }
+
+    case 'CLEAR_MEDIA': {
+      if (
+        present.media.kind === 'empty' &&
+        present.bubbles.length === 0 &&
+        present.selectedBubbleId === null
+      ) {
+        return state
+      }
+      return pushHistory(state, {
+        ...present,
+        media: { kind: 'empty', width: 800, height: 600 },
+        bubbles: [],
+        selectedBubbleId: null,
+      })
+    }
+
+    case 'SET_DEFAULT_BUBBLE_STYLE': {
+      if (present.defaultBubbleStyle === action.style) return state
+      return {
+        ...state,
+        present: {
+          ...present,
+          defaultBubbleStyle: action.style,
+        },
+      }
     }
 
     case 'SELECT_BUBBLE': {
@@ -151,7 +262,7 @@ export function studioReducer(
     }
 
     case 'ADD_BUBBLE': {
-      if (present.bubbles.length >= MAX_BUBBLES) {
+      if (present.mode !== 'free-bubbles' || present.bubbles.length >= MAX_BUBBLES) {
         return state
       }
 
@@ -183,7 +294,6 @@ export function studioReducer(
 
       return pushHistory(state, {
         ...present,
-        mode: 'free-bubbles',
         bubbles: [...present.bubbles, newBubble],
         selectedBubbleId: newBubble.id,
       })

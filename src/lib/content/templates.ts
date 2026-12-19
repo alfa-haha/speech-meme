@@ -174,7 +174,9 @@ const EXTRA_TEMPLATES: TemplateEntry[] = [
     preset: {
       slug: 'tpl-transparent-sticker',
       defaultMode: 'free-bubbles',
+      defaultMediaKind: 'transparent',
       defaultBgImage: null,
+      defaultBubbleStyle: 'classic',
       initialBubbles: [
         {
           style: 'classic',
