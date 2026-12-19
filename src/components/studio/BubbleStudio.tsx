@@ -501,7 +501,14 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
             />
           ) : (
             <>
-              <div className="flex min-h-[260px] lg:min-h-[435px] items-center justify-center rounded-2xl bg-[var(--stage-velvet)] p-2.5 sm:p-3.5 shadow-inner">
+              <div
+                className="flex min-h-[260px] lg:min-h-[435px] items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-2.5 sm:p-3.5"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(var(--halftone-dot) 1.25px, transparent 1.25px)',
+                  backgroundSize: '18px 18px',
+                }}
+              >
                 <StudioCanvas
                   state={state}
                   dispatch={dispatch}

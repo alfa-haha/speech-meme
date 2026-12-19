@@ -129,6 +129,7 @@ describe('studioReducer', () => {
     expect(home.present.media.kind).toBe('empty')
     expect(home.present.bubbles).toEqual([])
     expect(home.present.selectedBubbleId).toBeNull()
+    expect(home.present.discordPreview).toBe(false)
 
     const thought = createInitialStudioState(PAGE_PRESETS['thought-bubble-generator'])
     expect(thought.present.mode).toBe('free-bubbles')
@@ -167,7 +168,17 @@ describe('studioReducer', () => {
     })
     expect(chatState.present.bubbles).toHaveLength(1)
     expect(chatState.present.bubbles[0].style).toBe('chat-blue')
-    expect(chatState.present.bubbles[0].bgColor).toBe('#2563EB')
+    expect(chatState.present.bubbles[0].bgColor).toBe('#007AFF')
+    expect(chatState.present.bubbles[0].strokeWidth).toBe(0)
+    expect(chatState.present.bubbles[0].font).toBe('clean')
+
+    let pixelState = createInitialStudioState(PAGE_PRESETS['pixel-speech-bubble-generator'])
+    pixelState = studioReducer(pixelState, {
+      type: 'SET_MEDIA',
+      media: { kind: 'transparent', width: 800, height: 600 },
+    })
+    expect(pixelState.present.bubbles[0].style).toBe('pixel')
+    expect(pixelState.present.bubbles[0].font).toBe('pixel')
 
     let gifState = createInitialStudioState(PAGE_PRESETS['speech-bubble-gif-maker'])
     gifState = studioReducer(gifState, {
@@ -270,6 +281,6 @@ describe('studioReducer', () => {
     })
     expect(state.present.bubbles[0].style).toBe('manga')
     expect(state.present.bubbles[0].font).toBe('manga')
-    expect(state.present.bubbles[0].strokeWidth).toBe(6)
+    expect(state.present.bubbles[0].strokeWidth).toBe(4)
   })
 })

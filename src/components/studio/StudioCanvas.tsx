@@ -2,7 +2,11 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Copy, FlipHorizontal2, Pencil, Trash2 } from 'lucide-react'
-import { computeBubbleGeometry, computeCutoutPaths } from '@/lib/studio/svgGeometry'
+import {
+  computeBubbleGeometry,
+  computeCutoutPaths,
+  computeCutoutStrokeWidth,
+} from '@/lib/studio/svgGeometry'
 import {
   FONT_STACKS,
   MAX_BUBBLES,
@@ -322,18 +326,22 @@ export default function StudioCanvas({
               <path
                 d={cutoutGeo.topStrokePath}
                 fill="none"
-                stroke="#111827"
-                strokeWidth={4}
-                strokeLinejoin="round"
+                stroke="#000000"
+                strokeWidth={computeCutoutStrokeWidth(state.cutout.depth, canvasW)}
+                strokeLinejoin="miter"
+                strokeMiterlimit={6}
+                strokeLinecap="butt"
               />
             ) : null}
             {cutoutGeo.bottomStrokePath ? (
               <path
                 d={cutoutGeo.bottomStrokePath}
                 fill="none"
-                stroke="#111827"
-                strokeWidth={4}
-                strokeLinejoin="round"
+                stroke="#000000"
+                strokeWidth={computeCutoutStrokeWidth(state.cutout.depth, canvasW)}
+                strokeLinejoin="miter"
+                strokeMiterlimit={6}
+                strokeLinecap="butt"
               />
             ) : null}
           </g>
@@ -362,11 +370,11 @@ export default function StudioCanvas({
               <path
                 d={geo.path}
                 fill={bubble.bgColor}
-                stroke={bubble.borderColor}
+                stroke={bubble.strokeWidth > 0 && bubble.borderColor !== 'transparent' ? bubble.borderColor : 'none'}
                 strokeWidth={bubble.strokeWidth}
                 strokeDasharray={geo.strokeDasharray}
-                strokeLinejoin="round"
-                strokeLinecap="round"
+                strokeLinejoin={bubble.style === 'pixel' ? 'miter' : 'round'}
+                strokeLinecap={bubble.style === 'pixel' ? 'square' : 'round'}
               />
 
               {geo.extraCircles.map((circle, idx) => (
@@ -376,7 +384,7 @@ export default function StudioCanvas({
                   cy={circle.cy}
                   r={circle.r}
                   fill={bubble.bgColor}
-                  stroke={bubble.borderColor}
+                  stroke={bubble.strokeWidth > 0 && bubble.borderColor !== 'transparent' ? bubble.borderColor : 'none'}
                   strokeWidth={bubble.strokeWidth}
                 />
               ))}
@@ -394,7 +402,7 @@ export default function StudioCanvas({
                     style={{
                       fontFamily: fontMeta.family,
                       fontWeight: fontMeta.weight,
-                      fontSize: `${bubble.fontSize}px`,
+                      fontSize: `${Math.round(bubble.fontSize * (fontMeta.fontSizeScale ?? 1))}px`,
                       color: bubble.textColor,
                       WebkitTextStroke:
                         bubble.font === 'meme' && bubble.textColor.toUpperCase() === '#FFFFFF'
@@ -517,7 +525,7 @@ export default function StudioCanvas({
             height: `${(editingGeo.textBox.height / canvasH) * 100}%`,
             fontFamily: FONT_STACKS[editingBubble.font].family,
             fontWeight: FONT_STACKS[editingBubble.font].weight,
-            fontSize: `${Math.max(12, Math.round(editingBubble.fontSize * 0.62))}px`,
+            fontSize: `${Math.max(11, Math.round(editingBubble.fontSize * (FONT_STACKS[editingBubble.font].fontSizeScale ?? 1) * 0.62))}px`,
             color: editingBubble.textColor,
           }}
           className="resize-none rounded bg-transparent p-1 text-center leading-tight outline-none ring-2 ring-[#00E5FF]"

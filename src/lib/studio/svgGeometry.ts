@@ -270,6 +270,133 @@ function buildShoutPath(
   return pts.join(' ')
 }
 
+function buildMangaOvalWithTailPath(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  tx: number,
+  ty: number,
+  showTail: boolean,
+): string {
+  const cx = x + w / 2
+  const cy = y + h / 2
+  const rx = Math.max(8, w / 2)
+  const ry = Math.max(8, h / 2)
+
+  const ndx = (tx - cx) / rx
+  const ndy = (ty - cy) / ry
+  const normDist = Math.hypot(ndx, ndy)
+  const activeTail = showTail && normDist > 1.06
+
+  if (!activeTail) {
+    return [
+      `M ${fmt(cx - rx)} ${fmt(cy)}`,
+      `A ${fmt(rx)} ${fmt(ry)} 0 1 0 ${fmt(cx + rx)} ${fmt(cy)}`,
+      `A ${fmt(rx)} ${fmt(ry)} 0 1 0 ${fmt(cx - rx)} ${fmt(cy)}`,
+      'Z',
+    ].join(' ')
+  }
+
+  const targetAngle = Math.atan2(ndy, ndx)
+  const halfSpread = clamp(0.19, 0.14, 0.25)
+  const a1 = targetAngle - halfSpread
+  const a2 = targetAngle + halfSpread
+
+  const p1x = cx + rx * Math.cos(a1)
+  const p1y = cy + ry * Math.sin(a1)
+  const p2x = cx + rx * Math.cos(a2)
+  const p2y = cy + ry * Math.sin(a2)
+
+  // Slight G-pen taper curve on both sides of the manga tail
+  const mid1x = (p1x + tx) / 2
+  const mid1y = (p1y + ty) / 2
+  const mid2x = (p2x + tx) / 2
+  const mid2y = (p2y + ty) / 2
+  const ux = Math.cos(targetAngle)
+  const uy = Math.sin(targetAngle)
+  const perpX = -uy
+  const perpY = ux
+  const pinch = clamp(Math.min(w, h) * 0.04, 3, 9)
+
+  return [
+    `M ${fmt(p2x)} ${fmt(p2y)}`,
+    `A ${fmt(rx)} ${fmt(ry)} 0 1 1 ${fmt(p1x)} ${fmt(p1y)}`,
+    `Q ${fmt(mid1x - perpX * pinch)} ${fmt(mid1y - perpY * pinch)} ${fmt(tx)} ${fmt(ty)}`,
+    `Q ${fmt(mid2x + perpX * pinch)} ${fmt(mid2y + perpY * pinch)} ${fmt(p2x)} ${fmt(p2y)}`,
+    'Z',
+  ].join(' ')
+}
+
+function buildChatBubblePath(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  tx: number,
+  ty: number,
+  showTail: boolean,
+): string {
+  const r = clamp(Math.min(h / 2, w * 0.24, 36), 12, Math.min(w, h) / 2 - 2)
+  const cx = x + w / 2
+  const cy = y + h / 2
+  const { side, isOutside } = resolveTailEdge(cx, cy, w, h, tx, ty)
+  const activeTail = showTail && isOutside
+
+  if (!activeTail) {
+    return buildRoundedRectWithTailPath(x, y, w, h, r, tx, ty, false, false)
+  }
+
+  // Canonical iMessage-style curved hook tail hugging the bottom corner
+  if (side === 'bottom' && ty > y + h + 2) {
+    const isRight = tx >= cx
+    const hookSpan = clamp(Math.min(w * 0.17, h * 0.55), 22, 48)
+    const outerDropY = clamp(y + h - r * 0.72, y + r * 0.5, y + h - 4)
+    if (isRight) {
+      const innerX = clamp(x + w - Math.max(r * 0.9, hookSpan * 1.2), x + r, x + w - r - 4)
+      const tailLen = ty - (y + h)
+      const outerCtrlX = x + w
+      const outerCtrlY = y + h + tailLen * 0.35
+      const innerCtrlX = innerX + hookSpan * 0.48
+      const innerCtrlY = y + h + tailLen * 0.72
+      return [
+        `M ${fmt(x + r)} ${fmt(y)}`,
+        `L ${fmt(x + w - r)} ${fmt(y)}`,
+        `Q ${fmt(x + w)} ${fmt(y)} ${fmt(x + w)} ${fmt(y + r)}`,
+        `L ${fmt(x + w)} ${fmt(outerDropY)}`,
+        `Q ${fmt(outerCtrlX)} ${fmt(outerCtrlY)} ${fmt(tx)} ${fmt(ty)}`,
+        `Q ${fmt(innerCtrlX)} ${fmt(innerCtrlY)} ${fmt(innerX)} ${fmt(y + h)}`,
+        `L ${fmt(x + r)} ${fmt(y + h)}`,
+        `Q ${fmt(x)} ${fmt(y + h)} ${fmt(x)} ${fmt(y + h - r)}`,
+        `L ${fmt(x)} ${fmt(y + r)}`,
+        `Q ${fmt(x)} ${fmt(y)} ${fmt(x + r)} ${fmt(y)}`,
+        'Z',
+      ].join(' ')
+    }
+    const innerX = clamp(x + Math.max(r * 0.9, hookSpan * 1.2), x + r + 4, x + w - r)
+    const tailLen = ty - (y + h)
+    const outerCtrlX = x
+    const outerCtrlY = y + h + tailLen * 0.35
+    const innerCtrlX = innerX - hookSpan * 0.48
+    const innerCtrlY = y + h + tailLen * 0.72
+    return [
+      `M ${fmt(x + r)} ${fmt(y)}`,
+      `L ${fmt(x + w - r)} ${fmt(y)}`,
+      `Q ${fmt(x + w)} ${fmt(y)} ${fmt(x + w)} ${fmt(y + r)}`,
+      `L ${fmt(x + w)} ${fmt(y + h - r)}`,
+      `Q ${fmt(x + w)} ${fmt(y + h)} ${fmt(x + w - r)} ${fmt(y + h)}`,
+      `L ${fmt(innerX)} ${fmt(y + h)}`,
+      `Q ${fmt(innerCtrlX)} ${fmt(innerCtrlY)} ${fmt(tx)} ${fmt(ty)}`,
+      `Q ${fmt(outerCtrlX)} ${fmt(outerCtrlY)} ${fmt(x)} ${fmt(outerDropY)}`,
+      `L ${fmt(x)} ${fmt(y + r)}`,
+      `Q ${fmt(x)} ${fmt(y)} ${fmt(x + r)} ${fmt(y)}`,
+      'Z',
+    ].join(' ')
+  }
+
+  return buildRoundedRectWithTailPath(x, y, w, h, r, tx, ty, true, true)
+}
+
 function buildPixelPath(
   x: number,
   y: number,
@@ -279,26 +406,39 @@ function buildPixelPath(
   ty: number,
   showTail: boolean,
 ): string {
-  const step = Math.round(clamp(Math.min(w, h) * 0.065, 5, 10))
+  const step = Math.round(clamp(Math.min(w, h) * 0.08, 7, 12))
   const cx = x + w / 2
   const cy = y + h / 2
   const { side, isOutside } = resolveTailEdge(cx, cy, w, h, tx, ty)
   const activeTail = showTail && isOutside
-  const tailHalf = step * 2
+  const baseHalf = step * 2
+  const midHalf = step * 1.5
+  const minCornerMargin = step * 4
 
   const parts: string[] = [
     `M ${fmt(x + step * 2)} ${fmt(y)}`,
   ]
 
-  // Top
+  // Top (strictly orthogonal stepped RPG pointer)
   if (activeTail && side === 'top') {
-    const anchor = Math.round(clamp(tx, x + step * 4, x + w - step * 4))
-    parts.push(`L ${fmt(anchor - tailHalf)} ${fmt(y)}`)
-    parts.push(`L ${fmt(anchor - tailHalf)} ${fmt(y - step)}`)
-    parts.push(`L ${fmt(tx)} ${fmt(y - step)}`)
-    parts.push(`L ${fmt(tx)} ${fmt(ty)}`)
-    parts.push(`L ${fmt(anchor + step)} ${fmt(ty)}`)
-    parts.push(`L ${fmt(anchor + step)} ${fmt(y)}`)
+    const anchor = Math.round(clamp(tx, x + minCornerMargin, x + w - minCornerMargin))
+    const midY = Math.round(Math.min(y - step, (y + ty) / 2))
+    const baseL = Math.round(Math.max(x + step * 2, anchor - baseHalf))
+    const baseR = Math.round(Math.min(x + w - step * 2, anchor + baseHalf))
+    const tipL = tx <= anchor ? Math.round(tx) : Math.round(Math.max(baseL, tx - step))
+    const tipR = tx <= anchor ? Math.round(Math.min(baseR, tx + step)) : Math.round(tx)
+    const midL = Math.round(Math.min(anchor - midHalf, tipL))
+    const midR = Math.round(Math.max(anchor + midHalf, tipR))
+    parts.push(`L ${fmt(baseL)} ${fmt(y)}`)
+    parts.push(`L ${fmt(baseL)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(midL)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(tipL)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(tipL)} ${fmt(ty)}`)
+    parts.push(`L ${fmt(tipR)} ${fmt(ty)}`)
+    parts.push(`L ${fmt(tipR)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(midR)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(baseR)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(baseR)} ${fmt(y)}`)
   }
   parts.push(`L ${fmt(x + w - step * 2)} ${fmt(y)}`)
   parts.push(`L ${fmt(x + w - step * 2)} ${fmt(y + step)}`)
@@ -306,12 +446,26 @@ function buildPixelPath(
   parts.push(`L ${fmt(x + w - step)} ${fmt(y + step * 2)}`)
   parts.push(`L ${fmt(x + w)} ${fmt(y + step * 2)}`)
 
-  // Right
+  // Right (strictly orthogonal stepped RPG pointer — zero diagonals)
   if (activeTail && side === 'right') {
-    const anchor = Math.round(clamp(ty, y + step * 4, y + h - step * 4))
-    parts.push(`L ${fmt(x + w)} ${fmt(anchor - tailHalf)}`)
-    parts.push(`L ${fmt(tx)} ${fmt(ty)}`)
-    parts.push(`L ${fmt(x + w)} ${fmt(anchor + tailHalf)}`)
+    const anchor = Math.round(clamp(ty, y + minCornerMargin, y + h - minCornerMargin))
+    const midX = Math.round(Math.max(x + w + step, (x + w + tx) / 2))
+    const baseT = Math.round(Math.max(y + step * 2, anchor - baseHalf))
+    const baseB = Math.round(Math.min(y + h - step * 2, anchor + baseHalf))
+    const tipT = ty <= anchor ? Math.round(ty) : Math.round(Math.max(baseT, ty - step))
+    const tipB = ty <= anchor ? Math.round(Math.min(baseB, ty + step)) : Math.round(ty)
+    const midT = Math.round(Math.min(anchor - midHalf, tipT))
+    const midB = Math.round(Math.max(anchor + midHalf, tipB))
+    parts.push(`L ${fmt(x + w)} ${fmt(baseT)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(baseT)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(midT)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(tipT)}`)
+    parts.push(`L ${fmt(tx)} ${fmt(tipT)}`)
+    parts.push(`L ${fmt(tx)} ${fmt(tipB)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(tipB)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(midB)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(baseB)}`)
+    parts.push(`L ${fmt(x + w)} ${fmt(baseB)}`)
   }
   parts.push(`L ${fmt(x + w)} ${fmt(y + h - step * 2)}`)
   parts.push(`L ${fmt(x + w - step)} ${fmt(y + h - step * 2)}`)
@@ -319,15 +473,26 @@ function buildPixelPath(
   parts.push(`L ${fmt(x + w - step * 2)} ${fmt(y + h - step)}`)
   parts.push(`L ${fmt(x + w - step * 2)} ${fmt(y + h)}`)
 
-  // Bottom
+  // Bottom (strictly orthogonal stepped RPG pointer)
   if (activeTail && side === 'bottom') {
-    const anchor = Math.round(clamp(tx, x + step * 4, x + w - step * 4))
-    parts.push(`L ${fmt(anchor + tailHalf)} ${fmt(y + h)}`)
-    parts.push(`L ${fmt(anchor + tailHalf)} ${fmt(y + h + step)}`)
-    parts.push(`L ${fmt(tx)} ${fmt(y + h + step)}`)
-    parts.push(`L ${fmt(tx)} ${fmt(ty)}`)
-    parts.push(`L ${fmt(anchor - step)} ${fmt(ty)}`)
-    parts.push(`L ${fmt(anchor - step)} ${fmt(y + h)}`)
+    const anchor = Math.round(clamp(tx, x + minCornerMargin, x + w - minCornerMargin))
+    const midY = Math.round(Math.max(y + h + step, (y + h + ty) / 2))
+    const baseR = Math.round(Math.min(x + w - step * 2, anchor + baseHalf))
+    const baseL = Math.round(Math.max(x + step * 2, anchor - baseHalf))
+    const tipR = tx >= anchor ? Math.round(tx) : Math.round(Math.min(baseR, tx + step))
+    const tipL = tx >= anchor ? Math.round(Math.max(baseL, tx - step)) : Math.round(tx)
+    const midR = Math.round(Math.max(anchor + midHalf, tipR))
+    const midL = Math.round(Math.min(anchor - midHalf, tipL))
+    parts.push(`L ${fmt(baseR)} ${fmt(y + h)}`)
+    parts.push(`L ${fmt(baseR)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(midR)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(tipR)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(tipR)} ${fmt(ty)}`)
+    parts.push(`L ${fmt(tipL)} ${fmt(ty)}`)
+    parts.push(`L ${fmt(tipL)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(midL)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(baseL)} ${fmt(midY)}`)
+    parts.push(`L ${fmt(baseL)} ${fmt(y + h)}`)
   }
   parts.push(`L ${fmt(x + step * 2)} ${fmt(y + h)}`)
   parts.push(`L ${fmt(x + step * 2)} ${fmt(y + h - step)}`)
@@ -335,12 +500,26 @@ function buildPixelPath(
   parts.push(`L ${fmt(x + step)} ${fmt(y + h - step * 2)}`)
   parts.push(`L ${fmt(x)} ${fmt(y + h - step * 2)}`)
 
-  // Left
+  // Left (strictly orthogonal stepped RPG pointer — zero diagonals)
   if (activeTail && side === 'left') {
-    const anchor = Math.round(clamp(ty, y + step * 4, y + h - step * 4))
-    parts.push(`L ${fmt(x)} ${fmt(anchor + tailHalf)}`)
-    parts.push(`L ${fmt(tx)} ${fmt(ty)}`)
-    parts.push(`L ${fmt(x)} ${fmt(anchor - tailHalf)}`)
+    const anchor = Math.round(clamp(ty, y + minCornerMargin, y + h - minCornerMargin))
+    const midX = Math.round(Math.min(x - step, (x + tx) / 2))
+    const baseB = Math.round(Math.min(y + h - step * 2, anchor + baseHalf))
+    const baseT = Math.round(Math.max(y + step * 2, anchor - baseHalf))
+    const tipB = ty >= anchor ? Math.round(ty) : Math.round(Math.min(baseB, ty + step))
+    const tipT = ty >= anchor ? Math.round(Math.max(baseT, ty - step)) : Math.round(ty)
+    const midB = Math.round(Math.max(anchor + midHalf, tipB))
+    const midT = Math.round(Math.min(anchor - midHalf, tipT))
+    parts.push(`L ${fmt(x)} ${fmt(baseB)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(baseB)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(midB)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(tipB)}`)
+    parts.push(`L ${fmt(tx)} ${fmt(tipB)}`)
+    parts.push(`L ${fmt(tx)} ${fmt(tipT)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(tipT)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(midT)}`)
+    parts.push(`L ${fmt(midX)} ${fmt(baseT)}`)
+    parts.push(`L ${fmt(x)} ${fmt(baseT)}`)
   }
   parts.push(`L ${fmt(x)} ${fmt(y + step * 2)}`)
   parts.push(`L ${fmt(x + step)} ${fmt(y + step * 2)}`)
@@ -400,12 +579,12 @@ export function computeBubbleGeometry(
       break
     }
     case 'manga': {
-      path = buildRoundedRectWithTailPath(x, y, w, h, 4, tx, ty, bubble.showTail, false)
+      path = buildMangaOvalWithTailPath(x, y, w, h, tx, ty, bubble.showTail)
       textBox = {
-        x: x + w * 0.09,
-        y: y + h * 0.1,
-        width: w * 0.82,
-        height: h * 0.8,
+        x: x + w * 0.14,
+        y: y + h * 0.16,
+        width: w * 0.72,
+        height: h * 0.68,
       }
       break
     }
@@ -415,8 +594,13 @@ export function computeBubbleGeometry(
       break
     }
     case 'chat-blue': {
-      const r = Math.min(24, w * 0.2, h * 0.35)
-      path = buildRoundedRectWithTailPath(x, y, w, h, r, tx, ty, bubble.showTail, true)
+      path = buildChatBubblePath(x, y, w, h, tx, ty, bubble.showTail)
+      textBox = {
+        x: x + w * 0.09,
+        y: y + h * 0.12,
+        width: w * 0.82,
+        height: h * 0.76,
+      }
       break
     }
     case 'pixel': {
@@ -457,61 +641,148 @@ export function computeBubbleGeometry(
   }
 }
 
+export function computeCutoutStrokeWidth(
+  depth: CutoutConfig['depth'],
+  canvasW: number,
+): number {
+  const ratio = depth === 'slim' ? 0.0085 : depth === 'big' ? 0.019 : 0.014
+  const minPx = depth === 'slim' ? 3 : depth === 'big' ? 5 : 4
+  return Math.max(minPx, Math.round(canvasW * ratio))
+}
+
 export function computeCutoutPaths(
   config: CutoutConfig,
   canvasW: number,
   canvasH: number,
 ): CutoutGeometry {
-  const depthRatio =
-    config.depth === 'slim' ? 0.08 : config.depth === 'big' ? 0.19 : 0.13
-  const barH = Math.round(canvasH * depthRatio)
-  const tailLen = Math.round(barH * 1.15)
-  const tailHalfW = Math.round(clamp(canvasW * 0.065, 22, 56))
-  const tailCenterX =
-    config.tailAlign === 'left'
-      ? Math.round(canvasW * 0.26)
-      : config.tailAlign === 'right'
-        ? Math.round(canvasW * 0.74)
-        : Math.round(canvasW * 0.5)
-  const tailTipX =
-    config.tailAlign === 'left'
-      ? tailCenterX - Math.round(tailHalfW * 0.45)
-      : config.tailAlign === 'right'
-        ? tailCenterX + Math.round(tailHalfW * 0.45)
-        : tailCenterX
+  const rx = canvasW / 2
+  const strokeW = computeCutoutStrokeWidth(config.depth, canvasW)
+  const edgeRatio =
+    config.depth === 'slim' ? 0 : config.depth === 'big' ? 0.03 : 0.015
+  const sagRatio =
+    config.depth === 'slim' ? 0.105 : config.depth === 'big' ? 0.145 : 0.125
+  const boxyBarRatio =
+    config.depth === 'slim' ? 0.09 : config.depth === 'big' ? 0.19 : 0.135
+  const tailLenRatio =
+    config.depth === 'slim' ? 0.11 : config.depth === 'big' ? 0.165 : 0.135
+
+  const edgeDepth = Math.round(canvasH * edgeRatio)
+  const sag = Math.max(14, Math.round(canvasH * sagRatio))
+  const barH = Math.round(canvasH * boxyBarRatio)
+  const tailLen = Math.max(16, Math.round(canvasH * tailLenRatio))
+  const tailHalfW = Math.round(clamp(canvasW * 0.072, 22, 64))
 
   const buildEdgeCutout = (isBottom: boolean): { fill: string; stroke: string } => {
-    const baseEdgeY = isBottom ? canvasH - barH : barH
-    const tipY = isBottom ? canvasH - barH - tailLen : barH + tailLen
     const outerY = isBottom ? canvasH : 0
 
-    const pLeft = clamp(tailCenterX - tailHalfW, 12, canvasW - 12)
-    const pRight = clamp(tailCenterX + tailHalfW, 12, canvasW - 12)
-
-    let innerCurve: string
     if (config.shape === 'rounded') {
-      const archDip = isBottom ? -Math.round(barH * 0.35) : Math.round(barH * 0.35)
-      const curveControlY = baseEdgeY + archDip
-      const ctrlTailY = (baseEdgeY + tipY) / 2
-      innerCurve = [
-        `M 0 ${fmt(baseEdgeY)}`,
-        `Q ${fmt(pLeft * 0.5)} ${fmt(curveControlY)} ${fmt(pLeft)} ${fmt(baseEdgeY)}`,
-        `Q ${fmt(pLeft)} ${fmt(ctrlTailY)} ${fmt(tailTipX)} ${fmt(tipY)}`,
-        `Q ${fmt(pRight)} ${fmt(ctrlTailY)} ${fmt(pRight)} ${fmt(baseEdgeY)}`,
-        `Q ${fmt((pRight + canvasW) / 2)} ${fmt(curveControlY)} ${fmt(canvasW)} ${fmt(baseEdgeY)}`,
-      ].join(' ')
-    } else {
-      innerCurve = [
-        `M 0 ${fmt(baseEdgeY)}`,
-        `L ${fmt(pLeft)} ${fmt(baseEdgeY)}`,
+      // Single continuous parabolic quadratic arch P0=(0,edgeY), P1=(rx,edgeY+2*dir*sag), P2=(W,edgeY)
+      // Split exactly at tL/tR via de Casteljau so left & right curves lie on the exact same parabola.
+      const edgeY = isBottom ? canvasH - edgeDepth : edgeDepth
+      const dir = isBottom ? -1 : 1
+      const p1y = edgeY + 2 * dir * sag
+      const arcY = (t: number): number => edgeY + 4 * dir * sag * t * (1 - t)
+
+      const isSlim = config.depth === 'slim'
+      const rawCenterX =
+        config.tailAlign === 'left'
+          ? canvasW * 0.25
+          : config.tailAlign === 'right'
+            ? canvasW * 0.75
+            : canvasW * 0.5
+      const pLeft = clamp(
+        rawCenterX - tailHalfW * (config.tailAlign === 'left' ? 0.85 : config.tailAlign === 'right' ? 1.1 : 0.95),
+        14,
+        canvasW - tailHalfW * 2 - 14,
+      )
+      const pRight = clamp(
+        rawCenterX + tailHalfW * (config.tailAlign === 'right' ? 0.85 : config.tailAlign === 'left' ? 1.1 : 0.95),
+        pLeft + 24,
+        canvasW - 14,
+      )
+      const tL = pLeft / canvasW
+      const tR = pRight / canvasW
+      const yLeft = arcY(tL)
+      const yRight = arcY(tR)
+
+      // Match viral templates: Slim = sleek inward-swept horn, Normal/Big = vertical outer shark-fin edge
+      let tailTipX: number
+      if (config.tailAlign === 'left') {
+        tailTipX = isSlim
+          ? Math.min(canvasW - 14, pRight + Math.round((pRight - pLeft) * 0.22))
+          : pLeft
+      } else if (config.tailAlign === 'right') {
+        tailTipX = isSlim
+          ? Math.max(14, pLeft - Math.round((pRight - pLeft) * 0.22))
+          : pRight
+      } else {
+        tailTipX = rx
+      }
+
+      const baseAnchorY = isBottom ? Math.min(yLeft, yRight) : Math.max(yLeft, yRight)
+      const tipY = clamp(baseAnchorY + dir * tailLen, canvasH * 0.1, canvasH * 0.9)
+
+      const leftCtrlX = rx * tL
+      const leftCtrlY = edgeY + 2 * dir * sag * tL
+      const rightCtrlX = rx * (1 + tR)
+      const rightCtrlY = p1y * (1 - tR) + edgeY * tR
+
+      const innerCurve = [
+        `M 0 ${fmt(edgeY)}`,
+        `Q ${fmt(leftCtrlX)} ${fmt(leftCtrlY)} ${fmt(pLeft)} ${fmt(yLeft)}`,
         `L ${fmt(tailTipX)} ${fmt(tipY)}`,
-        `L ${fmt(pRight)} ${fmt(baseEdgeY)}`,
-        `L ${fmt(canvasW)} ${fmt(baseEdgeY)}`,
+        `L ${fmt(pRight)} ${fmt(yRight)}`,
+        `Q ${fmt(rightCtrlX)} ${fmt(rightCtrlY)} ${fmt(canvasW)} ${fmt(edgeY)}`,
       ].join(' ')
+
+      const fill = `${innerCurve} L ${fmt(canvasW)} ${fmt(outerY)} L 0 ${fmt(outerY)} Z`
+      return { fill, stroke: innerCurve }
     }
 
-    const fill = `${innerCurve} L ${fmt(canvasW)} ${fmt(outerY)} L 0 ${fmt(outerY)} Z`
-    return { fill, stroke: innerCurve }
+    // Boxy comic strip: bold inset shoulders keep the entire black stroke visible inside canvas bounds
+    const sidePad = Math.max(4, Math.ceil(strokeW / 2))
+    const baseEdgeY = isBottom ? canvasH - barH : barH
+    const dir = isBottom ? -1 : 1
+    const cornerR = Math.round(clamp(barH * 0.62, 16, Math.min(canvasW * 0.1, barH)))
+    const tailCenterX =
+      config.tailAlign === 'left'
+        ? Math.round(canvasW * 0.23)
+        : config.tailAlign === 'right'
+          ? Math.round(canvasW * 0.77)
+          : Math.round(rx)
+    const pLeft = clamp(
+      tailCenterX - Math.round(tailHalfW * 0.85),
+      sidePad + cornerR + 8,
+      canvasW - sidePad - cornerR - 32,
+    )
+    const pRight = clamp(
+      tailCenterX + Math.round(tailHalfW * 0.85),
+      pLeft + 24,
+      canvasW - sidePad - cornerR - 8,
+    )
+    const tailTipX =
+      config.tailAlign === 'left'
+        ? pLeft + Math.round((pRight - pLeft) * 0.15)
+        : config.tailAlign === 'right'
+          ? pRight - Math.round((pRight - pLeft) * 0.15)
+          : tailCenterX
+    const tipY = clamp(baseEdgeY + dir * tailLen, canvasH * 0.1, canvasH * 0.9)
+    const shoulderY = baseEdgeY - dir * cornerR
+
+    const strokeCurve = [
+      `M ${fmt(sidePad)} ${fmt(outerY)}`,
+      `L ${fmt(sidePad)} ${fmt(shoulderY)}`,
+      `Q ${fmt(sidePad)} ${fmt(baseEdgeY)} ${fmt(sidePad + cornerR)} ${fmt(baseEdgeY)}`,
+      `L ${fmt(pLeft)} ${fmt(baseEdgeY)}`,
+      `L ${fmt(tailTipX)} ${fmt(tipY)}`,
+      `L ${fmt(pRight)} ${fmt(baseEdgeY)}`,
+      `L ${fmt(canvasW - sidePad - cornerR)} ${fmt(baseEdgeY)}`,
+      `Q ${fmt(canvasW - sidePad)} ${fmt(baseEdgeY)} ${fmt(canvasW - sidePad)} ${fmt(shoulderY)}`,
+      `L ${fmt(canvasW - sidePad)} ${fmt(outerY)}`,
+    ].join(' ')
+
+    const fill = `${strokeCurve} Z`
+    return { fill, stroke: strokeCurve }
   }
 
   const hasTop = config.position === 'top' || config.position === 'both'

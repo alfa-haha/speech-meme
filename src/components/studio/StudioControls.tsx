@@ -38,19 +38,19 @@ function CutoutShapeIcon({
     <svg viewBox="0 0 40 20" className="h-4 w-8 shrink-0" aria-hidden="true">
       {shape === 'rounded' ? (
         <path
-          d="M 3 3 H 37 V 9 Q 37 14 31 14 H 19 L 13 19 L 14 14 H 9 Q 3 14 3 9 Z"
+          d="M 2 3 A 20 8 0 0 0 11 10.1 L 12 18 L 18 10.8 A 20 8 0 0 0 38 3 Z"
           fill={fill}
           stroke={stroke}
-          strokeWidth="2"
+          strokeWidth="1.9"
           strokeLinejoin="round"
         />
       ) : (
         <path
-          d="M 3 3 H 37 V 14 H 19 L 13 19 L 14 14 H 3 Z"
+          d="M 2 2 V 8 Q 2 12 6 12 H 11 L 12 18 L 17 12 H 34 Q 38 12 38 8 V 2 Z"
           fill={fill}
           stroke={stroke}
-          strokeWidth="2"
-          strokeLinejoin="miter"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
         />
       )}
     </svg>
@@ -90,11 +90,11 @@ function MiniBubbleIcon({ styleId }: { styleId: BubbleStyleId }) {
     return (
       <svg viewBox="0 0 36 28" className="h-6 w-8 drop-shadow-[0_1px_0_rgba(11,12,16,0.35)]">
         <path
-          d="M 5 5 H 31 V 20 H 19 L 13 26 L 14 20 H 5 Z"
+          d="M 18 20 A 14 8.5 0 1 1 13.5 19.55 Q 11 22.5 9.5 25.5 Q 14.5 22.5 18 20 Z"
           fill="#FFFFFF"
           stroke="#0B0C10"
-          strokeWidth="2.4"
-          strokeLinejoin="miter"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
         />
       </svg>
     )
@@ -115,17 +115,14 @@ function MiniBubbleIcon({ styleId }: { styleId: BubbleStyleId }) {
   }
   if (styleId === 'chat-blue') {
     return (
-      <svg viewBox="0 0 36 28" className="h-6 w-8 drop-shadow-[0_1px_0_rgba(11,12,16,0.35)]">
+      <svg viewBox="0 0 36 28" className="h-6 w-8 drop-shadow-[0_1px_0_rgba(11,12,16,0.22)]">
         <path
-          d="M 9 5 H 27 Q 32 5 32 10 V 15 Q 32 20 27 20 H 18 L 12 26 L 13 20 H 9 Q 4 20 4 15 V 10 Q 4 5 9 5 Z"
-          fill="#3B82F6"
-          stroke="#0B0C10"
-          strokeWidth="2.2"
-          strokeLinejoin="round"
+          d="M 11 5 H 25 Q 32 5 32 12 V 13 Q 32 20 25 20 H 12 Q 7.5 23 4 24.5 Q 5.2 20 5.2 15 V 12 Q 5.2 5 11 5 Z"
+          fill="#007AFF"
         />
-        <circle cx="13" cy="12.5" r="1.5" fill="#FFFFFF" />
-        <circle cx="18" cy="12.5" r="1.5" fill="#FFFFFF" />
-        <circle cx="23" cy="12.5" r="1.5" fill="#FFFFFF" />
+        <circle cx="13.5" cy="12.5" r="1.5" fill="#FFFFFF" />
+        <circle cx="18.5" cy="12.5" r="1.5" fill="#FFFFFF" />
+        <circle cx="23.5" cy="12.5" r="1.5" fill="#FFFFFF" />
       </svg>
     )
   }
@@ -339,13 +336,41 @@ export default function StudioControls({
       })
       return
     }
+    const patch: Partial<Omit<BubbleItem, 'id'>> = {
+      style: styleId,
+      showTail: styleId === 'caption' ? false : true,
+    }
+    const wasDefaultChat =
+      selectedBubble.style === 'chat-blue' &&
+      selectedBubble.bgColor.toUpperCase() === '#007AFF' &&
+      selectedBubble.strokeWidth === 0
+
+    if (styleId === 'chat-blue') {
+      patch.font = 'clean'
+      patch.bgColor = '#007AFF'
+      patch.textColor = '#FFFFFF'
+      patch.borderColor = '#005EC4'
+      patch.strokeWidth = 0
+    } else if (wasDefaultChat) {
+      patch.bgColor = '#FFFFFF'
+      patch.textColor = '#111827'
+      patch.borderColor = '#111827'
+      patch.strokeWidth = styleId === 'whisper' ? 2 : 4
+    }
+
+    if (styleId === 'pixel') {
+      patch.font = 'pixel'
+    } else if (styleId === 'manga') {
+      patch.font = 'manga'
+      if (!wasDefaultChat && (selectedBubble.strokeWidth === 6 || selectedBubble.strokeWidth === 0)) {
+        patch.strokeWidth = 4
+      }
+    }
+
     dispatch({
       type: 'UPDATE_BUBBLE',
       id: selectedBubble.id,
-      patch: {
-        style: styleId,
-        showTail: styleId === 'caption' ? false : true,
-      },
+      patch,
     })
   }
 
@@ -436,7 +461,7 @@ export default function StudioControls({
             <>
               <div className="space-y-1">
                 <span className={sectionHeadingClass}>Font</span>
-                <div className="grid grid-cols-4 gap-1.5">
+                <div className="grid grid-cols-5 gap-1">
                   {(Object.keys(FONT_STACKS) as BubbleFontId[]).map((fontId) => (
                     <button
                       key={fontId}
@@ -448,7 +473,7 @@ export default function StudioControls({
                           patch: { font: fontId },
                         })
                       }
-                      className={`rounded-lg px-2 py-1 transition-all ${
+                      className={`rounded-lg px-1 py-1 text-[11px] whitespace-nowrap transition-all ${
                         selectedBubble.font === fontId
                           ? optionActiveLimeClass
                           : optionInactiveClass
@@ -521,11 +546,12 @@ export default function StudioControls({
             </div>
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className={sectionHeadingClass}>Stroke</span>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-4 gap-1">
               {(
                 [
+                  { value: 0, label: 'None' },
                   { value: 2, label: 'Thin' },
                   { value: 4, label: 'Med' },
                   { value: 6, label: 'Bold' },
@@ -541,7 +567,7 @@ export default function StudioControls({
                       patch: { strokeWidth: sw.value },
                     })
                   }
-                  className={`rounded-lg px-2.5 py-1 transition-all ${
+                  className={`rounded-lg px-2 py-1 text-[11px] whitespace-nowrap transition-all ${
                     selectedBubble.strokeWidth === sw.value
                       ? optionActiveLimeClass
                       : optionInactiveClass

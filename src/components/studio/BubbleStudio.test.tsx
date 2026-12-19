@@ -80,7 +80,9 @@ describe('BubbleStudio dual-mode isolation & Dropzone-First', () => {
     fireEvent.click(screen.getByRole('button', { name: /Discord Cutout/i }))
     expect(screen.queryByRole('button', { name: /Add Bubble/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Transparent BG/i })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Discord Frame/i })).toBeInTheDocument()
+    const discordFrameBtn = screen.getByRole('button', { name: /Discord Frame/i })
+    expect(discordFrameBtn).toBeInTheDocument()
+    expect(discordFrameBtn).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('restores saved mode only on home and ignores saved preference on vertical tool pages', () => {

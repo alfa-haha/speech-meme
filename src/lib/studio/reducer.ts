@@ -75,15 +75,17 @@ function createStarterBubble(style: BubbleStyleId): BubbleItem {
   const font: BubbleFontId =
     style === 'manga'
       ? 'manga'
-      : style === 'chat-blue'
-        ? 'clean'
-        : style === 'pixel' || style === 'classic' || style === 'shout'
-          ? 'meme'
-          : 'comic'
+      : style === 'pixel'
+        ? 'pixel'
+        : style === 'chat-blue'
+          ? 'clean'
+          : style === 'classic' || style === 'shout'
+            ? 'meme'
+            : 'comic'
 
   const isChatBlue = style === 'chat-blue'
   const strokeWidth: StrokeWeight =
-    style === 'manga' ? 6 : style === 'chat-blue' || style === 'whisper' ? 2 : 4
+    isChatBlue ? 0 : style === 'whisper' ? 2 : 4
 
   return {
     id: createBubbleId(),
@@ -93,13 +95,13 @@ function createStarterBubble(style: BubbleStyleId): BubbleItem {
     y: 22,
     width: 48,
     height: 22,
-    tailTip: { x: 44, y: 47 },
+    tailTip: isChatBlue ? { x: 28, y: 46 } : { x: 44, y: 47 },
     showTail: style !== 'caption',
     font,
     fontSize: 28,
-    bgColor: isChatBlue ? '#2563EB' : '#FFFFFF',
+    bgColor: isChatBlue ? '#007AFF' : '#FFFFFF',
     textColor: isChatBlue ? '#FFFFFF' : '#111827',
-    borderColor: isChatBlue ? '#1E40AF' : '#111827',
+    borderColor: isChatBlue ? '#005EC4' : '#111827',
     strokeWidth,
     opacity: 1,
     flipX: false,
@@ -148,7 +150,7 @@ export function buildDocumentFromPreset(preset: PagePresetConfig): StudioDocumen
       ...DEFAULT_CUTOUT_CONFIG,
       ...(preset.initialCutout ?? {}),
     },
-    discordPreview: preset.defaultMode === 'discord-cutout',
+    discordPreview: false,
     defaultBubbleStyle,
   }
 }

@@ -1,5 +1,5 @@
 import { GIFEncoder, applyPalette, quantize } from 'gifenc'
-import { renderCompositionToCanvas } from './renderCanvas'
+import { ensureBubbleFontsLoaded, renderCompositionToCanvas } from './renderCanvas'
 import type { StudioDocumentState } from './types'
 
 export interface StudioExportResult {
@@ -66,6 +66,7 @@ export async function exportStudioPNG(
   state: StudioDocumentState,
   multiplier = 2,
 ): Promise<StudioExportResult> {
+  await ensureBubbleFontsLoaded(state)
   const bg = await resolveExportSource(state)
   const { w, h } = getExportDimensions(state, multiplier)
   const canvas = renderCompositionToCanvas(state, bg, {
@@ -97,6 +98,7 @@ export async function exportStudioStaticGIF(
   state: StudioDocumentState,
   maxWidth = 720,
 ): Promise<StudioExportResult> {
+  await ensureBubbleFontsLoaded(state)
   const bg = await resolveExportSource(state)
   const aspect = (state.media.height || 600) / Math.max(1, state.media.width || 800)
   const targetWidth = Math.min(maxWidth, Math.max(320, state.media.width || 800))

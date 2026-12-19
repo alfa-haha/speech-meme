@@ -10,8 +10,8 @@ export type BubbleStyleId =
   | 'pixel'
   | 'caption'
 
-export type BubbleFontId = 'meme' | 'comic' | 'manga' | 'clean'
-export type StrokeWeight = 2 | 4 | 6
+export type BubbleFontId = 'meme' | 'comic' | 'manga' | 'clean' | 'pixel'
+export type StrokeWeight = 0 | 2 | 4 | 6
 
 export const MAX_BUBBLES = 4
 
@@ -157,10 +157,10 @@ export const BUBBLE_THEMES: BubbleThemeOption[] = [
   {
     id: 'chat-blue',
     label: 'Chat Blue',
-    bgColor: '#2563EB',
+    bgColor: '#007AFF',
     textColor: '#FFFFFF',
-    borderColor: '#1E40AF',
-    swatchClass: 'bg-blue-600 border-blue-300',
+    borderColor: '#005EC4',
+    swatchClass: 'bg-[#007AFF] border-white/70',
   },
   {
     id: 'transparent-tint',
@@ -172,26 +172,51 @@ export const BUBBLE_THEMES: BubbleThemeOption[] = [
   },
 ]
 
-export const FONT_STACKS: Record<BubbleFontId, { label: string; family: string; weight: number }> = {
+export interface BubbleFontMeta {
+  label: string
+  cssVar: string
+  family: string
+  canvasFallback: string
+  weight: number
+  fontSizeScale?: number
+}
+
+export const FONT_STACKS: Record<BubbleFontId, BubbleFontMeta> = {
   meme: {
     label: 'Meme',
-    family: 'Impact, "Arial Black", "Helvetica Neue", Arial, sans-serif',
-    weight: 800,
+    cssVar: '--font-meme',
+    family: 'var(--font-meme), Impact, "Arial Black", "Helvetica Neue", Arial, sans-serif',
+    canvasFallback: 'Impact, "Arial Black", "Helvetica Neue", Arial, sans-serif',
+    weight: 400,
   },
   comic: {
     label: 'Comic',
-    family: '"Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive, sans-serif',
+    cssVar: '--font-comic',
+    family: 'var(--font-comic), "Comic Sans MS", "Chalkboard SE", cursive, sans-serif',
+    canvasFallback: '"Comic Sans MS", "Chalkboard SE", cursive, sans-serif',
     weight: 700,
   },
   manga: {
     label: 'Manga',
-    family: '"Trebuchet MS", "Arial Narrow", Arial, sans-serif',
-    weight: 800,
+    cssVar: '--font-manga',
+    family: 'var(--font-manga), Impact, "Arial Narrow", Arial, sans-serif',
+    canvasFallback: 'Impact, "Arial Narrow", Arial, sans-serif',
+    weight: 400,
   },
   clean: {
     label: 'Clean',
-    family: 'Inter, system-ui, -apple-system, sans-serif',
+    cssVar: '--font-sans',
+    family: 'var(--font-sans), system-ui, -apple-system, sans-serif',
+    canvasFallback: 'system-ui, -apple-system, Arial, sans-serif',
     weight: 600,
+  },
+  pixel: {
+    label: 'Pixel',
+    cssVar: '--font-pixel',
+    family: 'var(--font-pixel), ui-monospace, "Courier New", monospace',
+    canvasFallback: 'ui-monospace, "Courier New", monospace',
+    weight: 400,
+    fontSizeScale: 0.68,
   },
 }
 

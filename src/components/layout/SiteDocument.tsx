@@ -1,6 +1,14 @@
 /* eslint-disable @next/next/no-head-element -- this component is the shared App Router root document */
 import type { Metadata } from 'next'
-import { Bricolage_Grotesque, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
+import {
+  Anton,
+  Bangers,
+  Bricolage_Grotesque,
+  Comic_Neue,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+  Press_Start_2P,
+} from 'next/font/google'
 import Header from '@/components/ui/Header'
 import Footer from '@/components/ui/Footer'
 import BackToTop from '@/components/ui/BackToTop'
@@ -31,6 +39,38 @@ const monoFont = JetBrains_Mono({
   weight: ['600', '700'],
   display: 'swap',
   variable: '--font-mono',
+})
+
+const memeFont = Anton({
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  preload: false,
+  variable: '--font-meme',
+})
+
+const comicFont = Comic_Neue({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-comic',
+})
+
+const mangaFont = Bangers({
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  preload: false,
+  variable: '--font-manga',
+})
+
+const pixelFont = Press_Start_2P({
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  preload: false,
+  variable: '--font-pixel',
 })
 
 export const siteMetadata: Metadata = {
@@ -84,7 +124,7 @@ export default function SiteDocument({
   return (
     <html
       lang={lang}
-      className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable}`}
+      className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable} ${memeFont.variable} ${comicFont.variable} ${mangaFont.variable} ${pixelFont.variable}`}
       suppressHydrationWarning
     >
       <head>

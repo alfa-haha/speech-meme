@@ -3,8 +3,9 @@ import {
   computeBubbleGeometry,
   computeContentBoundingBox,
   computeCutoutPaths,
+  computeCutoutStrokeWidth,
 } from './svgGeometry'
-import { BUBBLE_STYLES, DEFAULT_CUTOUT_CONFIG, type BubbleItem } from './types'
+import { BUBBLE_STYLES, DEFAULT_CUTOUT_CONFIG, FONT_STACKS, type BubbleItem } from './types'
 
 const baseBubble: BubbleItem = {
   id: 'b-1',
@@ -68,6 +69,15 @@ describe('svgGeometry', () => {
     const topOnly = computeCutoutPaths(DEFAULT_CUTOUT_CONFIG, 800, 600)
     expect(topOnly.topPath).not.toBeNull()
     expect(topOnly.bottomPath).toBeNull()
+    expect(topOnly.topPath).toContain('Q ')
+
+    expect(computeCutoutStrokeWidth('slim', 800)).toBeLessThan(
+      computeCutoutStrokeWidth('normal', 800),
+    )
+    expect(computeCutoutStrokeWidth('normal', 800)).toBeLessThan(
+      computeCutoutStrokeWidth('big', 800),
+    )
+    expect(computeCutoutStrokeWidth('big', 800)).toBe(15)
 
     const both = computeCutoutPaths(
       { ...DEFAULT_CUTOUT_CONFIG, position: 'both', shape: 'boxy', tailAlign: 'right' },
@@ -76,6 +86,46 @@ describe('svgGeometry', () => {
     )
     expect(both.topPath).not.toBeNull()
     expect(both.bottomPath).not.toBeNull()
+    expect(both.topPath).toContain('Q ')
+    expect(both.bottomPath).toContain('Q ')
+  })
+
+  it('draws manga as an oval arc and pixel tails orthogonally on all 4 sides', () => {
+    const mangaGeo = computeBubbleGeometry(
+      { ...baseBubble, style: 'manga', showTail: true },
+      800,
+      600,
+    )
+    expect(mangaGeo.path).toContain('A ')
+
+    const tips = [
+      { x: 50, y: 5 },
+      { x: 92, y: 40 },
+      { x: 50, y: 85 },
+      { x: 8, y: 40 },
+    ]
+    for (const tip of tips) {
+      const pixelGeo = computeBubbleGeometry(
+        { ...baseBubble, style: 'pixel', tailTip: tip, showTail: true },
+        800,
+        600,
+      )
+      const coords = Array.from(pixelGeo.path.matchAll(/[ML]\s+(-?[\d.]+)\s+(-?[\d.]+)/g)).map(
+        (m) => [Number(m[1]), Number(m[2])] as const,
+      )
+      expect(coords.length).toBeGreaterThan(8)
+      for (let i = 1; i < coords.length; i++) {
+        const [x0, y0] = coords[i - 1]
+        const [x1, y1] = coords[i]
+        expect(Math.abs(x1 - x0) < 0.01 || Math.abs(y1 - y0) < 0.01).toBe(true)
+      }
+    }
+  })
+
+  it('exposes all 5 self-hosted bubble fonts including pixel', () => {
+    expect(Object.keys(FONT_STACKS)).toEqual(['meme', 'comic', 'manga', 'clean', 'pixel'])
+    expect(FONT_STACKS.manga.family).not.toContain('Trebuchet')
+    expect(FONT_STACKS.pixel.cssVar).toBe('--font-pixel')
   })
 
   it('computes tight bounding box covering bubble and tail tip', () => {

@@ -2,8 +2,50 @@ import {
   computeBubbleGeometry,
   computeContentBoundingBox,
   computeCutoutPaths,
+  computeCutoutStrokeWidth,
 } from './svgGeometry'
-import { FONT_STACKS, type BubbleItem, type StudioDocumentState } from './types'
+import {
+  FONT_STACKS,
+  type BubbleFontId,
+  type BubbleItem,
+  type StudioDocumentState,
+} from './types'
+
+export function resolveCanvasFontFamily(fontId: BubbleFontId): string {
+  const meta = FONT_STACKS[fontId]
+  if (typeof window !== 'undefined' && typeof getComputedStyle === 'function') {
+    const cssValue = getComputedStyle(document.documentElement)
+      .getPropertyValue(meta.cssVar)
+      .trim()
+    if (cssValue) {
+      return `${cssValue}, ${meta.canvasFallback}`
+    }
+  }
+  return meta.canvasFallback
+}
+
+export async function ensureBubbleFontsLoaded(state: StudioDocumentState): Promise<void> {
+  if (state.mode !== 'free-bubbles' || typeof document === 'undefined' || !('fonts' in document)) {
+    return
+  }
+  const uniqueFonts = new Set(state.bubbles.map((b) => b.font))
+  if (uniqueFonts.size === 0) return
+
+  const tasks: Promise<unknown>[] = []
+  for (const fontId of uniqueFonts) {
+    const meta = FONT_STACKS[fontId]
+    const family = resolveCanvasFontFamily(fontId)
+    if (typeof document.fonts.load === 'function') {
+      tasks.push(document.fonts.load(`${meta.weight} 28px ${family}`).catch(() => undefined))
+    }
+  }
+  if (tasks.length > 0) {
+    await Promise.all(tasks)
+  }
+  if (document.fonts.ready) {
+    await document.fonts.ready.catch(() => undefined)
+  }
+}
 
 export interface RenderOptions {
   targetWidth?: number
@@ -74,7 +116,8 @@ function drawBubbleOnContext(
 ): void {
   const geo = computeBubbleGeometry(bubble, canvasW, canvasH)
   const scaleFactor = canvasW / 800
-  const scaledStroke = Math.max(1.5, bubble.strokeWidth * scaleFactor)
+  const hasStroke = bubble.strokeWidth > 0 && bubble.borderColor !== 'transparent'
+  const scaledStroke = hasStroke ? Math.max(1.5, bubble.strokeWidth * scaleFactor) : 0
 
   ctx.save()
   ctx.globalAlpha = bubble.opacity
@@ -84,31 +127,37 @@ function drawBubbleOnContext(
     ctx.fillStyle = bubble.bgColor
     ctx.fill(path2d)
 
-    ctx.lineWidth = scaledStroke
-    ctx.strokeStyle = bubble.borderColor
-    ctx.lineJoin = 'round'
-    ctx.lineCap = 'round'
-    if (geo.strokeDasharray) {
-      ctx.setLineDash([9 * scaleFactor, 6 * scaleFactor])
+    if (hasStroke) {
+      ctx.lineWidth = scaledStroke
+      ctx.strokeStyle = bubble.borderColor
+      ctx.lineJoin = bubble.style === 'pixel' ? 'miter' : 'round'
+      ctx.lineCap = bubble.style === 'pixel' ? 'square' : 'round'
+      if (geo.strokeDasharray) {
+        ctx.setLineDash([9 * scaleFactor, 6 * scaleFactor])
+      }
+      ctx.stroke(path2d)
+      ctx.setLineDash([])
     }
-    ctx.stroke(path2d)
-    ctx.setLineDash([])
 
     for (const c of geo.extraCircles) {
       ctx.beginPath()
       ctx.arc(c.cx, c.cy, c.r, 0, Math.PI * 2)
       ctx.fillStyle = bubble.bgColor
       ctx.fill()
-      ctx.strokeStyle = bubble.borderColor
-      ctx.lineWidth = scaledStroke
-      ctx.stroke()
+      if (hasStroke) {
+        ctx.strokeStyle = bubble.borderColor
+        ctx.lineWidth = scaledStroke
+        ctx.stroke()
+      }
     }
   }
 
   const trimmed = bubble.text.trim()
   if (trimmed.length > 0) {
     const fontMeta = FONT_STACKS[bubble.font]
-    let fontSize = Math.max(12, Math.round(bubble.fontSize * scaleFactor))
+    const canvasFontFamily = resolveCanvasFontFamily(bubble.font)
+    const fontScale = fontMeta.fontSizeScale ?? 1
+    let fontSize = Math.max(10, Math.round(bubble.fontSize * fontScale * scaleFactor))
     const padX = Math.max(8, geo.textBox.width * 0.06)
     const availW = Math.max(24, geo.textBox.width - padX * 2)
     const availH = Math.max(20, geo.textBox.height)
@@ -118,16 +167,16 @@ function drawBubbleOnContext(
 
     // Auto-fit font size down if text overflows vertically
     for (let attempt = 0; attempt < 10; attempt++) {
-      ctx.font = `${fontMeta.weight} ${fontSize}px ${fontMeta.family}`
+      ctx.font = `${fontMeta.weight} ${fontSize}px ${canvasFontFamily}`
       lines = wrapTextLines(bubble.text, availW, (seg) => ctx.measureText(seg).width)
       lineHeight = fontSize * 1.18
-      if (lines.length * lineHeight <= availH || fontSize <= 11) {
+      if (lines.length * lineHeight <= availH || fontSize <= 10) {
         break
       }
-      fontSize = Math.max(11, Math.floor(fontSize * 0.88))
+      fontSize = Math.max(10, Math.floor(fontSize * 0.88))
     }
 
-    ctx.font = `${fontMeta.weight} ${fontSize}px ${fontMeta.family}`
+    ctx.font = `${fontMeta.weight} ${fontSize}px ${canvasFontFamily}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
 
@@ -193,9 +242,11 @@ export function renderCompositionToCanvas(
     } else {
       ctx.save()
       ctx.fillStyle = '#FFFFFF'
-      ctx.strokeStyle = '#111827'
-      ctx.lineWidth = Math.max(2, Math.round((width / 800) * 4))
-      ctx.lineJoin = 'round'
+      ctx.strokeStyle = '#000000'
+      ctx.lineWidth = computeCutoutStrokeWidth(state.cutout.depth, width)
+      ctx.lineJoin = 'miter'
+      ctx.miterLimit = 6
+      ctx.lineCap = 'butt'
       for (const p of paths) {
         ctx.fill(new Path2D(p))
       }

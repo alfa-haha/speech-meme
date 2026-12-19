@@ -392,7 +392,14 @@ export function bubbleAssetToPreset(asset: BubblePngAsset): PagePresetConfig {
         height: 30,
         tailTip: asset.tailTip,
         showTail: asset.showTail,
-        font: asset.style === 'manga' ? 'manga' : asset.style === 'chat-blue' ? 'clean' : 'comic',
+        font:
+          asset.style === 'manga'
+            ? 'manga'
+            : asset.style === 'pixel'
+              ? 'pixel'
+              : asset.style === 'chat-blue'
+                ? 'clean'
+                : 'comic',
         fontSize: 30,
         bgColor: asset.themeId === 'clear' ? 'rgba(255, 255, 255, 0.2)' : asset.bgColor,
         textColor: asset.textColor,

@@ -1,6 +1,6 @@
 import { decompressFrames, parseGIF } from 'gifuct-js'
 import { GIFEncoder, applyPalette, quantize } from 'gifenc'
-import { renderCompositionToCanvas } from './renderCanvas'
+import { ensureBubbleFontsLoaded, renderCompositionToCanvas } from './renderCanvas'
 import type { StudioExportResult } from './export'
 import type { GifFrameData, StudioDocumentState } from './types'
 
@@ -296,6 +296,8 @@ export async function exportStudioAnimatedGIF(
   if (state.media.kind !== 'gif' || state.media.frames.length === 0) {
     throw new Error('Animated GIF export requires multi-frame GIF media')
   }
+
+  await ensureBubbleFontsLoaded(state)
 
   const frames = state.media.frames
   const srcW = state.media.width || frames[0].width || GIF_MAX_WIDTH
