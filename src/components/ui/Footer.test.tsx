@@ -13,5 +13,8 @@ describe('Footer', () => {
     const rel = supportLink.getAttribute('rel') ?? ''
     expect(rel).toContain('noopener')
     expect(rel).toContain('noreferrer')
+
+    const changelogLink = screen.getByRole('link', { name: 'Changelog' })
+    expect(changelogLink.getAttribute('href')?.replace(/\/+$/, '')).toBe('/changelog')
   })
 })

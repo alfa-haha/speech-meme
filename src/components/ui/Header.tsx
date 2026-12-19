@@ -13,15 +13,15 @@ interface HeaderProps {
 export default function Header({ lang = 'en' }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const pathname = usePathname()
-  const startEditingHref = pathname === '/' ? '#bubble-studio' : '/#bubble-studio'
-  const startEditingLabel = lang === 'es' ? 'Empezar a editar' : 'Start Editing'
+  const supportHref = 'https://ko-fi.com/alfahaha'
+  const supportFullLabel = lang === 'es' ? 'Apoyar SpeechMeme' : 'Support SpeechMeme'
 
   const navigation = [
+    { name: 'Discord Cutout', href: '/discord-speech-bubble-maker/' },
     { name: 'Thought', href: '/thought-bubble-generator/' },
     { name: 'Manga', href: '/manga-speech-bubble-generator/' },
     { name: 'GIF Maker', href: '/speech-bubble-gif-maker/' },
     { name: 'PNGs', badge: '80+', href: '/speech-bubble-png/' },
-    { name: 'Templates', href: '/templates/' },
   ]
 
   const isActiveRoute = (href: string) => {
@@ -49,14 +49,14 @@ export default function Header({ lang = 'en' }: HeaderProps) {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-6 lg:space-x-7">
+          <div className="hidden lg:flex items-center space-x-6 xl:space-x-7">
             {navigation.map((item) => {
               const active = isActiveRoute(item.href)
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex items-center gap-1.5 text-sm font-semibold transition-colors py-2 focus-ring rounded-md ${
+                  className={`inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap transition-colors py-2 focus-ring rounded-md ${
                     active
                       ? 'text-[var(--text-primary)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -77,14 +77,17 @@ export default function Header({ lang = 'en' }: HeaderProps) {
           <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle />
 
-            <Link
-              href={startEditingHref}
-              className="hidden md:inline-flex btn-arcade-lime !h-9 !px-3.5 !text-xs whitespace-nowrap focus-ring"
+            <a
+              href={supportHref}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              aria-label={supportFullLabel}
+              className="hidden lg:inline-flex btn-arcade-lime !h-9 !px-3.5 !text-xs whitespace-nowrap focus-ring"
             >
-              {startEditingLabel}
-            </Link>
+              <span>{supportFullLabel} 🍰</span>
+            </a>
 
-            <div className="md:hidden">
+            <div className="lg:hidden">
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -115,7 +118,7 @@ export default function Header({ lang = 'en' }: HeaderProps) {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden" id="mobile-primary-menu">
+          <div className="lg:hidden" id="mobile-primary-menu">
             <div className="px-3 pt-2.5 pb-3.5 space-y-1 bg-[var(--bg-card)] border-2 border-[var(--border-subtle)] rounded-2xl mt-2 mb-3 shadow-xl">
               {navigation.map((item) => {
                 const active = isActiveRoute(item.href)
@@ -139,13 +142,15 @@ export default function Header({ lang = 'en' }: HeaderProps) {
                   </Link>
                 )
               })}
-              <Link
-                href={startEditingHref}
+              <a
+                href={supportHref}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
                 className="btn-arcade-lime w-full !h-10 !text-sm mt-2 focus-ring"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                {startEditingLabel}
-              </Link>
+                {supportFullLabel} 🍰
+              </a>
             </div>
           </div>
         )}

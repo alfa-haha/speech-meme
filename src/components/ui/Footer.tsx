@@ -210,6 +210,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/changelog/" className={linkClass}>
+                  Changelog
+                </Link>
+              </li>
+              <li>
                 <Link href="/privacy/" className={linkClass}>
                   Privacy
                 </Link>

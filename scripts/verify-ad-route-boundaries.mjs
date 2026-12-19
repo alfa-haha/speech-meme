@@ -30,6 +30,7 @@ if (!/frame-src[^;]*'self'/.test(securityHeaders)) {
 const adEligibleRoutes = [
   'out/index.html',
   'out/about/index.html',
+  'out/changelog/index.html',
   'out/terms/index.html',
   'out/discord-speech-bubble-maker/index.html',
   'out/add-speech-bubble-to-image/index.html',

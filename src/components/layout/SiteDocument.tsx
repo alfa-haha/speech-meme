@@ -43,12 +43,14 @@ export const siteMetadata: Metadata = {
   authors: [{ name: 'SpeechMeme' }],
   icons: {
     icon: [
-      { url: '/brand/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/brand/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-      { url: '/brand/favicon.ico' },
+      { url: '/brand/favicon.svg?v=2', type: 'image/svg+xml' },
+      { url: '/brand/favicon-48x48.png?v=2', sizes: '48x48', type: 'image/png' },
+      { url: '/brand/favicon-32x32.png?v=2', sizes: '32x32', type: 'image/png' },
+      { url: '/brand/favicon-16x16.png?v=2', sizes: '16x16', type: 'image/png' },
+      { url: '/brand/favicon.ico?v=2' },
     ],
-    apple: '/brand/apple-touch-icon.png',
-    shortcut: '/brand/favicon.ico',
+    apple: '/brand/apple-touch-icon.png?v=2',
+    shortcut: '/brand/favicon.ico?v=2',
   },
   robots: {
     index: true,

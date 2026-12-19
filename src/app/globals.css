@@ -200,84 +200,86 @@ html[data-theme='paper'] .brand-meme-badge {
   color: #B8FF01;
 }
 
-.btn-arcade-lime {
-  background-color: var(--cta-lime);
-  color: #0B0C10;
-  border: 2.5px solid #0B0C10;
-  box-shadow: 0 4px 0 #0B0C10;
-  font-family: var(--font-display), var(--font-sans), sans-serif;
-  font-weight: 800;
-  border-radius: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
-}
+@layer components {
+  .btn-arcade-lime {
+    background-color: var(--cta-lime);
+    color: #0B0C10;
+    border: 2.5px solid #0B0C10;
+    box-shadow: 0 4px 0 #0B0C10;
+    font-family: var(--font-display), var(--font-sans), sans-serif;
+    font-weight: 800;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+  }
 
-.btn-arcade-lime:hover {
-  background-color: var(--cta-lime-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 #0B0C10;
-}
+  .btn-arcade-lime:hover {
+    background-color: var(--cta-lime-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #0B0C10;
+  }
 
-.btn-arcade-lime:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #0B0C10;
-}
+  .btn-arcade-lime:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0B0C10;
+  }
 
-.btn-arcade-discord {
-  background-color: var(--accent-discord);
-  color: #FFFFFF;
-  border: 2.5px solid #0B0C10;
-  box-shadow: 0 4px 0 #0B0C10;
-  font-family: var(--font-display), var(--font-sans), sans-serif;
-  font-weight: 800;
-  border-radius: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
-}
+  .btn-arcade-discord {
+    background-color: var(--accent-discord);
+    color: #FFFFFF;
+    border: 2.5px solid #0B0C10;
+    box-shadow: 0 4px 0 #0B0C10;
+    font-family: var(--font-display), var(--font-sans), sans-serif;
+    font-weight: 800;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+  }
 
-.btn-arcade-discord:hover {
-  background-color: #6874F5;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 #0B0C10;
-}
+  .btn-arcade-discord:hover {
+    background-color: #6874F5;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #0B0C10;
+  }
 
-.btn-arcade-discord:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #0B0C10;
-}
+  .btn-arcade-discord:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #0B0C10;
+  }
 
-.btn-arcade-secondary {
-  background-color: var(--bg-card);
-  color: var(--text-primary);
-  border: 2px solid var(--stage-ring);
-  box-shadow: 0 3px 0 #0B0C10;
-  font-weight: 700;
-  border-radius: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
-}
+  .btn-arcade-secondary {
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border: 2px solid var(--stage-ring);
+    box-shadow: 0 3px 0 #0B0C10;
+    font-weight: 700;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+  }
 
-.btn-arcade-secondary:hover {
-  background-color: var(--bg-card-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 0 #0B0C10;
-}
+  .btn-arcade-secondary:hover {
+    background-color: var(--bg-card-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 #0B0C10;
+  }
 
-.btn-arcade-secondary:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #0B0C10;
+  .btn-arcade-secondary:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #0B0C10;
+  }
 }
 
 .kbd-keycap {
