@@ -132,4 +132,61 @@ describe('BubbleStudio dual-mode isolation & Dropzone-First', () => {
     expect(screen.getByRole('button', { name: /Transparent BG/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Download PNG' })).toBeEnabled()
   })
+
+  it('syncs Dropzone vector stage with right-hand controls and resets cleanly when key changes', () => {
+    const { rerender } = render(
+      <BubbleStudio
+        key={PAGE_PRESETS['bottom-speech-bubble-maker'].slug}
+        preset={PAGE_PRESETS['bottom-speech-bubble-maker']}
+      />,
+    )
+
+    // Starts on bottom inverted cutout
+    expect(screen.getByTestId('dropzone-vector-stage')).toHaveAttribute(
+      'data-cutout-position',
+      'bottom',
+    )
+    expect(screen.getByTestId('cutout-bottom-path')).toBeInTheDocument()
+
+    // Live sync with right-hand Placement & Shape controls
+    fireEvent.click(screen.getAllByRole('button', { name: /^both$/i })[0])
+    expect(screen.getByTestId('dropzone-vector-stage')).toHaveAttribute(
+      'data-cutout-position',
+      'both',
+    )
+    expect(screen.getByTestId('cutout-top-path')).toBeInTheDocument()
+
+    // Route-level key change resets completely to thought-bubble-generator
+    rerender(
+      <BubbleStudio
+        key={PAGE_PRESETS['thought-bubble-generator'].slug}
+        preset={PAGE_PRESETS['thought-bubble-generator']}
+      />,
+    )
+    expect(screen.getByRole('button', { name: /Bubbles & Text/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.getByTestId('dropzone-vector-stage')).toHaveAttribute(
+      'data-bubble-style',
+      'thought',
+    )
+
+    // Live sync when selecting another pre-selected bubble style sticker
+    fireEvent.click(screen.getAllByTitle('Pixel')[0])
+    expect(screen.getByTestId('dropzone-vector-stage')).toHaveAttribute(
+      'data-bubble-style',
+      'pixel',
+    )
+
+    // Route-level key change to transparent-speech-bubble-png opens blank editable canvas directly
+    rerender(
+      <BubbleStudio
+        key={PAGE_PRESETS['transparent-speech-bubble-png'].slug}
+        preset={PAGE_PRESETS['transparent-speech-bubble-png']}
+      />,
+    )
+    expect(screen.queryByTestId('dropzone-vector-stage')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Add Bubble/i })).toBeInTheDocument()
+  })
 })

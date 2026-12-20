@@ -4,7 +4,7 @@ import { createPageMetadata } from '@/lib/seo/pageMetadata'
 export const metadata: Metadata = createPageMetadata({
   title: 'About SpeechMeme — Free Speech Bubble Meme Maker',
   description:
-    'SpeechMeme is a lightweight speech bubble meme editor built for fast captions, transparent PNG export, static GIF export, and remixable templates.',
+    'SpeechMeme is a browser-local speech bubble studio for 8 vector styles, Discord cutouts, 2x transparent PNGs, and animated multi-frame GIF exports.',
   path: '/about/',
 })
 
@@ -43,8 +43,8 @@ export default function AboutPage() {
         </div>
         <p className="text-[var(--text-secondary)] leading-relaxed">
           SpeechMeme is a lightweight speech bubble meme editor built for one focused job: helping
-          you turn images into fast, shareable speech-bubble memes with short captions and clean
-          PNG or static GIF export.
+          you turn images and animated GIFs into fast, shareable speech-bubble memes with short
+          captions and clean 2x PNG or GIF export.
         </p>
         <p className="text-[var(--text-secondary)] leading-relaxed">
           Instead of trying to be a full design tool, SpeechMeme is designed around a smaller,
@@ -61,9 +61,9 @@ export default function AboutPage() {
           <li>Overlay / Sticker Mode</li>
         </ul>
         <p className="text-[var(--text-secondary)] leading-relaxed">
-          That means the product is optimized for speech bubbles, short captions, transparent PNG
-          export, static GIF export, remixable examples, and lightweight editing - not for complex
-          layouts or full-scale image composition.
+          That means the product is optimized for speech bubbles, short captions, 2x transparent PNG
+          export, animated multi-frame and single-frame GIF export, remixable templates, and
+          lightweight editing—not for bloated desktop design suites.
         </p>
         <p className="text-[var(--text-secondary)] leading-relaxed">
           Privacy and speed are core parts of the product. Editing happens in your browser, so your
@@ -72,11 +72,11 @@ export default function AboutPage() {
           clipboard for faster sharing.
         </p>
         <p className="text-[var(--text-secondary)] leading-relaxed">
-          The current version includes 15 bubble styles, 5 text presets, and supports up to 2 speech
-          bubbles per image. PNG is best when you want clean quality, transparent overlays, and
-          design reuse. Static GIF is best when you want something easy to save and reuse in Discord
-          chat. Static GIF export is single-frame only, and multi-frame animated GIF editing is not
-          supported.
+          The current studio includes 8 editable vector bubble styles, 5 self-hosted fonts, 5 color
+          themes, 360-degree draggable tails, and supports up to 4 independent bubbles per image.
+          PNG is best for razor-sharp 2x quality, transparent stickers, and design reuse. GIF works
+          for both lightweight single-frame favorites and multi-frame animated GIFs (auto-optimized
+          to ≤480px, ≤15fps, ≤60 frames, and under Discord&apos;s 10MB limit).
         </p>
         <p className="text-[var(--text-secondary)] leading-relaxed">
           If you want a fast way to make reaction images, short dialogue memes, or transparent

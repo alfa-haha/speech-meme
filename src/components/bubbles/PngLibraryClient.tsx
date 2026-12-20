@@ -214,7 +214,10 @@ export default function PngLibraryClient({
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <BubbleStudio preset={bubbleAssetToPreset(editingAsset)} />
+              <BubbleStudio
+                key={editingAsset.id}
+                preset={bubbleAssetToPreset(editingAsset)}
+              />
             </div>
           </div>
         ) : null}

@@ -29,6 +29,8 @@ export interface ToolLandingPageProps {
   preset: PagePresetConfig
   appName: string
   appDescription: string
+  badge?: string
+  dropzoneHint?: string
   lang?: 'en' | 'es'
   crossLinks: ToolCrossLink[]
   steps: Array<{ title: string; description: string }>
@@ -43,6 +45,8 @@ export default function ToolLandingPage({
   preset,
   appName,
   appDescription,
+  badge,
+  dropzoneHint,
   lang = 'en',
   crossLinks,
   steps,
@@ -83,13 +87,13 @@ export default function ToolLandingPage({
             },
             featureList: [
               '8 editable vector bubble styles',
+              '5 self-hosted fonts and 5 color themes',
               'Up to 4 multi-character bubbles per image',
               '360-degree draggable bubble tails',
-              'Discord transparent cutout mode',
-              'Transparent PNG export',
-              'Discord GIF export',
-              'No watermark & no signup',
-              'Private in-browser editing',
+              'Discord transparent top, bottom, and dual cutout mode',
+              'True alpha 2x transparent PNG export',
+              'Multi-frame animated GIF export (<=480px, <=15fps, <=60 frames, <=10MB)',
+              'No watermark, no signup, and local in-browser processing',
             ],
             termsOfService: 'https://speechmeme.org/terms/',
             privacyPolicy: 'https://speechmeme.org/privacy/',
@@ -121,15 +125,20 @@ export default function ToolLandingPage({
                   {h1}
                 </h1>
                 <span className="inline-flex self-center md:self-auto items-center -rotate-[1.5deg] rounded-lg border-2 border-[#0B0C10] bg-[var(--cta-lime)] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wide text-[#0B0C10] shadow-[2px_2px_0_#0B0C10] shrink-0">
-                  {lang === 'es'
-                    ? 'GRATIS · SIN MARCA DE AGUA · PNG & GIF'
-                    : 'FREE · NO WATERMARK · 2X PNG & GIF'}
+                  {badge ??
+                    (lang === 'es'
+                      ? 'GRATIS · SIN MARCA DE AGUA · PNG & GIF'
+                      : 'FREE · NO WATERMARK · 2X PNG & GIF')}
                 </span>
               </div>
               <p className="text-sm text-[var(--text-secondary)] max-w-3xl">{subtitle}</p>
             </header>
 
-            <BubbleStudio preset={preset} />
+            <BubbleStudio
+              key={preset.slug}
+              preset={preset}
+              dropzoneHint={dropzoneHint}
+            />
           </div>
         </section>
 

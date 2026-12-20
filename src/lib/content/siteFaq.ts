@@ -1,27 +1,27 @@
-export interface FaqItem {
+export type SiteFaqItem = {
   question: string
   answer: string
 }
 
-export const compactFaqItems: FaqItem[] = [
+export const SITE_FAQS: SiteFaqItem[] = [
   {
-    question: 'Is this speech bubble editor free and watermark-free?',
+    question: 'Is SpeechMeme free to use?',
     answer:
-      'Yes. SpeechMeme is free to use and exports both transparent PNG and static GIF with no watermark. Upload an image, add your speech bubbles, and download the result without creating an account.',
+      'Yes. SpeechMeme is free to use and exports both 2x transparent PNG and animated or single-frame GIFs with no watermark and no sign-up required.',
   },
   {
-    question: 'Are my images uploaded to your servers?',
+    question: 'Are my uploaded images kept private?',
     answer:
-      'No. SpeechMeme uses private in-browser editing. Your images are processed locally in your browser and are not uploaded to our server.',
+      'Your uploaded images and speech-bubble text are processed locally in your browser and are not uploaded to or stored on SpeechMeme servers.',
   },
   {
-    question: 'How many bubble styles and text options are available?',
+    question: 'What styles and editing options are included?',
     answer:
-      'You get 15 bubble styles, 5 text presets, and up to 2 speech bubbles per image. It is built for quick, readable meme edits rather than complex layouts.',
+      'You get 8 editable vector bubble styles, 5 fonts, 5 color themes, 360-degree draggable tails, Discord transparent cutouts, and up to 4 independent bubbles per image.',
   },
   {
-    question: 'What export formats do you support? Is GIF animated?',
+    question: 'Should I export as PNG or GIF?',
     answer:
-      'SpeechMeme supports transparent PNG export and static GIF export. PNG is best for clean quality, transparent overlays, and design reuse. Static GIF is single-frame only, so it works well for Discord saving, favorites, and quick chat reuse. Multi-frame animated GIF editing is not supported.',
+      'PNG is best for crisp 2x quality, transparent overlays, and design reuse. GIF preserves multi-frame animation (auto-optimized to <=480px, <=15fps, <=60 frames, and <=10MB) and lets you star still or animated memes into Discord Favorites.',
   },
 ]

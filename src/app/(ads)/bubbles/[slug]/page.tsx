@@ -160,7 +160,7 @@ export default async function FeaturedBubbleDetailPage({
                   </div>
                 </header>
 
-                <BubbleStudio preset={bubbleAssetToPreset(asset)} />
+                <BubbleStudio key={asset.id} preset={bubbleAssetToPreset(asset)} />
               </div>
             </div>
           </div>

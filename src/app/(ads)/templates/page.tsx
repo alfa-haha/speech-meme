@@ -1,16 +1,19 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, Download, SlidersHorizontal } from 'lucide-react'
+import FaqBubbleAccordion from '@/components/landing/FaqBubbleAccordion'
 import TemplatesGallery from '@/components/templates/TemplatesGallery'
 import JsonLd from '@/components/seo/JsonLd'
 import { BUBBLE_PNG_CATALOG, type BubblePngAsset } from '@/lib/bubbles/catalog'
-import { createPageMetadata } from '@/lib/seo/pageMetadata'
+import { LIBRARY_PAGES } from '@/lib/content/libraryPages'
+import { createPageMetadata, SITE_URL } from '@/lib/seo/pageMetadata'
+
+const content = LIBRARY_PAGES.templates
 
 export const metadata: Metadata = createPageMetadata({
-  title: 'Speech Bubble Meme Templates — Blank PNGs & Remix',
-  description:
-    'Download blank transparent speech bubble overlays & cutout frames (512px & 1024px PNG), or remix 10 editable scene examples online — free, no watermark.',
-  path: '/templates/',
+  title: content.seoTitle,
+  description: content.metaDescription,
+  path: content.canonicalPath,
 })
 
 const FEATURED_BLANK_OVERLAY_IDS = [
@@ -48,20 +51,40 @@ export default function TemplatesPage() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'CollectionPage',
-          name: 'Speech Bubble Meme Templates',
-          url: 'https://speechmeme.org/templates/',
-          description:
-            'Blank transparent speech bubble overlays, cutout frames, and ready-to-remix editable meme examples.',
+          name: content.h1,
+          url: `${SITE_URL}${content.canonicalPath}`,
+          description: content.metaDescription,
           inLanguage: 'en',
         }}
       />
+      <JsonLd
+        id="ld-faq"
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          inLanguage: 'en',
+          mainEntity: content.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer,
+            },
+          })),
+        }}
+      />
 
-      <header className="max-w-4xl space-y-4">
-        <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
-          Blank Speech Bubble Templates &amp; Cutout Overlays
-        </h1>
-        <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
-          Grab blank transparent speech bubble PNG frames for Discord, CapCut, Figma, and Photoshop — or scroll down to remix 10 editable scene examples right in the studio.
+      <header className="space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
+            {content.h1}
+          </h1>
+          <span className="inline-flex self-start md:self-auto items-center -rotate-[1.5deg] rounded-lg border-2 border-[#0B0C10] bg-[var(--cta-lime)] px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wide text-[#0B0C10] shadow-[2px_2px_0_#0B0C10] shrink-0">
+            {content.badge}
+          </span>
+        </div>
+        <p className="max-w-4xl text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
+          {content.subtitle}
         </p>
         <div className="flex flex-wrap gap-3">
           <Link href="/discord-speech-bubble-maker/" className="btn-arcade-discord h-10 px-5 text-sm">
@@ -166,7 +189,7 @@ export default function TemplatesPage() {
         </div>
       </section>
 
-      {/* Secondary Fold: Legacy Editable Scene Examples */}
+      {/* Secondary Fold: Editable Scene Examples */}
       <section className="space-y-5 border-t-2 border-[var(--border-subtle)] pt-12" aria-labelledby="scene-examples-heading">
         <div>
           <h2
@@ -185,31 +208,31 @@ export default function TemplatesPage() {
 
       <section className="zine-card max-w-4xl p-6 sm:p-7 space-y-4">
         <h2 className="font-display text-2xl font-extrabold text-[var(--text-primary)]">
-          Remixable speech bubble templates for every format
+          {content.introTitle}
         </h2>
-        <p className="leading-relaxed text-[var(--text-secondary)]">
-          Every template opens directly inside SpeechMeme&apos;s browser-based studio with editable text, 360-degree draggable tails, and up to 4 bubbles per image. Swap between Classic, Thought, Manga, Shout, Whisper, Chat, and Pixel styles without starting from scratch.
-        </p>
-        <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-3">
-          <Link
-            href="/discord-speech-bubble-maker/"
-            className="zine-card p-4 font-display text-sm font-extrabold text-[var(--text-primary)]"
-          >
-            Discord Speech Bubble Maker
-          </Link>
-          <Link
-            href="/speech-bubble-gif-maker/"
-            className="zine-card p-4 font-display text-sm font-extrabold text-[var(--text-primary)]"
-          >
-            Speech Bubble GIF Maker
-          </Link>
-          <Link
-            href="/thought-bubble-generator/"
-            className="zine-card p-4 font-display text-sm font-extrabold text-[var(--text-primary)]"
-          >
-            Thought Bubble Generator
-          </Link>
+        {content.introParagraphs.map((paragraph, idx) => (
+          <p key={idx} className="leading-relaxed text-[var(--text-secondary)]">
+            {paragraph}
+          </p>
+        ))}
+        <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--border-subtle)]">
+          {content.crossLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-tray)] px-3 py-1.5 text-xs font-display font-bold text-[var(--text-primary)] hover:border-[#0B0C10] hover:bg-[var(--cta-lime)] hover:text-[#0B0C10] transition-colors"
+            >
+              {link.label} →
+            </Link>
+          ))}
         </div>
+      </section>
+
+      <section id="faq" className="max-w-4xl space-y-6">
+        <h2 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+          Frequently Asked Questions
+        </h2>
+        <FaqBubbleAccordion faqs={content.faqs} />
       </section>
     </div>
   )

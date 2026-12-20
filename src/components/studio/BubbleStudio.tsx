@@ -53,6 +53,7 @@ const HOME_MODE_STORAGE_KEY = 'speechmeme-home-mode'
 
 interface BubbleStudioProps {
   preset: PagePresetConfig
+  dropzoneHint?: string
 }
 
 function ExampleParamSync({
@@ -85,7 +86,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
   })
 }
 
-export default function BubbleStudio({ preset }: BubbleStudioProps) {
+export default function BubbleStudio({ preset, dropzoneHint }: BubbleStudioProps) {
   const [history, dispatch] = useReducer(studioReducer, preset, createInitialStudioState)
   const [activePresetSlug, setActivePresetSlug] = useState(preset.slug)
   const [mobileTab, setMobileTab] = useState<'style' | 'text' | 'more'>('style')
@@ -500,6 +501,11 @@ export default function BubbleStudio({ preset }: BubbleStudioProps) {
           {isEmpty ? (
             <StudioDropzone
               mode={state.mode}
+              defaultBubbleStyle={state.defaultBubbleStyle}
+              cutout={state.cutout}
+              primaryExport={preset.primaryExport}
+              presetSlug={activePresetSlug}
+              presetHint={dropzoneHint}
               onClickTriggerUpload={() => fileInputRef.current?.click()}
               onFileDrop={(file) => void handleLoadImageFile(file, 'drop')}
               onStartBlankCanvas={

@@ -77,7 +77,7 @@ export const siteMetadata: Metadata = {
   metadataBase: new URL('https://speechmeme.org'),
   title: 'Speech Bubble Meme Generator — Free Text, PNG & GIF',
   description:
-    'Add speech bubbles and captions to any image, then export as transparent PNG or static GIF. Free, fast, private in-browser, and no watermark.',
+    'Make speech bubble memes online free with no watermark. Create transparent Discord cutouts or add editable text bubbles to images and GIFs in your browser.',
   keywords:
     'speech bubble meme, meme generator, add text to pictures, Discord meme creator, speech meme generator',
   authors: [{ name: 'SpeechMeme' }],
